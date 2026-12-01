@@ -21,23 +21,23 @@ Integrantes: Tomás Ariztía, Arturo Herreros, Rodrigo Meza, Matías Retamales.
 | Línea base del modelo objetivo | Lista: 900 rollouts de Qwen3-1.7B sobre `eval` (pass@1 y pass@5) |
 | Línea base de otros modelos | Llama-3.2-1B, Qwen3-1.7B sin thinking y Qwen3-4B completas; Qwen3-0.6B en 70 de 90 instancias |
 | Trazas SFT y pares DPO | 170 trazas y 106 pares (primera versión); 4.330 trazas y 148 pares (corrida grande con vLLM); 529 pares, 424 con rechazada del 1.7B (corrida parcial del 1.7B); **conjunto combinado: 4.664 trazas y 635 pares** |
-| Informe | [docs/informe.md](docs/informe.md); versión revisada con figuras en [docs/informe_v2.md](docs/informe_v2.md) |
+| Informe | Entregado (redactado fuera del repositorio) |
 
 ### Proyecto
 
 | Hito | Fecha | Estado |
 |---|---|---|
 | Entrega 1: propuesta | 11 nov | [docs/propuesta_proyecto.md](docs/propuesta_proyecto.md) |
-| Entrega 2: avance con línea base y primeras curvas | 25 nov | Piloto GRPO con dos semillas y SFT en Peteroa, con curvas y evaluación en `eval`. Borrador del informe en [docs/informe_avance_E2.docx](docs/informe_avance_E2.docx); estado en [docs/estado_entrega2.md](docs/estado_entrega2.md) |
-| Entrega 3: paper, poster y video | 9 dic | Pendiente |
+| Entrega 2: avance con línea base y primeras curvas | 25 nov | Piloto GRPO con dos semillas y SFT en Peteroa, con curvas y evaluación en `eval`. Borrador del informe en [docs/informe_avance_E2.docx](docs/informe_avance_E2.docx) |
+| Entrega 3: paper, poster y video | 9 dic | En curso: plan en [docs/estado_entrega3.md](docs/estado_entrega3.md) |
 
 | Camino | Estado |
 |---|---|
 | 1. Modelo base | Medido (línea base) |
 | 2. Solo SFT | Corrido en Peteroa y medido en `eval` con 5 muestras: pass@1 de 64/90 (base) a 76/90, pass@5 de 80/90 a 81/90 ([resultados](results/sft_peteroa/README.md)) |
 | 3. SFT seguido de GRPO | Corrido en Peteroa (45 pasos desde el SFT) y medido en `eval` con 5 muestras: pass@1 de 75/90 y pass@5 de 81/90, sin diferencia con el SFT ([resultados](results/sft_grpo_peteroa/README.md)) |
-| 4. Solo GRPO | Piloto con dos semillas medido en `eval`: pass@1 de 53/90 (base) a 69/90 y 67/90 ([resultados](results/grpo_kaggle/README.md)); falta pass@5 |
-| 5. DPO | Corrido en Kaggle con dos semillas (`notebooks/dpo_kaggle.ipynb`): 230 pares `visible` de los tres niveles, 3 épocas; falta medirlo en `eval` ([estado](docs/estado_entrega2.md)) |
+| 4. Solo GRPO | Piloto con dos semillas medido en `eval`: pass@1 de 53/90 (base) a 69/90 y 67/90 ([resultados](results/grpo_kaggle/README.md)); falta pass@5 y una corrida en Peteroa |
+| 5. DPO | Corrido en Kaggle con dos semillas y medido en `eval` con 1 muestra: pass@1 de 51/90 y 56/90 frente a 53/90 del base, sin mejora ([resultados](results/dpo_kaggle/README.md)) |
 
 ## Línea base de Qwen3-1.7B
 
@@ -145,73 +145,24 @@ jq -c 'select(.rejected_model=="Qwen/Qwen3-1.7B+think")' results/kaggle_qwen17b/
 
 `scripts/train_sft.py`, `train_dpo.py` y `train_grpo.py` entrenan a Qwen3-1.7B con LoRA, y `run_pilot.py --stage eval_final --adapter ...` mide el resultado con el mismo protocolo y las mismas 90 instancias de `eval` que la línea base. Los pasos, los argumentos y los límites están en [docs/guia_entrenamiento.md](docs/guia_entrenamiento.md); las versiones probadas, en `requirements-train.txt`. GRPO entrena solo en la condición `visible`.
 
-### Piloto GRPO (camino 4)
+Resultados en `eval`, condición `visible`, 90 instancias (30 por dificultad, hard no entrenado salvo en DPO):
 
-Qwen3-1.7B desde el modelo base, en `visible` con easy y medium, 2 problemas por paso y 8 respuestas por problema, 150 minutos por semilla en una T4 de Kaggle (`notebooks/grpo_curva_kaggle.ipynb`). Detalle, curvas y adaptadores en [results/grpo_kaggle/README.md](results/grpo_kaggle/README.md).
-
-| Semilla | Pasos | Recompensa, primer → último tercio | Grupos sin señal | Respuestas cortadas |
-|---|---|---|---|---|
-| 2026 | 42 | 68 % → 83 % | 44 % | 10 % |
-| 2027 | 45 | 81 % → 84 % | 58 % | 11 % |
-
-![Curva de recompensa del piloto GRPO](results/grpo_kaggle/curva_recompensa.png)
+| Camino | Dónde | Protocolo | pass@1 | pass@5 | Detalle |
+|---|---|---|---|---|---|
+| 1. Base | Kaggle (T4) y Peteroa (H100) | 1 muestra en Kaggle, 5 en Peteroa | 53/90 (Kaggle), 64/90 (Peteroa) | 80/90 (Peteroa) | Línea base de arriba: 58/90 y 80/90 |
+| 2. Solo SFT | Peteroa, H100 | 5 muestras | 76/90 (base 64/90) | 81/90 (base 80/90) | [results/sft_peteroa](results/sft_peteroa/README.md) |
+| 3. SFT seguido de GRPO | Peteroa, H100, 45 pasos | 5 muestras | 75/90 (SFT 76/90) | 81/90 (SFT 81/90) | [results/sft_grpo_peteroa](results/sft_grpo_peteroa/README.md) |
+| 4. Solo GRPO | Kaggle, T4, semillas 2026 y 2027 | 1 muestra | 69/90 y 67/90 (base 53/90) | Sin medir | [results/grpo_kaggle](results/grpo_kaggle/README.md) |
+| 5. DPO | Kaggle, T4, semillas 2026 y 2027 | 1 muestra | 51/90 y 56/90 (base 53/90) | Sin medir | [results/dpo_kaggle](results/dpo_kaggle/README.md) |
 
 Lectura:
 
-- El entorno da señal: cerca de la mitad de los grupos mezclan aciertos y errores.
-- La curva es ruidosa, porque cada paso usa solo 2 problemas, y son tasas sobre `train`; la mejora se mide aparte, en `eval` (abajo).
-- La recompensa ya parte en 75–80 % en easy y medium, así que muchos grupos aciertan las 8 respuestas y no aportan gradiente.
-- `train_grpo.py` no fija `loss_type`, así que TRL 1.18.2 usó `"dapo"`, y `beta=0` (sin KL). Hay que fijarlo explícitamente antes de las corridas comparables.
+- Los protocolos no son iguales: Kaggle midió con 1 muestra y Peteroa con 5. Por eso cada camino se compara con el base medido en la misma corrida; el base da entre 53/90 y 64/90 de pass@1 según la corrida, por la variación de una sola muestra.
+- El SFT sube pass@1 (McNemar exacto, p = 0,012), pero pass@5 casi no cambia: el modelo se vuelve más consistente en lo que ya podía resolver. GRPO desde el base también sube pass@1 en las dos semillas (p = 0,0004 y 0,004), y hard pasa de 10/30 a 16/30 sin haberlo entrenado.
+- SFT seguido de GRPO no suma nada sobre el SFT (p = 1): el 82 % de los grupos no tuvo señal, porque el SFT ya acierta casi todo easy y medium.
+- DPO no mejora al base (p = 0,83 y 0,68) y separa los 230 pares de entrenamiento con exactitud de preferencia 1 desde la segunda época.
 
-**Evaluación en `eval`** (`notebooks/evaluar_grpo_kaggle.ipynb`, resultados en `results/grpo_kaggle/eval_pass1`). Mismas 90 instancias `visible` de la línea base (misma huella), 1 muestra por instancia, 4.096 tokens. El base se volvió a correr en la misma sesión para comparar con el mismo protocolo.
-
-| Modelo | Easy | Medium | Hard (no entrenado) | pass@1 |
-|---|---|---|---|---|
-| Base (reevaluado) | 24/30 | 19/30 | 10/30 | 53/90 (59 %; IC95 49–68) |
-| GRPO semilla 2026 | 30/30 | 23/30 | 16/30 | 69/90 (77 %; IC95 67–84) |
-| GRPO semilla 2027 | 30/30 | 21/30 | 16/30 | 67/90 (74 %; IC95 65–82) |
-
-- Pareado por instancia: la semilla 2026 resuelve 18 que el base fallaba y pierde 2 (McNemar exacto, p = 0,0004); la 2027, 18 y 4 (p = 0,004). 12 las resuelven ambas.
-- Hard sube de 10 a 16 de 30 en ambas semillas sin haberlo entrenado (disponibilidad y selección). Composición hard sigue en 0/10 en los tres modelos.
-- La semilla 2027 llega al tope de 4.096 tokens en 13 de 90 respuestas (el base en 2, la 2026 en 3), y 12 de ellas fallan solo por no cerrar el bloque de respuesta.
-- El base reevaluado da 53/90 frente a 58/90 de la línea base: dentro del ruido de muestreo (los IC se solapan).
-- Falta pass@5 (`MUESTRAS = 5` en el cuaderno) para saber si GRPO amplía lo que el modelo resuelve o solo lo hace más consistente. Tampoco se midió `tools`.
-
-Los adaptadores están en `results/grpo_kaggle/resultados_grpo.zip`, con Git LFS: `git lfs install && git lfs pull`.
-
-### SFT (camino 2)
-
-Qwen3-1.7B con LoRA sobre las 1.666 trazas `visible` easy y medium del conjunto combinado (casi todas del Qwen3-8B), 3 épocas y 315 pasos, en una H100 de Peteroa (13 minutos). Detalle, curva y adaptador en [results/sft_peteroa/README.md](results/sft_peteroa/README.md).
-
-![Curva de pérdida del SFT](results/sft_peteroa/curva_perdida.png)
-
-**Evaluación en `eval`.** Mismas 90 instancias `visible` (misma huella), 5 muestras y 4.096 tokens. El base se corrió en el mismo trabajo y la misma GPU.
-
-| Modelo | Easy | Medium | Hard (no entrenado) | pass@1 | pass@5 |
-|---|---|---|---|---|---|
-| Base | 26/30 | 25/30 | 13/30 | 64/90 | 80/90 |
-| SFT | 29/30 | 30/30 | 17/30 | 76/90 | 81/90 |
-
-- Pareado por instancia, el SFT resuelve 16 que el base fallaba y pierde 4 (McNemar exacto, p = 0,012).
-- pass@5 casi no cambia: el SFT hace al modelo más consistente en lo que ya podía resolver, pero no amplía lo que resuelve.
-- Composición hard sigue sin resolverse (1/10 en el base y 0/10 en el SFT).
-- El base da 64/90 aquí, 58/90 en la línea base y 53/90 en Kaggle: es la variación de una sola muestra. Por eso cada camino se compara con el base medido en la misma corrida.
-
-El adaptador está en `results/sft_peteroa/adaptador_sft_visible_em.zip` (Git LFS).
-
-### SFT seguido de GRPO (camino 3)
-
-GRPO desde el adaptador del SFT, con la configuración del piloto GRPO (8 respuestas por prompt, 2 prompts por paso, 2.048 tokens, tasa 2e-5, `loss_type` dapo, β = 0, easy y medium) y 45 pasos, en una H100 de Peteroa. Detalle, curvas y adaptador en [results/sft_grpo_peteroa/README.md](results/sft_grpo_peteroa/README.md).
-
-| Modelo | Easy | Medium | Hard (no entrenado) | pass@1 | pass@5 |
-|---|---|---|---|---|---|
-| Base | 26/30 | 25/30 | 13/30 | 64/90 | 80/90 |
-| SFT | 29/30 | 30/30 | 17/30 | 76/90 | 81/90 |
-| SFT → GRPO | 30/30 | 28/30 | 17/30 | 75/90 | 81/90 |
-
-- Frente al SFT, gana 3 instancias y pierde 4 (McNemar exacto, p = 1): el GRPO no suma nada medible.
-- La recompensa en entrenamiento queda plana en torno a 0,96 y el 82 % de los grupos no tiene señal (cerca del 51 % en el piloto desde el base): el SFT ya acierta casi todo easy y medium.
-- Para darle señal al GRPO habría que entrenar con hard, filtrar los grupos sin señal o usar más pasos. Falta un GRPO desde el base con el mismo hardware y 5 muestras para comparar los caminos 3 y 4 de igual a igual.
+Los adaptadores están en cada carpeta con Git LFS (`git lfs install && git lfs pull`), salvo los de DPO, que quedaron en el Output del cuaderno en Kaggle.
 
 ## Instalación
 
@@ -261,14 +212,16 @@ No hace falta GPU local. Todos los cuadernos usan el zip de código que genera `
 
 | Cuaderno | Para qué |
 |---|---|
-| `notebooks/qwen_objetivo_colab.ipynb`, `qwen_objetivo_kaggle.ipynb` | Línea base del objetivo en `eval` y sus respuestas en `train` |
+| `notebooks/qwen_objetivo_kaggle.ipynb` | Línea base del objetivo en `eval` y sus respuestas en `train` |
 | `notebooks/qwen_profesor_kaggle.ipynb` | Trazas del 8B, con `transformers` o vLLM, repartibles entre cuentas (`SHARD`) |
 | `notebooks/linea_base_otros_kaggle.ipynb` | Línea base de los otros modelos |
-| `notebooks/grpo_curva_kaggle.ipynb`, `evaluar_grpo_kaggle.ipynb` | Piloto GRPO y evaluación de sus adaptadores |
-| `notebooks/tools_nativo_colab.ipynb` | Prueba del formato nativo de herramientas |
-| `notebooks/piloto_colab.ipynb` | Exploración inicial |
+| `notebooks/grpo_curva_kaggle.ipynb` | Piloto GRPO desde el base (camino 4) |
+| `notebooks/sft_grpo_kaggle.ipynb` | SFT seguido de GRPO en Kaggle (camino 3); la corrida reportada se hizo en Peteroa |
+| `notebooks/dpo_kaggle.ipynb` | DPO con dos semillas, una por GPU (camino 5) |
+| `notebooks/evaluar_grpo_kaggle.ipynb` | Evaluación en `eval` de los adaptadores GRPO o DPO (`METODO`) |
+| `notebooks/qwen_objetivo_colab.ipynb`, `tools_nativo_colab.ipynb`, `piloto_colab.ipynb` | Del Desafío, en Colab: línea base del objetivo, prueba del formato nativo de herramientas y exploración inicial |
 
-Guías: [docs/guia_colab.md](docs/guia_colab.md) y [docs/guia_kaggle.md](docs/guia_kaggle.md).
+Guía: [docs/guia_kaggle.md](docs/guia_kaggle.md).
 
 Las respuestas sobre `train` se convierten en datos de entrenamiento con:
 
@@ -340,33 +293,29 @@ results/
   kaggle_otros_modelos/        línea base de los otros modelos
   kaggle_qwen8b/               trazas del profesor y datos derivados
   grpo_kaggle/                 piloto GRPO: curvas, métricas, adaptadores y evaluación en eval
+  dpo_kaggle/                  DPO en Kaggle: curvas y evaluación en eval
   sft_peteroa/                 SFT en Peteroa: curva, adaptador y evaluación contra el base
   sft_grpo_peteroa/            SFT seguido de GRPO en Peteroa: curvas, adaptador y evaluación
   datos_combinados/            trazas SFT y pares DPO de todas las corridas (por omisión)
 docs/                          ver la sección siguiente
-docs/propuesta/                enunciados del Desafío y del Proyecto, y propuestas del Desafío
+docs/propuesta/                enunciados del Desafío y del Proyecto (PDF)
 ```
 
 ## Documentación
 
 | Documento | Contenido |
 |---|---|
-| [docs/informe.md](docs/informe.md), [docs/informe_v2.md](docs/informe_v2.md) | Informe del Desafío y su revisión |
+| [docs/estado_entrega3.md](docs/estado_entrega3.md) | Estado y plan hasta la entrega final |
 | [docs/propuesta_proyecto.md](docs/propuesta_proyecto.md) | Propuesta del Proyecto: caminos, diseño experimental y plan |
 | [docs/informe_avance_E2.docx](docs/informe_avance_E2.docx) | Borrador del informe de avance (Entrega 2) |
-| [docs/estado_entrega2.md](docs/estado_entrega2.md) | Estado y plan hasta la entrega final |
 | [docs/guia_entrenamiento.md](docs/guia_entrenamiento.md) | Cómo entrenar y evaluar cada camino |
-| [docs/auditoria_tool_calling.md](docs/auditoria_tool_calling.md) | Formato de herramientas en texto o nativo: análisis y recomendación |
+| [docs/guia_kaggle.md](docs/guia_kaggle.md) | Cómo correr los cuadernos en Kaggle y Colab |
 | [docs/contrato.md](docs/contrato.md), [docs/reglas_negocio.md](docs/reglas_negocio.md) | Formato de interacción y reglas de las tareas |
-| [docs/robustez_verificador.md](docs/robustez_verificador.md), [docs/auditoria_verificador.md](docs/auditoria_verificador.md), [docs/analisis_verificador.md](docs/analisis_verificador.md) | Robustez del verificador |
-| [docs/guia_colab.md](docs/guia_colab.md), [docs/guia_kaggle.md](docs/guia_kaggle.md) | Cómo correr en Colab y Kaggle |
+| [docs/robustez_verificador.md](docs/robustez_verificador.md), [docs/auditoria_verificador.md](docs/auditoria_verificador.md) | Robustez del verificador y auditoría con respuestas reales |
+| [docs/auditoria_tool_calling.md](docs/auditoria_tool_calling.md) | Formato de herramientas: análisis; se mantuvo el formato de texto |
+
+`docs/propuesta/` guarda los enunciados del Desafío y del Proyecto (PDF).
 
 ## Próximos pasos
 
-El plan completo está en [docs/estado_entrega2.md](docs/estado_entrega2.md) y en la sección 5 de [docs/propuesta_proyecto.md](docs/propuesta_proyecto.md). Lo inmediato:
-
-1. pass@5 de los adaptadores del piloto GRPO en `eval` (`MUESTRAS = 5` en `notebooks/evaluar_grpo_kaggle.ipynb`).
-2. Fijar `loss_type` en `train_grpo.py` antes de las corridas comparables.
-3. Medir los adaptadores DPO en `eval` (`METODO = "dpo"` en `notebooks/evaluar_grpo_kaggle.ipynb`). Correr GRPO desde el base en Peteroa con la misma configuración y 5 muestras, para comparar con SFT seguido de GRPO (`results/sft_grpo_peteroa`), y fijar el presupuesto de cómputo comparable entre caminos.
-4. Decidir el formato de `tools` (texto o nativo), porque afecta a las 2.138 trazas de `tools`.
-5. Auditoría manual de trazas exitosas con `scripts/audit_sample.py`.
+El plan hasta la entrega del 9 de diciembre está en [docs/estado_entrega3.md](docs/estado_entrega3.md). Lo principal: correr GRPO desde el base en Peteroa, el ciclo de iteración y la ablación, una evaluación de todos los caminos en una sola corrida, en `eval` y `test`, y la auditoría manual de trazas exitosas.

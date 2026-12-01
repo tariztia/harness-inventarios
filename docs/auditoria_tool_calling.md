@@ -1,5 +1,7 @@
 # Auditoría del tool calling: ¿pasamos al formato nativo?
 
+**Decisión (30 de noviembre):** se mantiene el formato de texto. No se adoptó el formato nativo, y el RL del proyecto se entrena solo en `visible`; `tools` queda como limitación declarada (ver `docs/estado_entrega3.md`). Este documento queda como registro del análisis.
+
 Documento para decidir en equipo antes de generar más trazas de `tools`. No cambia código. Las referencias de archivo y línea son de la rama `entrega-2` en el commit `2c473b6` (ahí están los scripts de entrenamiento). Los datos de TRL salen de su código fuente en el tag `v1.18.2`.
 
 Convención: llamamos **variante A** al formato actual (herramienta descrita en texto), **variante B** a la que probó el equipo con 18 conversaciones (esquema en `tools=`, resultados con rol `tool` y un mensaje `user` con las instrucciones de formato después) y **variante C** al nativo puro (`assistant` con `tool_calls` estructurados, rol `tool`, sin `user` después).

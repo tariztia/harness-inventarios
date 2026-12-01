@@ -41,7 +41,7 @@ Varios pedidos que compiten por el mismo stock.
 - Si indica varias (cascada, solo en `hard`), cada línea toma primero de la primera sucursal, y lo que falte de la siguiente, en el orden indicado.
 - Por pedido se informa `atendidas` y `pendientes` (sumadas sobre sus líneas). `total_pendientes` es la suma sobre todos los pedidos.
 
-## Niveles de dificultad (a calibrar)
+## Niveles de dificultad
 
 | Familia | easy | medium | hard |
 |---|---|---|---|
@@ -49,4 +49,4 @@ Varios pedidos que compiten por el mismo stock.
 | Selección | 1 línea, 2–3 sucursales | 2 líneas, 3 sucursales | 3–4 líneas, 4–5 sucursales |
 | Composición | 2 pedidos, 1 producto, 1 sucursal | 3 pedidos, 2 productos, 1–2 sucursales | 4–5 pedidos, 3 productos, 2–3 sucursales, con cascada |
 
-Estos niveles son hipótesis. La dificultad real se mide en la línea base.
+En la línea base de Qwen3-1.7B, hard queda por debajo de easy en todas las familias y condiciones. En composición, medium ya cae casi a 0 en pass@1 (1/10 con datos visibles), igual que hard (ver `results/kaggle_qwen17b/linea_base_qwen17b/report.md`).

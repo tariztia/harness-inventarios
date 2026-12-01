@@ -24,7 +24,7 @@ El proyecto usa ese entorno para entrenar al modelo objetivo, Qwen3-1.7B con thi
 
 ## 3. Entorno a utilizar
 
-Usamos nuestro propio entorno, descrito en el informe del Desafío (`docs/informe.md`). Es el único que conocemos a fondo y ya tiene los datos derivados listos.
+Usamos nuestro propio entorno, descrito en el informe del Desafío. Es el único que conocemos a fondo y ya tiene los datos derivados listos.
 
 **Tarea.** El modelo recibe una solicitud en español sobre inventarios y responde con un bloque `<answer>` de pares `clave: valor`. Hay tres familias (disponibilidad, selección y composición) con tres niveles cada una (easy, medium y hard) y dos condiciones: `visible`, con los datos en el prompt, y `tools`, donde el modelo debe pedirlos con `get_inventory`, con un máximo de dos rondas. La respuesta correcta se calcula por código y la recompensa es 1 solo si todos los campos coinciden.
 
