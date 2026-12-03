@@ -24,6 +24,48 @@ De [ProyectoCurso-2026.pdf](propuesta/ProyectoCurso-2026.pdf):
 | 4. Solo GRPO | Piloto con dos semillas: pass@1 69/90 y 67/90 ([resultados](../results/grpo_kaggle/README.md)) | Kaggle T4, 1 muestra | **Correrlo en Peteroa** con la configuración del camino 3 y 5 muestras |
 | 5. DPO | pass@1 51/90 y 56/90, sin mejora sobre el base (p = 0,83 y 0,68) ([resultados](../results/dpo_kaggle/README.md)) | Kaggle T4, 1 muestra | pass@5. Los adaptadores siguen en el Output de Kaggle, no en el repo |
 
+## Actualización del 2 y 3 de diciembre: herramientas nativas y plan revisado
+
+Esta sección reemplaza al plan por día de más abajo donde se contradicen. Lo de antes se deja como registro.
+
+### Qué se entrenó en la Entrega 2
+
+Todo en `visible`, y todo evaluado solo en `visible`. Nada se entrenó ni se midió en `tools`.
+
+### Decisiones
+
+| Decisión | Por qué |
+|---|---|
+| `tools` pasa al **formato nativo de Qwen3** (variante C de [auditoria_tool_calling.md](auditoria_tool_calling.md)): esquema en `apply_chat_template(tools=...)`, resultados como mensajes `tool`, sin `user` entre rondas. El formato de respuesta va en el primer prompt. Implementado en la rama `tools-nativo` | Con el formato anterior (y con la variante B) la plantilla borra el `<think>` de la ronda 1 al responder; comprobado con la plantilla real en `tests/test_qwen_template.py`. Es el formato con que Qwen3 fue entrenado para usar herramientas |
+| El prompt `visible` **no cambia** (huella fija en `tests/test_prompts.py`) y `tools` tiene la misma estructura: solo cambia el bloque de datos (tabla o instrucción de pedirlos) | Todo lo entrenado y medido en `visible` sigue valiendo, y la comparación entre condiciones aísla de dónde salen los datos |
+| **Métrica principal: `tools`.** Todo modelo se evalúa en `tools` y en `visible` | El uso real es con herramientas. `visible` sirve de diagnóstico: si acierta en `visible` y falla en `tools`, el problema es pedir los datos, no razonar |
+| Entrenar **por separado** con trazas `visible` y con trazas `tools`, y comparar en `tools`. Mezclar después, si conviene | Responde si lo aprendido con los datos a la vista se transfiere al uso de herramientas |
+| **GRPO solo en `visible`.** GRPO con herramientas en varios turnos (`environment_factory` de TRL) queda como trabajo futuro | Exige la variante C ya validada, es experimental en TRL y no cabe antes del sábado. La recompensa es 0/1 por la respuesta final; no se agrega recompensa por paso |
+| Ramas de SFT en `visible`: **E+M** (existe), **H** (solo hard) y **Todo**. GRPO desde el SFT(Todo) con **medium + hard** | Tras el SFT de E+M, easy y medium casi no fallan y el 82 % de los grupos no tenía señal. Las ramas E+M y H responden la pregunta de generalización |
+| **DPO después del SFT, sin hard**, con pares cruzados (elegida del 8B, rechazada del 1.7B), 1 época, β 0,3–0,5 | El DPO de E2 partió del base, con hard, y memorizó. La receta estándar (DPO, Zephyr) parte de un SFT |
+| DPO en `tools` **bloqueado** hasta excluir los mensajes `tool` de la pérdida: `train_dpo.py` se detiene ante esos pares | El `DPOTrainer` de TRL calcula la pérdida sobre toda la respuesta, incluidos los resultados de la herramienta, que no escribe el modelo. Opciones: extender el trainer con una máscara, o reducir el par al turno final cuando las dos respuestas pidieron lo mismo. Se decide antes de entrenar DPO `tools` |
+| **vLLM** para generar y evaluar (2,3–2,6 veces más rápido que `transformers` en T4) | **Pendiente antes de evaluar adaptadores:** con `--backend vllm`, `run_pilot.py` ignora `--adapter` y mide el base sin avisar. Hay que fusionar el adaptador y pasarlo como modelo, y que falle si no se hizo. Mismo motor para todos los modelos comparados, incluido el base |
+
+### Corridas
+
+**Kaggle (T4):**
+
+| ID | Corrida | Rollouts | Estado |
+|---|---|---:|---|
+| K1 | 1.7B `visible`, completa la corrida parcial de 1.536 (rechazadas para DPO `visible`) | 1.572 | Corriendo desde el 3-dic, cuaderno `trazas-17b-visible` (cuenta de Rodrigo) |
+| K2 | Prueba corta del formato nativo: 8B, `PASO = 0`, `CONDICIONES = ["tools"]`, 18 instancias × 4 | 72 | Lanzada el 3-dic, cuaderno `k2-tools-nativo-humo-8b` |
+| K3 | 8B `tools` nativo, todo `train`, k = 2 (trazas SFT y elegidas DPO) | 2.340 | Si K2 pasa el criterio |
+| K4 | 1.7B `tools` nativo, todo `train`, k = 2 (rechazadas DPO y diagnóstico) | 2.340 | Después de K2; se puede partir con `SHARD` entre personas |
+
+Criterio de K2 frente al formato anterior en las mismas 18 instancias (33/36 correctas con el formato anterior): llamadas válidas en al menos el 95 %, fallos de formato en no más del 5 % y al menos ~80 % de aciertos. Si falla por formato, el recordatorio del formato pasa al resultado de la herramienta y se repite K2.
+
+**Peteroa (H100):** P1 SFT `visible` ramas H y Todo; P2 GRPO desde el base en `visible` E+M (camino 4 comparable); P3 SFT(Todo) → GRPO medium + hard; P4 DPO `visible` sobre el SFT, sin hard (necesita K1); P5 SFT `tools` y DPO `tools` (necesitan K3 y K4); P6 evaluación unificada en `tools` y `visible`, `eval` y `test`, 5 muestras. P6 es el cuello de botella.
+
+### Limitaciones nuevas
+
+- Los pedidos traen los identificadores de producto y sucursal (`P01`, `S1`): la herramienta mide si el modelo pide los datos correctos, no si los descubre. Pedidos en lenguaje natural, herramientas de búsqueda y aclaraciones con el usuario quedan como trabajo futuro.
+- Los resultados `tools` de la línea base y de E2 se midieron con el formato anterior y no son comparables con los nuevos; se vuelven a medir. Esas trayectorias se evalúan con el código de su época: el verificador nuevo las rechaza como observaciones falsificadas.
+
 Otros pendientes:
 
 - **Partición `test`:** no se ha medido nada. `run_pilot.py` solo tiene la etapa `eval_final` (`split: "eval"`); hay que agregar una etapa `test_final`.
@@ -141,7 +183,7 @@ Anotadas al cerrar el informe del Desafío. Ninguna está en el plan; sirven com
 - **Recompensa parcial por campo** para composición hard, que hoy da 0 casi siempre. El enunciado la nombra como mejora posible.
 - **Recompensa de exactitud más un término pequeño de formato** (valor canónico, `8` en vez de `2+6`), como Open-R1. Hoy `2+6` vale 1; pasó 1 vez en 1.918 aciertos de la línea base.
 - **Recompensa estricta con `<tool_call>`** frente a la flexible actual. Solo aplica si se entrena en `tools`.
-- **Formato nativo de herramientas** (`tools=` en el chat template). Exige adaptar `reward.py`, `rollout.py`, `prompts.py` y las trazas; ver `docs/auditoria_tool_calling.md`.
+- **Formato nativo de herramientas** (`tools=` en el chat template). Hecho en la rama `tools-nativo` (ver la actualización del 2 y 3 de diciembre).
 - **Herramientas distractoras** en el prompt, para medir si el modelo elige la herramienta correcta.
 
 ## Decisiones abiertas
