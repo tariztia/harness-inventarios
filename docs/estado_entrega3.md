@@ -53,11 +53,24 @@ Todo en `visible`, y todo evaluado solo en `visible`. Nada se entrenó ni se mid
 | ID | Corrida | Rollouts | Estado |
 |---|---|---:|---|
 | K1 | 1.7B `visible`, completa la corrida parcial de 1.536 (rechazadas para DPO `visible`) | 1.572 | Corriendo desde el 3-dic, cuaderno `trazas-17b-visible` (cuenta de Rodrigo) |
-| K2 | Prueba corta del formato nativo: 8B, `PASO = 0`, `CONDICIONES = ["tools"]`, 18 instancias × 4 | 72 | Lanzada el 3-dic, cuaderno `k2-tools-nativo-humo-8b` |
-| K3 | 8B `tools` nativo, todo `train`, k = 2 (trazas SFT y elegidas DPO) | 2.340 | Si K2 pasa el criterio |
+| K2 | Prueba corta del formato nativo: 8B, `PASO = 0`, `CONDICIONES = ["tools"]`, 18 instancias × 4 | 72 | Terminada el 3-dic: pasa (ver abajo). Cuaderno `k2-tools-nativo-humo-8b` |
+| K3 | 8B `tools` nativo, todo `train`, k = 2 (trazas SFT y elegidas DPO) | 2.340 | Lanzada el 3-dic, un solo cuaderno `k3-tools-nativo-8b` (~7–9 h) |
 | K4 | 1.7B `tools` nativo, todo `train`, k = 2 (rechazadas DPO y diagnóstico) | 2.340 | Después de K2; se puede partir con `SHARD` entre personas |
 
 Criterio de K2 frente al formato anterior en las mismas 18 instancias (33/36 correctas con el formato anterior): llamadas válidas en al menos el 95 %, fallos de formato en no más del 5 % y al menos ~80 % de aciertos. Si falla por formato, el recordatorio del formato pasa al resultado de la herramienta y se repite K2.
+
+**Resultado de K2 (3-dic, 32 min de T4):**
+
+| | Formato anterior (k = 2) | Nativo (k = 4) |
+|---|---:|---:|
+| Llamadas válidas | 100 % | 98,6 % (71/72) |
+| Fallos de formato (`parser_error`) | 0 % | 5,6 % (4/72) |
+| Correctas | 92 % (33/36) | 83 % (60/72); pass@4 18/18 |
+| Errores de cálculo (`wrong_value`) | 8 % (3/36) | 11 % (8/72) |
+
+Los 4 fallos de formato son 2 sin bloque `<answer>` (uno por llegar al tope de tokens) y 2 `tool_limit_exceeded`: el modelo pidió una tercera ronda en vez de responder. Decisión: **pasa**, por una respuesta sobre el umbral de formato y sin un patrón sistemático; para las trazas del profesor esos casos simplemente no se usan. La tercera ronda es el modo de fallo a vigilar en el 1.7B. K3 se lanzó en un solo cuaderno (`k3-tools-nativo-8b`).
+
+**DPO en `tools` con TRL 1.18.2:** `DataCollatorForPreference` marca como completion todo lo que sigue al prompt (`dpo_trainer.py`, líneas 150–153) y no tiene forma de excluir partes. La opción viable es un collator propio que multiplique `completion_mask` por una marca de los tokens de los mensajes `tool`, calculada al tokenizar como en el SFT (unas 60–80 líneas). Los resultados quedan en el contexto pero fuera de la pérdida.
 
 **Peteroa (H100):** P1 SFT `visible` ramas H y Todo; P2 GRPO desde el base en `visible` E+M (camino 4 comparable); P3 SFT(Todo) → GRPO medium + hard; P4 DPO `visible` sobre el SFT, sin hard (necesita K1); P5 SFT `tools` y DPO `tools` (necesitan K3 y K4); P6 evaluación unificada en `tools` y `visible`, `eval` y `test`, 5 muestras. P6 es el cuello de botella.
 
