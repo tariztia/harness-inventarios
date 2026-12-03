@@ -139,21 +139,47 @@ def test_record_format_and_usage(tmp_path):
     }
     assert record["key"] == f"m|tools|{instance.id}|0"
     assert record["prompt"] == render_prompt(instance, "tools")
-    assert [m["role"] for m in record["messages"]] == ["assistant", "user", "assistant"]
-    assert record["gen_config"] == CONFIG
+    n_calls = len(required_products(instance))
+    assert [m["role"] for m in record["messages"]] == ["assistant"] + ["tool"] * n_calls + ["assistant"]
+    assert record["gen_config"] == CONFIG  # el esquema no se guarda en el registro
     assert record["usage"]["new_tokens"] > 0 and "seconds" in record["usage"]
 
 
-def test_several_calls_produce_one_block_each_in_order(tmp_path):
+def test_several_calls_produce_one_tool_message_each_in_order(tmp_path):
     out = tmp_path / "r.jsonl"
     instance = generate_instance("composition", "hard", "eval", 3)
     BY_ID[instance.id] = instance
     assert len(required_products(instance)) > 1
     run_rollouts([instance], "tools", ScriptedBackend(perfect_agent), CONFIG, 1, out)
-    observation = read(out)[0]["messages"][1]["content"]
-    assert observation.count("<tool_result>") == len(required_products(instance))
-    found = re.findall(r'"product_id": "(P\d+)"', observation)
-    assert sorted(dict.fromkeys(found)) == required_products(instance)
+    messages = read(out)[0]["messages"]
+    tools = [m for m in messages if m["role"] == "tool"]
+    assert len(tools) == len(required_products(instance))
+    assert all("<tool_result>" not in m["content"] for m in tools)
+    found = [re.search(r'"product_id": "(P\d+)"', m["content"]).group(1) for m in tools]
+    assert found == required_products(instance)
+
+
+@pytest.mark.parametrize("condition", ["tools", "visible"])
+def test_tool_schema_reaches_the_backend_only_in_tools(tmp_path, condition):
+    from inventory_harness.tools import TOOL_SCHEMA
+
+    seen = []
+
+    def agent(messages, context):
+        seen.append(context.gen_config.get("tools"))
+        return perfect_agent(messages, context)
+
+    run_rollouts(INSTANCES[:2], condition, ScriptedBackend(agent), CONFIG, 1, tmp_path / "r.jsonl")
+    assert seen and all(s == (TOOL_SCHEMA if condition == "tools" else None) for s in seen)
+    assert "tools" not in CONFIG
+
+
+def test_no_user_message_is_added_after_the_prompt(tmp_path):
+    out = tmp_path / "r.jsonl"
+    run_rollouts(INSTANCES, "tools", ScriptedBackend(perfect_agent), CONFIG, 1, out)
+    for record in read(out):
+        assert all(m["role"] in ("assistant", "tool") for m in record["messages"])
+        assert record["verdict"]["reward"] == 1.0
 
 
 def test_third_round_is_not_executed(tmp_path):

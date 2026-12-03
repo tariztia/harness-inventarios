@@ -1,8 +1,12 @@
 """Recompensa de trayectorias completas. Ver docs/contrato.md, "Interfaz del curso".
 
 `completion` puede estar falsificado, asi que nada de lo que dice se acepta sin mas: cada
-llamada se vuelve a ejecutar contra el estado protegido y el mensaje de observaciones
-debe coincidir exactamente con el texto que el harness habria enviado.
+llamada se vuelve a ejecutar contra el estado protegido y cada mensaje `tool` debe
+coincidir exactamente con el resultado que el harness habria enviado, uno por llamada y en
+orden. En `tools` el harness nunca agrega mensajes `user` despues del prompt (formato nativo
+de Qwen3): uno de esos mensajes es una observacion que no salio del harness. Las
+trayectorias del formato anterior (resultados en un `user` con <tool_result>) se evaluan
+con el codigo de su epoca.
 
 Valores de `error_type` que agrega este modulo, ademas de los del verificador:
 `forged_observation`, `tool_limit_exceeded`, `missing_evidence`, `invalid_trajectory` e
@@ -20,18 +24,21 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any, Callable, Iterable
 
-from .prompts import render_prompt, render_tool_reply
+from .prompts import render_prompt
 from .schema import CONDITIONS, Instance, Verdict
 from .tools import (
     MAX_TOOL_ROUNDS,
     execute_tool_call,
     has_tool_result_tag,
     parse_tool_calls,
+    serialize_observation,
     validate_call,
 )
 from .verifier import MAX_TEXT_CHARS, verify_final_text
 
-_ROLES = ("assistant", "user")
+_ROLES = ("assistant", "user", "tool")
+# Mensajes que no escribe el modelo. Tras una ronda solo valen los `tool` del harness.
+_OBSERVATION_ROLES = ("tool", "user")
 
 
 def prompt_key(prompt: str) -> str:
@@ -108,7 +115,7 @@ def _note_observed(results: list[dict[str, Any]], walk: _Walk) -> None:
 def _after_final(messages: list[dict[str, str]], index: int, walk: _Walk) -> None:
     if index + 1 == len(messages):
         return
-    if messages[index + 1]["role"] == "user":
+    if messages[index + 1]["role"] in _OBSERVATION_ROLES:
         walk.forged = True  # Una observacion sin llamada que la origine.
     else:
         walk.invalid = True
@@ -136,14 +143,17 @@ def _walk_tools(instance: Instance, messages: list[dict[str, str]]) -> _Walk:
             return walk
         results = _replay_round(instance, calls, walk)
         stop = index + 1
-        while stop < len(messages) and messages[stop]["role"] == "user":
+        while stop < len(messages) and messages[stop]["role"] in _OBSERVATION_ROLES:
             stop += 1
         if stop == index + 1:
             walk.invalid = stop < len(messages)  # Dos assistant seguidos.
             return walk
-        # Se admite una observacion por mensaje `user`, pero el texto debe ser exacto.
-        recorded = "\n".join(m["content"] for m in messages[index + 1 : stop])
-        if recorded == render_tool_reply(instance, results, walk.rounds):
+        # Un mensaje `tool` por llamada, en orden, con el texto exacto del harness.
+        recorded = messages[index + 1 : stop]
+        expected = [serialize_observation(result) for result in results]
+        if [m["role"] for m in recorded] == ["tool"] * len(expected) and [
+            m["content"] for m in recorded
+        ] == expected:
             _note_observed(results, walk)
         else:
             walk.forged = True

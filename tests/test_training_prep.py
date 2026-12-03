@@ -49,6 +49,41 @@ def test_cada_mensaje_del_asistente_es_un_ejemplo():
     assert len(visible) == 1 and visible[0] == tools[:2]
 
 
+def test_formato_nativo_un_ejemplo_por_ronda_y_los_tool_no_se_aprenden():
+    tools = [
+        {"role": "user", "content": "pedido"},
+        {"role": "assistant", "content": "<think>a</think><tool_call>{}</tool_call>"},
+        {"role": "tool", "content": '{"records": []}'},
+        {"role": "tool", "content": '{"records": [1]}'},
+        {"role": "assistant", "content": "<think>b</think><answer>x</answer>"},
+    ]
+    examples = prep.conversation_examples(tools)
+    assert [len(e) for e in examples] == [2, 5]
+    assert all(e[-1]["role"] == "assistant" for e in examples)
+
+
+def test_el_esquema_va_solo_en_tools():
+    from inventory_harness.tools import TOOL_SCHEMA
+
+    assert prep.chat_tools("tools") is TOOL_SCHEMA
+    assert prep.chat_tools("visible") is None
+
+
+def test_tokenize_example_pasa_el_esquema_a_la_plantilla():
+    seen = {}
+
+    class Recorder(FakeTokenizer):
+        def apply_chat_template(self, messages, tokenize=False, add_generation_prompt=False, **options):
+            seen.update(options)
+            return super().apply_chat_template(messages, tokenize, add_generation_prompt)
+
+    conversation = [{"role": "user", "content": "uno"}, {"role": "assistant", "content": "dos"}]
+    prep.tokenize_example(Recorder(), conversation, max_length=50)
+    assert seen == {}
+    prep.tokenize_example(Recorder(), conversation, max_length=50, tools=prep.chat_tools("tools"))
+    assert seen["tools"] == prep.chat_tools("tools")
+
+
 @pytest.mark.parametrize(
     "messages",
     [[], [{"role": "assistant", "content": "x"}], [{"role": "user", "content": "x"}],
@@ -144,6 +179,15 @@ def test_dpo_en_formato_conversacional():
         "chosen": [{"role": "assistant", "content": "bien"}],
         "rejected": [{"role": "assistant", "content": "mal"}],
     }
+
+
+def test_dpo_rechaza_pares_con_mensajes_tool():
+    """TRL calcularia la perdida sobre los resultados de la herramienta: mejor detenerse."""
+    side = [{"role": "assistant", "content": "<tool_call>{}</tool_call>"},
+            {"role": "tool", "content": "{}"}, {"role": "assistant", "content": "fin"}]
+    row = {"prompt": "pedido", "chosen": side, "rejected": [{"role": "assistant", "content": "mal"}]}
+    with pytest.raises(ValueError, match="tool"):
+        prep.dpo_example(row)
 
 
 # --- Instancias extra --------------------------------------------------------

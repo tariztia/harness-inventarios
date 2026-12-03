@@ -3,12 +3,12 @@
 Lo que depende de `torch`, `transformers` o `trl` vive en los scripts de `scripts/train_*.py`;
 aqui queda lo que se puede probar sin GPU.
 
-SFT. Una traza `tools` tiene dos mensajes del asistente: las llamadas y la respuesta final.
-La plantilla de chat de Qwen3 borra el `<think>` de todo mensaje del asistente anterior al
-ultimo mensaje del usuario. Si se entrenara la conversacion entera de una vez, la primera
-ronda se aprenderia sin su razonamiento, pero al generar el modelo si lo escribe. Por eso
-cada mensaje del asistente es un ejemplo aparte: el contexto es lo que el modelo ve al
-generar y la perdida cae solo en ese mensaje (`conversation_examples`).
+SFT. Una traza `tools` tiene dos mensajes del asistente, las llamadas y la respuesta final,
+con los resultados de la herramienta entre ellos (mensajes `tool`). Cada mensaje del
+asistente es un ejemplo aparte: el contexto es exactamente lo que el modelo ve al generar,
+con el esquema de la herramienta (`tools=`), y la perdida cae solo en ese mensaje
+(`conversation_examples`). Con el formato nativo la plantilla conserva el `<think>` de la
+ronda anterior, igual que al generar; los mensajes `tool` nunca se aprenden.
 
 GRPO. La recompensa es la del harness, sobre un solo mensaje del asistente (condicion
 `visible`). `make_grpo_reward` ademas cuenta los tipos de error y puede guardar las
@@ -27,6 +27,7 @@ from .generator import fingerprint, generate_dataset
 from .prompts import render_prompt
 from .reward import InstanceStore, evaluate_trajectory
 from .schema import DIFFICULTIES, FAMILIES, SPLITS, Instance
+from .tools import TOOL_SCHEMA
 
 Messages = list[dict[str, str]]
 
@@ -89,7 +90,7 @@ def conversation_examples(messages: Messages) -> list[Messages]:
     for index, message in enumerate(messages):
         if message.get("role") == "assistant":
             examples.append([dict(m) for m in messages[: index + 1]])
-        elif message.get("role") != "user":
+        elif message.get("role") not in ("user", "tool"):
             raise ValueError(f"rol desconocido: {message.get('role')!r}")
     if not examples:
         raise ValueError("la conversacion no tiene mensajes del asistente")
@@ -107,14 +108,23 @@ def label_flags(offsets: Sequence[tuple[int, int]], span: tuple[int, int]) -> li
     return [token_end > token_start and start <= token_start < end for token_start, token_end in offsets]
 
 
-def tokenize_example(tokenizer: Any, messages: Messages, max_length: int) -> dict[str, Any] | None:
+def chat_tools(condition: str) -> list[dict[str, Any]] | None:
+    """Esquema de la herramienta para la plantilla: solo en `tools`, como al generar."""
+    return TOOL_SCHEMA if condition == "tools" else None
+
+
+def tokenize_example(
+    tokenizer: Any, messages: Messages, max_length: int, tools: list[dict[str, Any]] | None = None
+) -> dict[str, Any] | None:
     """Ids y etiquetas de un ejemplo, o None si no cabe en `max_length`.
 
     Requiere un tokenizer rapido (usa `return_offsets_mapping`). Solo se aprende el ultimo
     mensaje del asistente, incluido su <|im_end|>. Un ejemplo demasiado largo se descarta
-    en vez de cortarlo, porque cortarlo borraria la respuesta final.
+    en vez de cortarlo, porque cortarlo borraria la respuesta final. `tools` es el esquema
+    nativo (`chat_tools`); sin el, el render es el de siempre.
     """
-    rendered = tokenizer.apply_chat_template(messages, tokenize=False)
+    options = {"tools": tools} if tools else {}
+    rendered = tokenizer.apply_chat_template(messages, tokenize=False, **options)
     spans = assistant_spans(rendered)
     if not spans:
         raise ValueError("la plantilla no produjo un mensaje del asistente")
@@ -135,8 +145,21 @@ def tokenize_example(tokenizer: Any, messages: Messages, max_length: int) -> dic
 # --- DPO ---------------------------------------------------------------------
 
 
+TOOL_DPO_PENDING = (
+    "par DPO con mensajes `tool`: el DPOTrainer de TRL calcularia la perdida tambien sobre "
+    "los resultados de la herramienta, que no escribe el modelo. Falta excluirlos (ver "
+    "docs/estado_entrega3.md). Mientras tanto, usa --condition visible."
+)
+
+
 def dpo_example(row: dict[str, Any]) -> dict[str, Any]:
-    """Fila de dpo.jsonl en el formato conversacional de TRL."""
+    """Fila de dpo.jsonl en el formato conversacional de TRL.
+
+    Rechaza los pares con mensajes `tool` (`TOOL_DPO_PENDING`): es mejor detenerse que
+    entrenar en silencio sobre texto que no genero el modelo.
+    """
+    if any(m.get("role") == "tool" for side in ("chosen", "rejected") for m in row[side]):
+        raise ValueError(TOOL_DPO_PENDING)
     return {
         "prompt": [{"role": "user", "content": row["prompt"]}],
         "chosen": [dict(m) for m in row["chosen"]],

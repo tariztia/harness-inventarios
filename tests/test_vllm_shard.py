@@ -166,6 +166,24 @@ def test_omitted_thinking_means_off_for_templates_that_support_it():
     assert "enable_thinking" not in llm.tokenizer.rendered[-1]
 
 
+def test_tool_schema_goes_to_the_template_only_when_given():
+    from inventory_harness.tools import TOOL_SCHEMA
+
+    instance, llm = backend([("a", 1, "stop")])
+    instance.generate([user("x")], {}, 0)
+    assert "tools" not in llm.tokenizer.rendered[-1]
+    instance.generate([user("x")], {"tools": TOOL_SCHEMA}, 0)
+    assert llm.tokenizer.rendered[-1]["tools"] == TOOL_SCHEMA
+
+
+def test_model_writing_a_native_tool_response_is_cut():
+    reply = "<tool_call>{}</tool_call>\n<tool_response>inventado</tool_response>"
+    instance, llm = backend([(reply, 9, "stop")])
+    (text,) = instance.generate([user("x")], {"enable_thinking": True}, 0)
+    assert text.endswith("<tool_response>") and "inventado" not in text
+    assert instance.last_usage[0]["stop_reason"] == "tool_result"
+
+
 def test_output_count_mismatch_raises():
     instance, llm = backend([("a", 1, "stop")])
     llm.generate = lambda prompts, params, use_tqdm=True: []
@@ -257,3 +275,28 @@ def test_a_folder_made_with_hf_refuses_to_resume_with_vllm(tmp_path):
     again = run_cli(*base, "--backend", "vllm")
     assert "OMITIDO" in again.stdout  # configuracion de generacion distinta
     assert again.returncode == 1
+
+
+def test_tool_format_is_recorded_only_when_tools_run(tmp_path):
+    base = ["--stage", "trazas", "--dry-run", "--limit", "9", "--n-samples", "1",
+            "--models", "Qwen/Qwen3-1.7B"]
+    for conditions, expected in ((["tools"], "qwen3_nativo"), (["visible"], None)):
+        out = tmp_path / "_".join(conditions)
+        done = run_cli(*base, "--conditions", *conditions, "--out", str(out))
+        assert done.returncode == 0, done.stderr + done.stdout
+        manifest = json.loads((out / "manifest.json").read_text(encoding="utf-8"))
+        assert next(iter(manifest["gen_configs"].values())).get("tool_format") == expected
+
+
+def test_old_tools_folder_refuses_to_resume_with_native_format(tmp_path):
+    """Simula una carpeta del formato anterior: su configuracion no trae `tool_format`."""
+    base = ["--stage", "trazas", "--dry-run", "--limit", "9", "--n-samples", "1",
+            "--models", "Qwen/Qwen3-1.7B", "--out", str(tmp_path)]
+    assert run_cli(*base, "--conditions", "tools").returncode == 0
+    manifest_path = tmp_path / "manifest.json"
+    manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
+    for config in manifest["gen_configs"].values():
+        config.pop("tool_format")
+    manifest_path.write_text(json.dumps(manifest), encoding="utf-8")
+    again = run_cli(*base, "--conditions", "tools")
+    assert "OMITIDO" in again.stdout and again.returncode == 1

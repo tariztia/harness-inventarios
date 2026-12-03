@@ -29,8 +29,27 @@ from .tools import visible_start
 
 Messages = list[dict[str, str]]
 
-DEFAULT_STOP_STRINGS: tuple[str, ...] = ("</answer>", "<tool_result>")
-_STOP_REASONS = {"</answer>": "answer", "<tool_result>": "tool_result"}
+# `<tool_response>` es la etiqueta nativa de Qwen3 para un resultado y `<tool_result>` la del
+# formato anterior: si el modelo empieza a escribir una, esta inventando la observacion.
+DEFAULT_STOP_STRINGS: tuple[str, ...] = ("</answer>", "<tool_result>", "<tool_response>")
+_STOP_REASONS = {"</answer>": "answer", "<tool_result>": "tool_result", "<tool_response>": "tool_result"}
+
+
+def chat_template_options(tokenizer: Any, gen_config: dict[str, Any]) -> dict[str, Any]:
+    """Opciones de `apply_chat_template` comunes a HF y vLLM.
+
+    `gen_config["tools"]` (el esquema nativo) solo lo pone `rollout.py` en la condicion
+    `tools`; sin el, el render es el mismo de siempre.
+    """
+    options: dict[str, Any] = {}
+    if template_accepts_thinking(getattr(tokenizer, "chat_template", None)):
+        # La plantilla de Qwen3 razona si la variable falta: solo un `false` explicito
+        # agrega el bloque <think> vacio. Omitirlo debe significar sin thinking, que
+        # es lo que asume la clave del rollout.
+        options["enable_thinking"] = bool(gen_config.get("enable_thinking", False))
+    if gen_config.get("tools"):
+        options["tools"] = gen_config["tools"]
+    return options
 
 
 def derive_seed(*parts: Any) -> int:
@@ -226,14 +245,9 @@ class HFBackend(Backend):
         return {token for token in ids if token is not None}
 
     def render_chat(self, messages: Messages, gen_config: dict[str, Any]) -> str:
-        options: dict[str, Any] = {}
-        if template_accepts_thinking(self.tokenizer.chat_template):
-            # La plantilla de Qwen3 razona si la variable falta: solo un `false` explicito
-            # agrega el bloque <think> vacio. Omitirlo debe significar sin thinking, que
-            # es lo que asume la clave del rollout.
-            options["enable_thinking"] = bool(gen_config.get("enable_thinking", False))
         return self.tokenizer.apply_chat_template(
-            messages, tokenize=False, add_generation_prompt=True, **options
+            messages, tokenize=False, add_generation_prompt=True,
+            **chat_template_options(self.tokenizer, gen_config),
         )
 
     def _generate_options(self, gen_config: dict[str, Any], stops: tuple[str, ...]) -> dict[str, Any]:
@@ -392,11 +406,9 @@ class VLLMBackend(Backend):
 
     def render_chat(self, messages: Messages, gen_config: dict[str, Any]) -> str:
         """Igual que HFBackend.render_chat: omitir thinking significa sin thinking."""
-        options: dict[str, Any] = {}
-        if template_accepts_thinking(getattr(self.tokenizer, "chat_template", None)):
-            options["enable_thinking"] = bool(gen_config.get("enable_thinking", False))
         return self.tokenizer.apply_chat_template(
-            messages, tokenize=False, add_generation_prompt=True, **options
+            messages, tokenize=False, add_generation_prompt=True,
+            **chat_template_options(self.tokenizer, gen_config),
         )
 
     def _sampling_params(self, gen_config: dict[str, Any], stops: tuple[str, ...], seed: int) -> Any:

@@ -35,7 +35,7 @@ def row(model, sample, final, calls=None, stops=("eos", "answer")):
     calls = calls if calls is not None else untagged_calls(INSTANCE)
     messages = [
         {"role": "assistant", "content": f"<think>razono</think>\n\n{calls}\nResultado: inventado"},
-        {"role": "user", "content": observations(INSTANCE, calls)},
+        *observations(INSTANCE, calls),
         {"role": "assistant", "content": final},
     ]
     return {"model": model, "sample": sample, "prompt": PROMPT, "messages": messages,
@@ -45,8 +45,8 @@ def row(model, sample, final, calls=None, stops=("eos", "answer")):
 def test_normaliza_llamadas_y_conserva_el_razonamiento():
     text = '<think>pienso</think>\n\nLlamo get_inventory("P01", "S1") y supongo 50.'
     assert normalize_tool_message(text) == (
-        '<think>pienso</think>\n\n<tool_call>{"name": "get_inventory", '
-        '"arguments": {"product_id": "P01", "location_id": "S1"}}</tool_call>'
+        '<think>pienso</think>\n\n<tool_call>\n{"name": "get_inventory", '
+        '"arguments": {"product_id": "P01", "location_id": "S1"}}\n</tool_call>'
     )
 
 

@@ -9,15 +9,17 @@ con una respuesta: copiarlos literalmente da recompensa 0. No van entre < >, por
 exploracion los modelos copiaban los angulos alrededor del valor. El verificador rechaza
 mencionar la etiqueta de respuesta antes del bloque real, y por eso se pide no nombrarla.
 
-En la condicion tools, el formato de respuesta no va en el prompt: llega con los resultados
-(`render_tool_reply`). Con el formato a la vista, los modelos contestaban sin llamar.
+Las dos condiciones tienen la misma estructura y difieren en un solo bloque: `visible` trae
+la tabla de inventario y `tools` la instruccion de pedir los datos con la herramienta. La
+herramienta no se describe aqui: va como esquema nativo (`tools.TOOL_SCHEMA`) en la
+plantilla de chat, y sus resultados vuelven como mensajes `tool`, sin otro mensaje `user`.
+El prompt `visible` es identico al de la Entrega 2; las trazas, pares y adaptadores
+`visible` dependen de su texto exacto.
 """
 from __future__ import annotations
 
-from typing import Any
-
 from .schema import Instance
-from .tools import MAX_TOOL_ROUNDS, render_observations
+from .tools import MAX_TOOL_ROUNDS, TOOL_NAME
 
 _COMMON_RULES = (
     "Disponible = stock físico − stock reservado. Las reservas nunca se usan para un pedido.",
@@ -51,21 +53,10 @@ _COMPOSITION_REPORT_RULE = (
     "`total_pendientes` es la suma de los pendientes de todos los pedidos."
 )
 
-_TOOL_SECTION = """\
-Herramienta:
-get_inventory(product_id, location_id=None) devuelve physical_stock y reserved_stock de un producto. Sin location_id entrega todas sus sucursales.
-
-No conoces el stock y no puedes suponerlo: los valores solo se obtienen con la herramienta.
-
-Ejemplo de llamada para el producto P99 en la sucursal S9, que no existen; usa IDs del catálogo:
-<tool_call>{"name": "get_inventory", "arguments": {"product_id": "P99", "location_id": "S9"}}</tool_call>"""
-
-_TOOL_STEPS = f"""\
-Pasos:
-1. Tu próximo mensaje contiene solo las llamadas que necesitas, una por línea. No calcules ni respondas todavía.
-2. Recibirás los resultados y las instrucciones para responder. Máximo {MAX_TOOL_ROUNDS} rondas de llamadas."""
-
-_ANOTHER_ROUND = "Si todavía te falta un dato, pide otra ronda de llamadas. Si no, responde."
+_TOOL_NOTE = (
+    f"No conoces el stock y no puedes suponerlo: pídelo con {TOOL_NAME}. Puedes hacer hasta "
+    f"{MAX_TOOL_ROUNDS} rondas de llamadas. Cuando tengas los datos, responde."
+)
 
 _VISIBLE_NOTE = "No hay herramientas: usa estos datos y responde directamente."
 
@@ -113,15 +104,6 @@ def _inventory_table(instance: Instance) -> str:
     return "Inventario:\n" + "\n".join(rows) + "\n\n" + _VISIBLE_NOTE
 
 
-def render_tool_reply(instance: Instance, results: list[dict[str, Any]], round_number: int) -> str:
-    """Mensaje `user` tras una ronda: observaciones e instrucciones para responder."""
-    parts = [render_observations(results)]
-    if round_number < MAX_TOOL_ROUNDS:
-        parts.append(_ANOTHER_ROUND)
-    parts.append(_answer_section(instance))
-    return "\n\n".join(parts)
-
-
 def render_prompt(instance: Instance, condition: str) -> str:
     if condition not in ("tools", "visible"):
         raise ValueError(f"condicion desconocida: {condition!r}")
@@ -134,8 +116,8 @@ def render_prompt(instance: Instance, condition: str) -> str:
             f"Reglas de negocio:\n{rules}",
             f"Catálogo:\nProductos: {', '.join(instance.product_ids)}\n"
             f"Sucursales: {', '.join(instance.location_ids)}",
-            _TOOL_SECTION if tools else _inventory_table(instance),
+            _TOOL_NOTE if tools else _inventory_table(instance),
             f"Solicitud:\n{instance.request}",
-            _TOOL_STEPS if tools else _answer_section(instance),
+            _answer_section(instance),
         ]
     )

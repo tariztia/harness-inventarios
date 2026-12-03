@@ -26,13 +26,15 @@ from pathlib import Path
 from typing import Any, Iterable
 
 from .backends import Backend, derive_seed
-from .prompts import render_prompt, render_tool_reply
+from .prompts import render_prompt
 from .reward import evaluate_trajectory
 from .schema import CONDITIONS, Instance, Verdict
 from .tools import (
     MAX_TOOL_ROUNDS,
+    TOOL_SCHEMA,
     execute_tool_call,
     parse_tool_calls,
+    tool_messages,
     truncate_at_tool_result,
 )
 
@@ -126,8 +128,11 @@ def _generate(
         [{"role": "user", "content": t.prompt}, *t.messages] for t in active
     ]
     seed = generation_seed(*seed_parts, [t.key for t in active])
+    # La herramienta se declara con el esquema nativo solo en `tools` (seed_parts[2] es la
+    # condicion). Es una copia: el registro guarda la configuracion sin el esquema.
+    config = dict(gen_config, tools=TOOL_SCHEMA) if seed_parts[2] == "tools" else gen_config
     try:
-        texts = backend.generate(conversations, gen_config, seed)
+        texts = backend.generate(conversations, config, seed)
         if len(texts) != len(active):
             raise ValueError("el backend devolvio un numero distinto de textos")
     except Exception as exc:
@@ -165,8 +170,8 @@ def _advance(trajectory: _Trajectory, output: _Output, condition: str) -> bool:
         return False  # Respuesta final, o una tercera ronda que no se ejecuta.
     trajectory.tool_rounds += 1
     results = [execute_tool_call(trajectory.instance, call) for call in calls]
-    reply = render_tool_reply(trajectory.instance, results, trajectory.tool_rounds)
-    trajectory.messages.append({"role": "user", "content": reply})
+    # Un mensaje `tool` por llamada y ningun `user`: asi la plantilla conserva el <think>.
+    trajectory.messages.extend(tool_messages(results))
     return True
 
 

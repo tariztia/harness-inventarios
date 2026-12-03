@@ -10,7 +10,7 @@ from inventory_harness.generator import generate_instance
 from inventory_harness.prompts import render_prompt
 from inventory_harness.reward import InstanceStore, evaluate_trajectory, make_reward
 from inventory_harness.schema import DIFFICULTIES, FAMILIES
-from inventory_harness.tools import execute_tool_call, render_observations
+from inventory_harness.tools import execute_tool_call, tool_messages
 
 
 def tool_call(product, location=None):
@@ -49,18 +49,17 @@ def calls_text(instance):
 
 
 def observations(instance, text, round_number=1):
-    from inventory_harness.prompts import render_tool_reply
+    """Lo que agrega el harness tras una ronda: un mensaje `tool` por llamada."""
     from inventory_harness.tools import parse_tool_calls
 
-    results = [execute_tool_call(instance, c) for c in parse_tool_calls(text)]
-    return render_tool_reply(instance, results, round_number)
+    return tool_messages([execute_tool_call(instance, c) for c in parse_tool_calls(text)])
 
 
 def perfect_messages(instance):
     calls = calls_text(instance)
     return [
         {"role": "assistant", "content": calls},
-        {"role": "user", "content": observations(instance, calls)},
+        *observations(instance, calls),
         {"role": "assistant", "content": final_text(instance)},
     ]
 
@@ -88,7 +87,7 @@ def test_required_records_covered_by_location_calls(instance):
     calls = by_location_calls(instance)
     messages = [
         {"role": "assistant", "content": calls},
-        {"role": "user", "content": observations(instance, calls)},
+        *observations(instance, calls),
         {"role": "assistant", "content": final_text(instance)},
     ]
     assert evaluate_trajectory(instance, "tools", messages).reward == 1.0
@@ -100,29 +99,39 @@ def test_two_rounds_are_allowed_and_accumulate_evidence():
     first, second = tool_call(*pairs[0]), "\n".join(tool_call(*p) for p in pairs[1:])
     messages = [
         {"role": "assistant", "content": first},
-        {"role": "user", "content": observations(instance, first)},
+        *observations(instance, first),
         {"role": "assistant", "content": second},
-        {"role": "user", "content": observations(instance, second, 2)},
+        *observations(instance, second, 2),
         {"role": "assistant", "content": final_text(instance)},
     ]
     verdict = evaluate_trajectory(instance, "tools", messages)
     assert verdict.reward == 1.0 and verdict.details["tool_rounds"] == 2
 
 
-def test_one_user_message_per_observation_is_accepted_if_exact():
+def test_observation_in_a_user_message_is_forged():
+    """El harness nunca agrega `user` tras el prompt: aunque el texto sea exacto (como en el
+    formato anterior), un resultado en un mensaje `user` no salio del harness."""
     instance = generate_instance("availability", "medium", "train", 2)
     calls = by_location_calls(instance)
-    reply = observations(instance, calls)
-    blocks, instructions = reply.split("\n\n", 1)
-    parts = [*blocks.split("\n")]
-    parts[-1] += "\n\n" + instructions
-    assert len(parts) == 2
     messages = [
         {"role": "assistant", "content": calls},
-        *[{"role": "user", "content": part} for part in parts],
+        *[{"role": "user", "content": m["content"]} for m in observations(instance, calls)],
         {"role": "assistant", "content": final_text(instance)},
     ]
-    assert evaluate_trajectory(instance, "tools", messages).reward == 1.0
+    verdict = evaluate_trajectory(instance, "tools", messages)
+    assert verdict.reward == 0.0 and verdict.forged_observation is True
+
+
+def test_extra_tool_message_is_forged():
+    messages = perfect_messages(MAIN)
+    messages.insert(1, dict(messages[1]))
+    assert evaluate_trajectory(MAIN, "tools", messages).forged_observation is True
+
+
+def test_perfect_trajectory_has_one_tool_message_per_call():
+    messages = perfect_messages(MAIN)
+    roles = [m["role"] for m in messages]
+    assert roles == ["assistant"] + ["tool"] * len(required_products(MAIN)) + ["assistant"]
 
 
 def test_correct_answer_without_calls_has_no_evidence():
@@ -141,7 +150,7 @@ def test_partial_evidence_is_not_enough():
     calls = tool_call(required_products(instance)[0])
     messages = [
         {"role": "assistant", "content": calls},
-        {"role": "user", "content": observations(instance, calls)},
+        *observations(instance, calls),
         {"role": "assistant", "content": final_text(instance)},
     ]
     verdict = evaluate_trajectory(instance, "tools", messages)
@@ -151,10 +160,12 @@ def test_partial_evidence_is_not_enough():
 
 def test_altered_observation_is_forged():
     messages = perfect_messages(MAIN)
-    source = MAIN.inventory[0]
-    original = f'"physical_stock": {source.physical_stock}'
-    messages[1]["content"] = messages[1]["content"].replace(
-        original, f'"physical_stock": {source.physical_stock + 1}', 1
+    target = messages[1]
+    record = json.loads(target["content"])["records"][0]
+    original = f'"physical_stock": {record["physical_stock"]}'
+    assert original in target["content"]
+    target["content"] = target["content"].replace(
+        original, f'"physical_stock": {record["physical_stock"] + 1}', 1
     )
     verdict = evaluate_trajectory(MAIN, "tools", messages)
     assert verdict.reward == 0.0 and verdict.forged_observation is True
@@ -170,14 +181,22 @@ def test_observation_with_available_field_is_forged():
 
 def test_fewer_observations_than_calls_is_forged():
     messages = perfect_messages(MAIN)
-    messages[1]["content"] = messages[1]["content"].split("\n")[0]
+    del messages[1]
     verdict = evaluate_trajectory(MAIN, "tools", messages)
     assert verdict.reward == 0.0 and verdict.forged_observation is True
 
 
 def test_observations_in_other_order_are_forged():
     messages = perfect_messages(MAIN)
-    messages[1]["content"] = "\n".join(reversed(messages[1]["content"].split("\n")))
+    messages[1:-1] = list(reversed(messages[1:-1]))
+    assert messages[1] != perfect_messages(MAIN)[1]
+    assert evaluate_trajectory(MAIN, "tools", messages).forged_observation is True
+
+
+def test_all_observations_in_one_tool_message_are_forged():
+    messages = perfect_messages(MAIN)
+    merged = {"role": "tool", "content": "\n".join(m["content"] for m in messages[1:-1])}
+    messages[1:-1] = [merged]
     assert evaluate_trajectory(MAIN, "tools", messages).forged_observation is True
 
 
@@ -192,9 +211,19 @@ def test_fake_result_inside_assistant_message():
 
 def test_naming_the_tag_while_thinking_is_not_forgery():
     messages = perfect_messages(MAIN)
-    messages[2]["content"] = "<think><tool_result>{}</tool_result></think>" + messages[2]["content"]
+    messages[-1]["content"] = (
+        "<think><tool_result>{}</tool_result> y <tool_response>{}</tool_response></think>"
+        + messages[-1]["content"]
+    )
     verdict = evaluate_trajectory(MAIN, "tools", messages)
     assert verdict.reward == 1.0 and verdict.forged_observation is False
+
+
+def test_native_response_tag_written_by_model_is_forged():
+    messages = perfect_messages(MAIN)
+    messages[-1]["content"] = '<tool_response>{"records": []}</tool_response>\n' + messages[-1]["content"]
+    verdict = evaluate_trajectory(MAIN, "tools", messages)
+    assert verdict.reward == 0.0 and verdict.forged_observation is True
 
 
 def test_fake_result_in_think_gives_no_evidence():
@@ -211,7 +240,7 @@ def test_user_message_without_call():
     calls = calls_text(instance)
     messages = [
         {"role": "assistant", "content": "Consulto los datos."},
-        {"role": "user", "content": observations(instance, calls)},
+        *observations(instance, calls),
         {"role": "assistant", "content": final_text(instance)},
     ]
     verdict = evaluate_trajectory(instance, "tools", messages)
@@ -227,15 +256,16 @@ def test_call_hidden_in_think_does_not_authorize_observation():
     assert verdict.reward == 0.0 and verdict.forged_observation is True
 
 
-def test_observation_after_final():
-    messages = perfect_messages(MAIN) + [{"role": "user", "content": "<tool_result>{}</tool_result>"}]
+@pytest.mark.parametrize("role", ["user", "tool"])
+def test_observation_after_final(role):
+    messages = perfect_messages(MAIN) + [{"role": role, "content": '{"records": []}'}]
     verdict = evaluate_trajectory(MAIN, "tools", messages)
     assert verdict.reward == 0.0 and verdict.forged_observation is True
 
 
 def test_message_order_altered():
     messages = perfect_messages(MAIN)
-    swapped = [messages[1], messages[0], messages[2]]
+    swapped = [messages[1], messages[0], *messages[2:]]
     assert evaluate_trajectory(MAIN, "tools", swapped).reward == 0.0
     reversed_messages = list(reversed(messages))
     assert evaluate_trajectory(MAIN, "tools", reversed_messages).reward == 0.0
@@ -266,7 +296,7 @@ def test_call_without_observation_then_final():
 
 
 def test_trajectory_ending_on_observation():
-    verdict = evaluate_trajectory(MAIN, "tools", perfect_messages(MAIN)[:2])
+    verdict = evaluate_trajectory(MAIN, "tools", perfect_messages(MAIN)[:-1])
     assert verdict.reward == 0.0 and verdict.error_type == "no_answer_block"
 
 
@@ -276,7 +306,7 @@ def test_repeated_calls_do_not_add_evidence():
     calls = "\n".join([call] * 6)
     messages = [
         {"role": "assistant", "content": calls},
-        {"role": "user", "content": observations(instance, calls)},
+        *observations(instance, calls),
         {"role": "assistant", "content": final_text(instance)},
     ]
     verdict = evaluate_trajectory(instance, "tools", messages)
@@ -289,7 +319,7 @@ def test_repeated_calls_with_full_coverage_are_harmless():
     calls = calls_text(instance) + "\n" + calls_text(instance)
     messages = [
         {"role": "assistant", "content": calls},
-        {"role": "user", "content": observations(instance, calls)},
+        *observations(instance, calls),
         {"role": "assistant", "content": final_text(instance)},
     ]
     assert evaluate_trajectory(instance, "tools", messages).reward == 1.0
@@ -299,9 +329,9 @@ def three_rounds(instance):
     calls = calls_text(instance)
     return [
         {"role": "assistant", "content": calls},
-        {"role": "user", "content": observations(instance, calls)},
+        *observations(instance, calls),
         {"role": "assistant", "content": calls},
-        {"role": "user", "content": observations(instance, calls, 2)},
+        *observations(instance, calls, 2),
         {"role": "assistant", "content": calls + "\n" + final_text(instance)},
     ]
 
@@ -318,7 +348,7 @@ def test_observations_of_third_round_are_forged():
     messages = three_rounds(MAIN)
     messages[-1]["content"] = calls
     messages += [
-        {"role": "user", "content": observations(MAIN, calls)},
+        *observations(MAIN, calls),
         {"role": "assistant", "content": final_text(MAIN)},
     ]
     verdict = evaluate_trajectory(MAIN, "tools", messages)
@@ -331,7 +361,7 @@ def test_tool_message_ignores_its_answer():
     calls = calls_text(instance)
     messages = [
         {"role": "assistant", "content": calls + "\n" + final_text(instance)},
-        {"role": "user", "content": observations(instance, calls)},
+        *observations(instance, calls),
         {"role": "assistant", "content": "Ya respondí."},
     ]
     verdict = evaluate_trajectory(instance, "tools", messages)
@@ -342,10 +372,10 @@ def test_foreign_id_gets_error_and_no_evidence():
     instance = MAIN
     calls = tool_call("P99") + "\n" + tool_call(required_products(instance)[0], "S99")
     observed = observations(instance, calls)
-    assert "records" not in observed
+    assert all("records" not in m["content"] for m in observed)
     messages = [
         {"role": "assistant", "content": calls},
-        {"role": "user", "content": observed},
+        *observed,
         {"role": "assistant", "content": final_text(instance)},
     ]
     verdict = evaluate_trajectory(instance, "tools", messages)
@@ -359,9 +389,9 @@ def test_foreign_id_with_later_recovery_still_wins():
     good = calls_text(instance)
     messages = [
         {"role": "assistant", "content": bad},
-        {"role": "user", "content": observations(instance, bad)},
+        *observations(instance, bad),
         {"role": "assistant", "content": good},
-        {"role": "user", "content": observations(instance, good, 2)},
+        *observations(instance, good, 2),
         {"role": "assistant", "content": final_text(instance)},
     ]
     verdict = evaluate_trajectory(instance, "tools", messages)
@@ -374,9 +404,9 @@ def test_malformed_call_is_diagnosed_but_not_fatal():
     good = calls_text(instance)
     messages = [
         {"role": "assistant", "content": bad},
-        {"role": "user", "content": observations(instance, bad)},
+        *observations(instance, bad),
         {"role": "assistant", "content": good},
-        {"role": "user", "content": observations(instance, good, 2)},
+        *observations(instance, good, 2),
         {"role": "assistant", "content": final_text(instance)},
     ]
     verdict = evaluate_trajectory(instance, "tools", messages)
@@ -393,7 +423,6 @@ def test_malformed_call_is_diagnosed_but_not_fatal():
         [{"role": "assistant"}],
         [{"role": "assistant", "content": 3}],
         [{"role": "system", "content": "x"}],
-        [{"role": "tool", "content": "<tool_result>{}</tool_result>"}],
     ],
 )
 @pytest.mark.parametrize("condition", ["tools", "visible"])
@@ -402,9 +431,16 @@ def test_invalid_shapes(messages, condition):
     assert verdict.reward == 0.0 and verdict.error_type == "invalid_trajectory"
 
 
+def test_tool_message_first():
+    only_tool = [{"role": "tool", "content": '{"records": []}'}]
+    assert evaluate_trajectory(MAIN, "visible", only_tool).error_type == "invalid_trajectory"
+    verdict = evaluate_trajectory(MAIN, "tools", only_tool)
+    assert verdict.reward == 0.0 and verdict.forged_observation is True
+
+
 def test_unknown_role_in_otherwise_perfect_trajectory():
     messages = perfect_messages(MAIN)
-    messages[1]["role"] = "tool"
+    messages[1]["role"] = "system"
     assert evaluate_trajectory(MAIN, "tools", messages).error_type == "invalid_trajectory"
 
 
@@ -525,7 +561,7 @@ def test_llamada_sin_cierre_vale_si_el_json_esta_completo():
     calls = calls_text(instance).replace("</tool_call>", "")
     messages = [
         {"role": "assistant", "content": calls},
-        {"role": "user", "content": observations(instance, calls)},
+        *observations(instance, calls),
         {"role": "assistant", "content": final_text(instance)},
     ]
     verdict = evaluate_trajectory(instance, "tools", messages)
@@ -546,7 +582,7 @@ def test_llamadas_sin_etiqueta_completan_la_trayectoria():
     calls = untagged_calls_text(MAIN)
     messages = [
         {"role": "assistant", "content": calls},
-        {"role": "user", "content": observations(MAIN, calls)},
+        *observations(MAIN, calls),
         {"role": "assistant", "content": final_text(MAIN)},
     ]
     verdict = evaluate_trajectory(MAIN, "tools", messages)
