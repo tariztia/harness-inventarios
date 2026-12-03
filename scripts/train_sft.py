@@ -45,8 +45,9 @@ def build_examples(args: argparse.Namespace, tokenizer) -> tuple[list[dict], dic
         rows = rows[: args.limit]
     examples, dropped = [], 0
     for row in rows:
+        tools = prep.chat_tools(row["condition"])
         for conversation in prep.conversation_examples(row["messages"]):
-            example = prep.tokenize_example(tokenizer, conversation, args.max_length)
+            example = prep.tokenize_example(tokenizer, conversation, args.max_length, tools)
             if example is None:
                 dropped += 1
             else:

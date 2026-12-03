@@ -4,6 +4,12 @@ Funciones puras sobre la instancia: el estado nunca muta, asi que repetir una ll
 da el mismo resultado. Por eso `reward.py` puede volver a ejecutar la trayectoria y
 comparar el texto exacto de cada observacion. Solo existe una serializacion
 (`serialize_observation`), la usan el rollout y la recompensa.
+
+Formato nativo de Qwen3 (variante C de docs/auditoria_tool_calling.md): la herramienta se
+declara con `TOOL_SCHEMA` en `apply_chat_template(tools=...)`, el modelo llama con
+`<tool_call>` y cada resultado vuelve como un mensaje de rol `tool`, que la plantilla
+envuelve en `<tool_response>`. No hay un mensaje `user` entre rondas, asi que la plantilla
+conserva el `<think>` de la ronda anterior.
 """
 from __future__ import annotations
 
@@ -17,6 +23,35 @@ from .verifier import _ANSWER_TAG_RE, _strip_think
 
 MAX_TOOL_ROUNDS = 2
 TOOL_NAME = "get_inventory"
+# Formato de las trazas `tools`. Va en la configuracion de generacion para que una carpeta
+# con el formato anterior (resultados en un mensaje `user`) no se reanude mezclando formatos.
+TOOL_FORMAT = "qwen3_nativo"
+
+# Esquema para `apply_chat_template(tools=...)`. Es la unica descripcion de la herramienta
+# que ve el modelo: el prompt ya no la explica.
+TOOL_SCHEMA: list[dict[str, Any]] = [
+    {
+        "type": "function",
+        "function": {
+            "name": TOOL_NAME,
+            "description": (
+                "Devuelve physical_stock y reserved_stock de un producto. "
+                "Sin location_id entrega todas sus sucursales."
+            ),
+            "parameters": {
+                "type": "object",
+                "properties": {
+                    "product_id": {"type": "string", "description": "ID del producto, por ejemplo P1."},
+                    "location_id": {
+                        "type": "string",
+                        "description": "ID de la sucursal, por ejemplo S1. Si se omite, todas.",
+                    },
+                },
+                "required": ["product_id"],
+            },
+        },
+    }
+]
 
 # Los mensajes de error no repiten lo que escribio el modelo: un ID inventado podria
 # contener etiquetas y terminaria dentro de una observacion.
@@ -27,7 +62,9 @@ ERROR_UNKNOWN_PRODUCT = "product_id inexistente en el catalogo"
 ERROR_UNKNOWN_LOCATION = "location_id inexistente en el catalogo"
 
 _CALL_TAG_RE = re.compile(r"<\s{0,8}(/?)\s{0,8}tool_call\s{0,8}>", re.IGNORECASE)
-_RESULT_TAG_RE = re.compile(r"<\s{0,8}/?\s{0,8}tool_result\b", re.IGNORECASE)
+# Un resultado escrito por el modelo: `<tool_response>` es la etiqueta nativa de Qwen3 y
+# `<tool_result>` la del formato anterior. Ninguna puede venir del modelo.
+_RESULT_TAG_RE = re.compile(r"<\s{0,8}/?\s{0,8}tool_(?:result|response)\b", re.IGNORECASE)
 _UNTAGGED_START_RE = re.compile(rf'\{{\s{{0,8}}"|\b{TOOL_NAME}\s{{0,8}}\(', re.IGNORECASE)
 _PYTHON_CALL_RE = re.compile(rf"{TOOL_NAME}\s{{0,8}}\(([^()\n]{{0,200}})\)", re.IGNORECASE)
 _PYTHON_ARGUMENT_RE = re.compile(
@@ -210,17 +247,18 @@ def has_tool_result_tag(text: str) -> bool:
 
 
 def truncate_at_tool_result(text: str) -> str:
-    """Corta antes del primer <tool_result> escrito por el modelo fuera de <think>."""
+    """Corta antes del primer resultado (<tool_response> o <tool_result>) escrito por el
+    modelo fuera de <think>."""
     match = _RESULT_TAG_RE.search(text, visible_start(text))
     return text if match is None else text[: match.start()].rstrip()
 
 
 def serialize_observation(result: dict[str, Any]) -> str:
-    """Unica serializacion de una observacion; debe ser determinista."""
-    payload = json.dumps(result, sort_keys=True, ensure_ascii=False)
-    return f"<tool_result>{payload}</tool_result>"
+    """Contenido del mensaje `tool` de una llamada. Unica serializacion; debe ser
+    determinista. Va sin etiquetas: la plantilla de Qwen3 lo envuelve en <tool_response>."""
+    return json.dumps(result, sort_keys=True, ensure_ascii=False)
 
 
-def render_observations(results: list[dict[str, Any]]) -> str:
-    """Contenido del mensaje `user` de una ronda: un bloque por llamada, en orden."""
-    return "\n".join(serialize_observation(result) for result in results)
+def tool_messages(results: list[dict[str, Any]]) -> list[dict[str, str]]:
+    """Mensajes de una ronda: uno de rol `tool` por llamada, en el orden de las llamadas."""
+    return [{"role": "tool", "content": serialize_observation(result)} for result in results]

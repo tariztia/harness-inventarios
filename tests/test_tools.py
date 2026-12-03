@@ -11,9 +11,11 @@ from inventory_harness.tools import (
     execute_tool_call,
     get_inventory,
     has_tool_result_tag,
+    TOOL_NAME,
+    TOOL_SCHEMA,
     parse_tool_calls,
-    render_observations,
     serialize_observation,
+    tool_messages,
     truncate_at_tool_result,
     validate_call,
 )
@@ -133,13 +135,33 @@ def test_truncate_at_any_spelling_of_the_tag():
     assert has_tool_result_tag("a <tool_result>") and not has_tool_result_tag("tool_result")
 
 
+def test_truncate_at_native_response_tag():
+    """`<tool_response>` es la etiqueta nativa de Qwen3: el modelo no puede escribirla."""
+    assert truncate_at_tool_result('<tool_call>{}</tool_call>\n<tool_response>\n{"x": 1}') == "<tool_call>{}</tool_call>"
+    assert truncate_at_tool_result("hola < TOOL_RESPONSE >") == "hola"
+    assert has_tool_result_tag("a </tool_response>") and not has_tool_result_tag("tool_response")
+    assert not has_tool_result_tag("<think>vendra un <tool_response></think> listo")
+
+
 def test_serialization_is_deterministic_and_keeps_accents():
-    assert serialize_observation({"b": 1, "a": "ñ"}) == '<tool_result>{"a": "ñ", "b": 1}</tool_result>'
+    """Sin etiquetas: la plantilla de Qwen3 envuelve el mensaje `tool` en <tool_response>."""
+    assert serialize_observation({"b": 1, "a": "ñ"}) == '{"a": "ñ", "b": 1}'
 
 
-def test_one_block_per_call_in_a_single_message():
-    text = render_observations([{"a": 1}, {"b": 2}])
-    assert text == '<tool_result>{"a": 1}</tool_result>\n<tool_result>{"b": 2}</tool_result>'
+def test_one_tool_message_per_call_in_order():
+    assert tool_messages([{"a": 1}, {"b": 2}]) == [
+        {"role": "tool", "content": '{"a": 1}'},
+        {"role": "tool", "content": '{"b": 2}'},
+    ]
+
+
+def test_schema_describes_the_only_tool():
+    (entry,) = TOOL_SCHEMA
+    function = entry["function"]
+    assert entry["type"] == "function" and function["name"] == TOOL_NAME
+    assert set(function["parameters"]["properties"]) == {"product_id", "location_id"}
+    assert function["parameters"]["required"] == ["product_id"]
+    json.dumps(TOOL_SCHEMA)  # la plantilla lo serializa con tojson
 
 
 def test_round_limit_matches_contract():

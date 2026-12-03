@@ -58,13 +58,14 @@ def thinking_part(text: str) -> str:
 
 
 def normalize_tool_message(text: str) -> str:
-    """Mensaje de llamadas en forma canonica. Sin llamadas, o con una ilegible, queda igual."""
+    """Mensaje de llamadas en la forma canonica de Qwen3 (la que la plantilla escribe para
+    `tool_calls`). Sin llamadas, o con una ilegible, queda igual."""
     calls = parse_tool_calls(text)
     if not calls or any(call is None for call in calls):
         return text
     thinking = thinking_part(text)
     body = "\n".join(
-        f"<tool_call>{json.dumps(call, ensure_ascii=False)}</tool_call>" for call in calls
+        f"<tool_call>\n{json.dumps(call, ensure_ascii=False)}\n</tool_call>" for call in calls
     )
     return f"{thinking}\n\n{body}" if thinking else body
 

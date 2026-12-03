@@ -1,24 +1,27 @@
 from __future__ import annotations
 
+import hashlib
 import re
 from dataclasses import replace
 
 import pytest
 
 from inventory_harness.generator import generate_dataset, generate_instance
-from inventory_harness.prompts import render_prompt, render_tool_reply
+from inventory_harness.prompts import _TOOL_NOTE, _inventory_table, render_prompt
 from inventory_harness.schema import DIFFICULTIES, FAMILIES
-from inventory_harness.tools import execute_tool_call, parse_tool_calls
 from inventory_harness.verifier import verify_final_text
 
 CELLS = [(f, d) for f in FAMILIES for d in DIFFICULTIES]
 CONDITIONS = ("tools", "visible")
 
+# Huella de los prompts `visible` de la Entrega 2 (commit 171c571). Las trazas, los pares y
+# los adaptadores `visible` dependen de este texto exacto: si esta prueba falla, el cambio
+# invalida todo lo entrenado y medido en `visible`.
+VISIBLE_FINGERPRINT = "eced1dda2a872c894f16307049761fe6b3ff61234894ac60b20acde51abead82"
+
 
 def format_text(instance, condition):
-    """Donde el modelo ve el formato: en tools llega con los resultados."""
-    if condition == "tools":
-        return render_tool_reply(instance, [], 2)
+    """Donde el modelo ve el formato: en las dos condiciones, el primer prompt."""
     return render_prompt(instance, condition)
 
 
@@ -83,19 +86,18 @@ def test_visible_shows_every_record_but_not_available(instance):
     assert "get_inventory" not in prompt
 
 
+def test_visible_prompt_is_unchanged_since_e2():
+    instances = generate_dataset({"n_per_cell": {"train": 2, "eval": 2, "test": 2}, "base_seed": 2026})
+    joined = "\x00".join(render_prompt(i, "visible") for i in instances)
+    assert hashlib.sha256(joined.encode()).hexdigest() == VISIBLE_FINGERPRINT
+
+
 @pytest.mark.parametrize("instance", cell_instances(), ids=lambda i: i.id)
-def test_rules_and_format_are_shared_between_conditions(instance):
+def test_conditions_differ_only_in_the_data_block(instance):
+    """Mismas reglas, catalogo, solicitud y formato: solo cambia de donde salen los datos."""
     tools, visible = (render_prompt(instance, c) for c in CONDITIONS)
-
-    def section(prompt, start, end):
-        return prompt[prompt.index(start) : prompt.index(end)]
-
-    assert section(tools, "Reglas de negocio:", "Catálogo:") == section(
-        visible, "Reglas de negocio:", "Catálogo:"
-    )
-    assert instance.request in tools and instance.request in visible
-    final_format = visible[visible.index("Formato de respuesta:") :]
-    assert render_tool_reply(instance, [], 2).endswith(final_format)
+    assert tools.count(_TOOL_NOTE) == 1
+    assert tools.replace(_TOOL_NOTE, "DATOS") == visible.replace(_inventory_table(instance), "DATOS")
 
 
 def answer_block(prompt):
@@ -111,12 +113,11 @@ def test_copying_format_example_scores_zero(instance, condition):
 
 
 @pytest.mark.parametrize("instance", cell_instances(), ids=lambda i: i.id)
-def test_copying_tool_example_returns_error(instance):
+def test_tools_prompt_does_not_describe_the_tool(instance):
+    """La herramienta se declara con el esquema nativo, no en el texto del prompt."""
     prompt = render_prompt(instance, "tools")
-    line = next(l for l in prompt.split("\n") if l.startswith("<tool_call>"))
-    calls = parse_tool_calls(line)
-    assert len(calls) == 1
-    assert set(execute_tool_call(instance, calls[0])) == {"error"}
+    assert "<tool_call>" not in prompt and "Herramienta:" not in prompt
+    assert "physical_stock" not in prompt and "Ejemplo de llamada" not in prompt
 
 
 @pytest.mark.parametrize("family, keys", [
@@ -147,23 +148,17 @@ def test_format_block_appears_once_and_asks_for_single_tag():
 
 def test_tools_prompt_states_protocol():
     prompt = render_prompt(generate_instance("availability", "easy", "train", 1), "tools")
-    assert "solo las llamadas" in prompt
-    assert "Máximo 2 rondas" in prompt
+    assert "pídelo con get_inventory" in prompt
+    assert "hasta 2 rondas" in prompt
     assert "no puedes suponerlo" in prompt
 
 
 @pytest.mark.parametrize("family", FAMILIES)
-def test_tools_prompt_no_trae_el_formato_final(family):
-    instance = generate_instance(family, "easy", "train", 1)
-    prompt = render_prompt(instance, "tools")
-    assert "<answer>" not in prompt and "razona paso a paso" not in prompt
-    assert "<answer>" in render_tool_reply(instance, [], 1)
-
-
-def test_otra_ronda_solo_se_ofrece_si_queda():
-    instance = generate_instance("availability", "easy", "train", 1)
-    assert "otra ronda" in render_tool_reply(instance, [], 1)
-    assert "otra ronda" not in render_tool_reply(instance, [], 2)
+def test_tools_prompt_trae_el_formato_final(family):
+    """Sin mensaje `user` entre rondas, el formato tiene que estar en el primer prompt."""
+    prompt = render_prompt(generate_instance(family, "easy", "train", 1), "tools")
+    assert "<answer>" in prompt and "razona paso a paso" in prompt
+    assert prompt.index("pídelo con get_inventory") < prompt.index("Solicitud:")
 
 
 def test_el_formato_no_usa_angulos_en_los_valores():

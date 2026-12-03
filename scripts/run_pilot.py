@@ -32,6 +32,7 @@ sys.path.insert(0, str(ROOT / "src"))
 
 from inventory_harness.generator import generate_dataset  # noqa: E402
 from inventory_harness.schema import CONDITIONS, SPLITS, Instance  # noqa: E402
+from inventory_harness.tools import TOOL_FORMAT  # noqa: E402
 
 TARGET_MODEL = "Qwen/Qwen3-1.7B"
 # Copia sin aprobacion manual de meta-llama/Llama-3.2-1B-Instruct (1,24B de parametros).
@@ -287,6 +288,11 @@ def build_gen_config(args: argparse.Namespace, variant: dict[str, Any], batch_si
         # Solo si no es HF: las carpetas anteriores no traen la clave y se siguen
         # reanudando. Asi una carpeta hecha con HF rechaza reanudarse con vLLM.
         config["backend"] = args.backend
+    if "tools" in args.conditions:
+        # Con la misma logica: una carpeta con trazas `tools` del formato anterior no trae
+        # la clave y rechaza reanudarse con el formato nativo (no se mezclan formatos). Una
+        # corrida solo `visible` no la lleva, porque su prompt no cambio.
+        config["tool_format"] = TOOL_FORMAT
     return config
 
 
