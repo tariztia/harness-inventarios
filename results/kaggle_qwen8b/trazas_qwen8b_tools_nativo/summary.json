@@ -1,0 +1,1846 @@
+{
+  "k": 2,
+  "carpeta": "/kaggle/working/results/trazas_qwen8b_vllm",
+  "archivos": [
+    "rollouts_Qwen_Qwen3-8B+think.jsonl"
+  ],
+  "problemas_de_carga": {
+    "linea_final_truncada": 0,
+    "lineas_corruptas": 0,
+    "filas_sin_campos_requeridos": 0,
+    "duplicados_descartados": 0
+  },
+  "manifest": {
+    "stage": "trazas",
+    "dry_run": false,
+    "dataset": {
+      "split": "train",
+      "n_per_cell": 130,
+      "base_seed": 2026,
+      "fingerprint": "5be72de806206ef549d4fb5cbb1d471ed30334319129d81ed50132a538eafb2c"
+    },
+    "n_samples": 2,
+    "limit": null,
+    "shard": null,
+    "backend": "vllm",
+    "conditions": [
+      "tools"
+    ],
+    "only": null,
+    "seeds": {
+      "dataset": 2026,
+      "generation": 2026
+    },
+    "entorno": {
+      "python": "3.13.16",
+      "plataforma": "Linux-6.18.55+-x86_64-with-glibc2.39",
+      "torch": "2.14.0+cu130",
+      "transformers": "5.20.2",
+      "gpu": "Tesla T4",
+      "vllm": "0.34.0"
+    },
+    "code_hash": "54653974271346ff",
+    "git_commit": null,
+    "created_at": "2026-12-03T08:50:38+00:00",
+    "gen_configs": {
+      "Qwen/Qwen3-8B+think": {
+        "model": "Qwen/Qwen3-8B+think",
+        "model_id": "Qwen/Qwen3-8B",
+        "enable_thinking": true,
+        "max_new_tokens": 4096,
+        "do_sample": true,
+        "temperature": 0.7,
+        "top_p": 0.95,
+        "top_k": 50,
+        "repetition_penalty": 1.0,
+        "seed": 2026,
+        "batch_size": 64,
+        "backend": "vllm",
+        "tool_format": "qwen3_nativo"
+      }
+    },
+    "modelos": {
+      "Qwen/Qwen3-8B+think": {
+        "estado": "completo",
+        "error": null,
+        "esperados": 2340,
+        "hechos": 2340,
+        "segundos_por_rollout": 13.658,
+        "errores_internos": 0
+      }
+    },
+    "notas": [],
+    "updated_at": "2026-12-03T17:47:17+00:00"
+  },
+  "aviso_baselines": null,
+  "grupos": [
+    {
+      "model": "Qwen/Qwen3-8B+think",
+      "condition": "tools",
+      "family": "availability",
+      "difficulty": "easy",
+      "n_instancias": 130,
+      "n_muestras": 260,
+      "tasa_media_muestra": {
+        "aciertos": 260,
+        "n": 260,
+        "tasa": 1.0
+      },
+      "incompletas": {
+        "k=1": {
+          "n": 0,
+          "instancias": []
+        },
+        "k=2": {
+          "n": 0,
+          "instancias": []
+        }
+      },
+      "pass@1": {
+        "aciertos": 130,
+        "n": 130,
+        "tasa": 1.0,
+        "ic95": [
+          0.9712984388055687,
+          1.0
+        ]
+      },
+      "pass@2": {
+        "aciertos": 130,
+        "n": 130,
+        "tasa": 1.0,
+        "ic95": [
+          0.9712984388055687,
+          1.0
+        ]
+      },
+      "valid_tool_call": {
+        "si": 260,
+        "n": 260
+      },
+      "correct_tool_arguments": {
+        "si": 260,
+        "n": 260
+      },
+      "retrieved_required_data": {
+        "si": 260,
+        "n": 260
+      },
+      "forged_observation": {
+        "si": 0,
+        "n": 260
+      },
+      "tool_limit_exceeded": {
+        "si": 0,
+        "n": 260
+      },
+      "parser_error": {
+        "si": 0,
+        "n": 260
+      },
+      "contradictory_answer": {
+        "si": 0,
+        "n": 260
+      },
+      "correct_final_answer": {
+        "si": 260,
+        "n": 260
+      },
+      "correcta_sin_recompensa": {
+        "si": 0,
+        "n": 260
+      },
+      "error_types": {
+        "ok": 260
+      },
+      "tope_de_tokens": {
+        "si": 0,
+        "n": 260
+      },
+      "uso": {
+        "tokens_nuevos": 159616.0,
+        "tokens_por_muestra": 613.9076923076923,
+        "segundos": 3345.1102,
+        "segundos_por_muestra": 12.865808461538462
+      }
+    },
+    {
+      "model": "Qwen/Qwen3-8B+think",
+      "condition": "tools",
+      "family": "availability",
+      "difficulty": "medium",
+      "n_instancias": 130,
+      "n_muestras": 260,
+      "tasa_media_muestra": {
+        "aciertos": 260,
+        "n": 260,
+        "tasa": 1.0
+      },
+      "incompletas": {
+        "k=1": {
+          "n": 0,
+          "instancias": []
+        },
+        "k=2": {
+          "n": 0,
+          "instancias": []
+        }
+      },
+      "pass@1": {
+        "aciertos": 130,
+        "n": 130,
+        "tasa": 1.0,
+        "ic95": [
+          0.9712984388055687,
+          1.0
+        ]
+      },
+      "pass@2": {
+        "aciertos": 130,
+        "n": 130,
+        "tasa": 1.0,
+        "ic95": [
+          0.9712984388055687,
+          1.0
+        ]
+      },
+      "valid_tool_call": {
+        "si": 260,
+        "n": 260
+      },
+      "correct_tool_arguments": {
+        "si": 260,
+        "n": 260
+      },
+      "retrieved_required_data": {
+        "si": 260,
+        "n": 260
+      },
+      "forged_observation": {
+        "si": 0,
+        "n": 260
+      },
+      "tool_limit_exceeded": {
+        "si": 0,
+        "n": 260
+      },
+      "parser_error": {
+        "si": 0,
+        "n": 260
+      },
+      "contradictory_answer": {
+        "si": 0,
+        "n": 260
+      },
+      "correct_final_answer": {
+        "si": 260,
+        "n": 260
+      },
+      "correcta_sin_recompensa": {
+        "si": 0,
+        "n": 260
+      },
+      "error_types": {
+        "ok": 260
+      },
+      "tope_de_tokens": {
+        "si": 0,
+        "n": 260
+      },
+      "uso": {
+        "tokens_nuevos": 190787.0,
+        "tokens_por_muestra": 733.7961538461539,
+        "segundos": 3348.0924,
+        "segundos_por_muestra": 12.877278461538461
+      }
+    },
+    {
+      "model": "Qwen/Qwen3-8B+think",
+      "condition": "tools",
+      "family": "availability",
+      "difficulty": "hard",
+      "n_instancias": 130,
+      "n_muestras": 260,
+      "tasa_media_muestra": {
+        "aciertos": 260,
+        "n": 260,
+        "tasa": 1.0
+      },
+      "incompletas": {
+        "k=1": {
+          "n": 0,
+          "instancias": []
+        },
+        "k=2": {
+          "n": 0,
+          "instancias": []
+        }
+      },
+      "pass@1": {
+        "aciertos": 130,
+        "n": 130,
+        "tasa": 1.0,
+        "ic95": [
+          0.9712984388055687,
+          1.0
+        ]
+      },
+      "pass@2": {
+        "aciertos": 130,
+        "n": 130,
+        "tasa": 1.0,
+        "ic95": [
+          0.9712984388055687,
+          1.0
+        ]
+      },
+      "valid_tool_call": {
+        "si": 260,
+        "n": 260
+      },
+      "correct_tool_arguments": {
+        "si": 260,
+        "n": 260
+      },
+      "retrieved_required_data": {
+        "si": 260,
+        "n": 260
+      },
+      "forged_observation": {
+        "si": 0,
+        "n": 260
+      },
+      "tool_limit_exceeded": {
+        "si": 0,
+        "n": 260
+      },
+      "parser_error": {
+        "si": 0,
+        "n": 260
+      },
+      "contradictory_answer": {
+        "si": 0,
+        "n": 260
+      },
+      "correct_final_answer": {
+        "si": 260,
+        "n": 260
+      },
+      "correcta_sin_recompensa": {
+        "si": 0,
+        "n": 260
+      },
+      "error_types": {
+        "ok": 260
+      },
+      "tope_de_tokens": {
+        "si": 0,
+        "n": 260
+      },
+      "uso": {
+        "tokens_nuevos": 295562.0,
+        "tokens_por_muestra": 1136.7769230769231,
+        "segundos": 3349.7294,
+        "segundos_por_muestra": 12.883574615384616
+      }
+    },
+    {
+      "model": "Qwen/Qwen3-8B+think",
+      "condition": "tools",
+      "family": "selection",
+      "difficulty": "easy",
+      "n_instancias": 130,
+      "n_muestras": 260,
+      "tasa_media_muestra": {
+        "aciertos": 255,
+        "n": 260,
+        "tasa": 0.9807692307692307
+      },
+      "incompletas": {
+        "k=1": {
+          "n": 0,
+          "instancias": []
+        },
+        "k=2": {
+          "n": 0,
+          "instancias": []
+        }
+      },
+      "pass@1": {
+        "aciertos": 127,
+        "n": 130,
+        "tasa": 0.9769230769230769,
+        "ic95": [
+          0.9343481004651153,
+          0.99212117962635
+        ]
+      },
+      "pass@2": {
+        "aciertos": 130,
+        "n": 130,
+        "tasa": 1.0,
+        "ic95": [
+          0.9712984388055687,
+          1.0
+        ]
+      },
+      "valid_tool_call": {
+        "si": 260,
+        "n": 260
+      },
+      "correct_tool_arguments": {
+        "si": 260,
+        "n": 260
+      },
+      "retrieved_required_data": {
+        "si": 260,
+        "n": 260
+      },
+      "forged_observation": {
+        "si": 0,
+        "n": 260
+      },
+      "tool_limit_exceeded": {
+        "si": 1,
+        "n": 260
+      },
+      "parser_error": {
+        "si": 5,
+        "n": 260
+      },
+      "contradictory_answer": {
+        "si": 0,
+        "n": 260
+      },
+      "correct_final_answer": {
+        "si": 255,
+        "n": 260
+      },
+      "correcta_sin_recompensa": {
+        "si": 0,
+        "n": 260
+      },
+      "error_types": {
+        "ok": 255,
+        "no_answer_block": 4,
+        "tool_limit_exceeded": 1
+      },
+      "tope_de_tokens": {
+        "si": 0,
+        "n": 260
+      },
+      "uso": {
+        "tokens_nuevos": 274059.0,
+        "tokens_por_muestra": 1054.073076923077,
+        "segundos": 3366.9255,
+        "segundos_por_muestra": 12.949713461538462
+      }
+    },
+    {
+      "model": "Qwen/Qwen3-8B+think",
+      "condition": "tools",
+      "family": "selection",
+      "difficulty": "medium",
+      "n_instancias": 130,
+      "n_muestras": 260,
+      "tasa_media_muestra": {
+        "aciertos": 238,
+        "n": 260,
+        "tasa": 0.9153846153846154
+      },
+      "incompletas": {
+        "k=1": {
+          "n": 0,
+          "instancias": []
+        },
+        "k=2": {
+          "n": 0,
+          "instancias": []
+        }
+      },
+      "pass@1": {
+        "aciertos": 117,
+        "n": 130,
+        "tasa": 0.9,
+        "ic95": [
+          0.83641423905855,
+          0.940624511985905
+        ]
+      },
+      "pass@2": {
+        "aciertos": 127,
+        "n": 130,
+        "tasa": 0.9769230769230769,
+        "ic95": [
+          0.9343481004651153,
+          0.99212117962635
+        ]
+      },
+      "valid_tool_call": {
+        "si": 260,
+        "n": 260
+      },
+      "correct_tool_arguments": {
+        "si": 221,
+        "n": 260
+      },
+      "retrieved_required_data": {
+        "si": 256,
+        "n": 260
+      },
+      "forged_observation": {
+        "si": 0,
+        "n": 260
+      },
+      "tool_limit_exceeded": {
+        "si": 3,
+        "n": 260
+      },
+      "parser_error": {
+        "si": 4,
+        "n": 260
+      },
+      "contradictory_answer": {
+        "si": 0,
+        "n": 260
+      },
+      "correct_final_answer": {
+        "si": 238,
+        "n": 260
+      },
+      "correcta_sin_recompensa": {
+        "si": 0,
+        "n": 260
+      },
+      "error_types": {
+        "ok": 238,
+        "wrong_value": 18,
+        "tool_limit_exceeded": 3,
+        "no_answer_block": 1
+      },
+      "tope_de_tokens": {
+        "si": 0,
+        "n": 260
+      },
+      "uso": {
+        "tokens_nuevos": 473901.0,
+        "tokens_por_muestra": 1822.696153846154,
+        "segundos": 3955.6722,
+        "segundos_por_muestra": 15.214123846153846
+      }
+    },
+    {
+      "model": "Qwen/Qwen3-8B+think",
+      "condition": "tools",
+      "family": "selection",
+      "difficulty": "hard",
+      "n_instancias": 130,
+      "n_muestras": 260,
+      "tasa_media_muestra": {
+        "aciertos": 223,
+        "n": 260,
+        "tasa": 0.8576923076923076
+      },
+      "incompletas": {
+        "k=1": {
+          "n": 0,
+          "instancias": []
+        },
+        "k=2": {
+          "n": 0,
+          "instancias": []
+        }
+      },
+      "pass@1": {
+        "aciertos": 107,
+        "n": 130,
+        "tasa": 0.823076923076923,
+        "ic95": [
+          0.7484929806460034,
+          0.8791152413514407
+        ]
+      },
+      "pass@2": {
+        "aciertos": 127,
+        "n": 130,
+        "tasa": 0.9769230769230769,
+        "ic95": [
+          0.9343481004651153,
+          0.99212117962635
+        ]
+      },
+      "valid_tool_call": {
+        "si": 249,
+        "n": 260
+      },
+      "correct_tool_arguments": {
+        "si": 202,
+        "n": 260
+      },
+      "retrieved_required_data": {
+        "si": 245,
+        "n": 260
+      },
+      "forged_observation": {
+        "si": 0,
+        "n": 260
+      },
+      "tool_limit_exceeded": {
+        "si": 7,
+        "n": 260
+      },
+      "parser_error": {
+        "si": 17,
+        "n": 260
+      },
+      "contradictory_answer": {
+        "si": 0,
+        "n": 260
+      },
+      "correct_final_answer": {
+        "si": 223,
+        "n": 260
+      },
+      "correcta_sin_recompensa": {
+        "si": 0,
+        "n": 260
+      },
+      "error_types": {
+        "ok": 223,
+        "wrong_value": 20,
+        "no_answer_block": 10,
+        "tool_limit_exceeded": 7
+      },
+      "tope_de_tokens": {
+        "si": 13,
+        "n": 260
+      },
+      "uso": {
+        "tokens_nuevos": 864092.0,
+        "tokens_por_muestra": 3323.4307692307693,
+        "segundos": 4106.0057,
+        "segundos_por_muestra": 15.792329615384615
+      }
+    },
+    {
+      "model": "Qwen/Qwen3-8B+think",
+      "condition": "tools",
+      "family": "composition",
+      "difficulty": "easy",
+      "n_instancias": 130,
+      "n_muestras": 260,
+      "tasa_media_muestra": {
+        "aciertos": 245,
+        "n": 260,
+        "tasa": 0.9423076923076923
+      },
+      "incompletas": {
+        "k=1": {
+          "n": 0,
+          "instancias": []
+        },
+        "k=2": {
+          "n": 0,
+          "instancias": []
+        }
+      },
+      "pass@1": {
+        "aciertos": 125,
+        "n": 130,
+        "tasa": 0.9615384615384616,
+        "ic95": [
+          0.9131216006422269,
+          0.9834615736398364
+        ]
+      },
+      "pass@2": {
+        "aciertos": 129,
+        "n": 130,
+        "tasa": 0.9923076923076923,
+        "ic95": [
+          0.9577145601364474,
+          0.9986408257644204
+        ]
+      },
+      "valid_tool_call": {
+        "si": 260,
+        "n": 260
+      },
+      "correct_tool_arguments": {
+        "si": 260,
+        "n": 260
+      },
+      "retrieved_required_data": {
+        "si": 260,
+        "n": 260
+      },
+      "forged_observation": {
+        "si": 0,
+        "n": 260
+      },
+      "tool_limit_exceeded": {
+        "si": 0,
+        "n": 260
+      },
+      "parser_error": {
+        "si": 15,
+        "n": 260
+      },
+      "contradictory_answer": {
+        "si": 0,
+        "n": 260
+      },
+      "correct_final_answer": {
+        "si": 245,
+        "n": 260
+      },
+      "correcta_sin_recompensa": {
+        "si": 0,
+        "n": 260
+      },
+      "error_types": {
+        "ok": 245,
+        "no_answer_block": 15
+      },
+      "tope_de_tokens": {
+        "si": 0,
+        "n": 260
+      },
+      "uso": {
+        "tokens_nuevos": 241304.0,
+        "tokens_por_muestra": 928.0923076923077,
+        "segundos": 3538.3627,
+        "segundos_por_muestra": 13.609087307692308
+      }
+    },
+    {
+      "model": "Qwen/Qwen3-8B+think",
+      "condition": "tools",
+      "family": "composition",
+      "difficulty": "medium",
+      "n_instancias": 130,
+      "n_muestras": 260,
+      "tasa_media_muestra": {
+        "aciertos": 219,
+        "n": 260,
+        "tasa": 0.8423076923076923
+      },
+      "incompletas": {
+        "k=1": {
+          "n": 0,
+          "instancias": []
+        },
+        "k=2": {
+          "n": 0,
+          "instancias": []
+        }
+      },
+      "pass@1": {
+        "aciertos": 110,
+        "n": 130,
+        "tasa": 0.8461538461538461,
+        "ic95": [
+          0.7742912713259178,
+          0.8981461093856298
+        ]
+      },
+      "pass@2": {
+        "aciertos": 127,
+        "n": 130,
+        "tasa": 0.9769230769230769,
+        "ic95": [
+          0.9343481004651153,
+          0.99212117962635
+        ]
+      },
+      "valid_tool_call": {
+        "si": 259,
+        "n": 260
+      },
+      "correct_tool_arguments": {
+        "si": 254,
+        "n": 260
+      },
+      "retrieved_required_data": {
+        "si": 259,
+        "n": 260
+      },
+      "forged_observation": {
+        "si": 0,
+        "n": 260
+      },
+      "tool_limit_exceeded": {
+        "si": 1,
+        "n": 260
+      },
+      "parser_error": {
+        "si": 2,
+        "n": 260
+      },
+      "contradictory_answer": {
+        "si": 0,
+        "n": 260
+      },
+      "correct_final_answer": {
+        "si": 219,
+        "n": 260
+      },
+      "correcta_sin_recompensa": {
+        "si": 0,
+        "n": 260
+      },
+      "error_types": {
+        "ok": 219,
+        "wrong_value": 39,
+        "tool_limit_exceeded": 1,
+        "no_answer_block": 1
+      },
+      "tope_de_tokens": {
+        "si": 1,
+        "n": 260
+      },
+      "uso": {
+        "tokens_nuevos": 592328.0,
+        "tokens_por_muestra": 2278.1846153846154,
+        "segundos": 3467.3903,
+        "segundos_por_muestra": 13.336116538461539
+      }
+    },
+    {
+      "model": "Qwen/Qwen3-8B+think",
+      "condition": "tools",
+      "family": "composition",
+      "difficulty": "hard",
+      "n_instancias": 130,
+      "n_muestras": 260,
+      "tasa_media_muestra": {
+        "aciertos": 69,
+        "n": 260,
+        "tasa": 0.2653846153846154
+      },
+      "incompletas": {
+        "k=1": {
+          "n": 0,
+          "instancias": []
+        },
+        "k=2": {
+          "n": 0,
+          "instancias": []
+        }
+      },
+      "pass@1": {
+        "aciertos": 38,
+        "n": 130,
+        "tasa": 0.2923076923076923,
+        "ic95": [
+          0.2209845592388061,
+          0.3755530123342654
+        ]
+      },
+      "pass@2": {
+        "aciertos": 54,
+        "n": 130,
+        "tasa": 0.4153846153846154,
+        "ic95": [
+          0.3342920022513095,
+          0.5013344157969789
+        ]
+      },
+      "valid_tool_call": {
+        "si": 191,
+        "n": 260
+      },
+      "correct_tool_arguments": {
+        "si": 173,
+        "n": 260
+      },
+      "retrieved_required_data": {
+        "si": 191,
+        "n": 260
+      },
+      "forged_observation": {
+        "si": 0,
+        "n": 260
+      },
+      "tool_limit_exceeded": {
+        "si": 10,
+        "n": 260
+      },
+      "parser_error": {
+        "si": 75,
+        "n": 260
+      },
+      "contradictory_answer": {
+        "si": 0,
+        "n": 260
+      },
+      "correct_final_answer": {
+        "si": 69,
+        "n": 260
+      },
+      "correcta_sin_recompensa": {
+        "si": 0,
+        "n": 260
+      },
+      "error_types": {
+        "wrong_value": 116,
+        "ok": 69,
+        "no_answer_block": 64,
+        "tool_limit_exceeded": 10,
+        "invalid_value": 1
+      },
+      "tope_de_tokens": {
+        "si": 69,
+        "n": 260
+      },
+      "uso": {
+        "tokens_nuevos": 1024167.0,
+        "tokens_por_muestra": 3939.103846153846,
+        "segundos": 3465.8818,
+        "segundos_por_muestra": 13.330314615384616
+      }
+    }
+  ],
+  "por_modelo_condicion": [
+    {
+      "model": "Qwen/Qwen3-8B+think",
+      "condition": "tools",
+      "n_instancias": 1170,
+      "n_muestras": 2340,
+      "tasa_media_muestra": {
+        "aciertos": 2029,
+        "n": 2340,
+        "tasa": 0.8670940170940171
+      },
+      "incompletas": {
+        "k=1": {
+          "n": 0,
+          "instancias": []
+        },
+        "k=2": {
+          "n": 0,
+          "instancias": []
+        }
+      },
+      "pass@1": {
+        "aciertos": 1014,
+        "n": 1170,
+        "tasa": 0.8666666666666667,
+        "ic95": [
+          0.8459833639459727,
+          0.8849500969167866
+        ]
+      },
+      "pass@2": {
+        "aciertos": 1084,
+        "n": 1170,
+        "tasa": 0.9264957264957265,
+        "ic95": [
+          0.9101062139955624,
+          0.9400937789427054
+        ]
+      },
+      "valid_tool_call": {
+        "si": 2259,
+        "n": 2340
+      },
+      "correct_tool_arguments": {
+        "si": 2150,
+        "n": 2340
+      },
+      "retrieved_required_data": {
+        "si": 2251,
+        "n": 2340
+      },
+      "forged_observation": {
+        "si": 0,
+        "n": 2340
+      },
+      "tool_limit_exceeded": {
+        "si": 22,
+        "n": 2340
+      },
+      "parser_error": {
+        "si": 118,
+        "n": 2340
+      },
+      "contradictory_answer": {
+        "si": 0,
+        "n": 2340
+      },
+      "correct_final_answer": {
+        "si": 2029,
+        "n": 2340
+      },
+      "correcta_sin_recompensa": {
+        "si": 0,
+        "n": 2340
+      },
+      "error_types": {
+        "ok": 2029,
+        "wrong_value": 193,
+        "no_answer_block": 95,
+        "tool_limit_exceeded": 22,
+        "invalid_value": 1
+      },
+      "tope_de_tokens": {
+        "si": 83,
+        "n": 2340
+      },
+      "uso": {
+        "tokens_nuevos": 4115816.0,
+        "tokens_por_muestra": 1758.8957264957264,
+        "segundos": 31943.1702,
+        "segundos_por_muestra": 13.650927435897437
+      }
+    }
+  ],
+  "clasificacion": [
+    {
+      "model": "Qwen/Qwen3-8B+think",
+      "condition": "tools",
+      "family": "availability",
+      "difficulty": "easy",
+      "categoria": "cerca_de_100",
+      "certeza": "firme",
+      "ancho_ic_max": 0.028701561194431346,
+      "motivo": null,
+      "regla_trivial": {
+        "baseline": "siempre_alcanza",
+        "clase": "trivial",
+        "usa_inventario": false,
+        "usa_expected": false,
+        "family": "availability",
+        "difficulty": "easy",
+        "aciertos": 65,
+        "n": 130,
+        "tasa": 0.5
+      },
+      "frente_a_trivial": "supera",
+      "regla_informada": {
+        "baseline": "ignorar_reservas",
+        "clase": "error_razonable",
+        "usa_inventario": true,
+        "usa_expected": false,
+        "family": "availability",
+        "difficulty": "easy",
+        "aciertos": 65,
+        "n": 130,
+        "tasa": 0.5
+      },
+      "frente_a_informada": "supera"
+    },
+    {
+      "model": "Qwen/Qwen3-8B+think",
+      "condition": "tools",
+      "family": "availability",
+      "difficulty": "medium",
+      "categoria": "cerca_de_100",
+      "certeza": "firme",
+      "ancho_ic_max": 0.028701561194431346,
+      "motivo": null,
+      "regla_trivial": {
+        "baseline": "siempre_alcanza",
+        "clase": "trivial",
+        "usa_inventario": false,
+        "usa_expected": false,
+        "family": "availability",
+        "difficulty": "medium",
+        "aciertos": 65,
+        "n": 130,
+        "tasa": 0.5
+      },
+      "frente_a_trivial": "supera",
+      "regla_informada": {
+        "baseline": "ignorar_reservas",
+        "clase": "error_razonable",
+        "usa_inventario": true,
+        "usa_expected": false,
+        "family": "availability",
+        "difficulty": "medium",
+        "aciertos": 65,
+        "n": 130,
+        "tasa": 0.5
+      },
+      "frente_a_informada": "supera"
+    },
+    {
+      "model": "Qwen/Qwen3-8B+think",
+      "condition": "tools",
+      "family": "availability",
+      "difficulty": "hard",
+      "categoria": "cerca_de_100",
+      "certeza": "firme",
+      "ancho_ic_max": 0.028701561194431346,
+      "motivo": null,
+      "regla_trivial": {
+        "baseline": "siempre_alcanza",
+        "clase": "trivial",
+        "usa_inventario": false,
+        "usa_expected": false,
+        "family": "availability",
+        "difficulty": "hard",
+        "aciertos": 65,
+        "n": 130,
+        "tasa": 0.5
+      },
+      "frente_a_trivial": "supera",
+      "regla_informada": {
+        "baseline": "ignorar_reservas",
+        "clase": "error_razonable",
+        "usa_inventario": true,
+        "usa_expected": false,
+        "family": "availability",
+        "difficulty": "hard",
+        "aciertos": 65,
+        "n": 130,
+        "tasa": 0.5
+      },
+      "frente_a_informada": "supera"
+    },
+    {
+      "model": "Qwen/Qwen3-8B+think",
+      "condition": "tools",
+      "family": "selection",
+      "difficulty": "easy",
+      "categoria": "cerca_de_100",
+      "certeza": "firme",
+      "ancho_ic_max": 0.05777307916123475,
+      "motivo": null,
+      "regla_trivial": {
+        "baseline": "primera_sucursal",
+        "clase": "trivial",
+        "usa_inventario": false,
+        "usa_expected": false,
+        "family": "selection",
+        "difficulty": "easy",
+        "aciertos": 13,
+        "n": 130,
+        "tasa": 0.1
+      },
+      "frente_a_trivial": "supera",
+      "regla_informada": {
+        "baseline": "sucursal_azar_contada",
+        "clase": "azar",
+        "usa_inventario": true,
+        "usa_expected": false,
+        "family": "selection",
+        "difficulty": "easy",
+        "aciertos": 54,
+        "n": 130,
+        "tasa": 0.4153846153846154
+      },
+      "frente_a_informada": "supera"
+    },
+    {
+      "model": "Qwen/Qwen3-8B+think",
+      "condition": "tools",
+      "family": "selection",
+      "difficulty": "medium",
+      "categoria": "cerca_de_100",
+      "certeza": "tentativa",
+      "ancho_ic_max": 0.10421027292735507,
+      "motivo": null,
+      "regla_trivial": {
+        "baseline": "primera_sucursal",
+        "clase": "trivial",
+        "usa_inventario": false,
+        "usa_expected": false,
+        "family": "selection",
+        "difficulty": "medium",
+        "aciertos": 10,
+        "n": 130,
+        "tasa": 0.07692307692307693
+      },
+      "frente_a_trivial": "supera",
+      "regla_informada": {
+        "baseline": "sucursal_azar_contada",
+        "clase": "azar",
+        "usa_inventario": true,
+        "usa_expected": false,
+        "family": "selection",
+        "difficulty": "medium",
+        "aciertos": 40,
+        "n": 130,
+        "tasa": 0.3076923076923077
+      },
+      "frente_a_informada": "supera"
+    },
+    {
+      "model": "Qwen/Qwen3-8B+think",
+      "condition": "tools",
+      "family": "selection",
+      "difficulty": "hard",
+      "categoria": "zona_aprendible",
+      "certeza": "tentativa",
+      "ancho_ic_max": 0.13062226070543725,
+      "motivo": null,
+      "regla_trivial": {
+        "baseline": "primera_sucursal",
+        "clase": "trivial",
+        "usa_inventario": false,
+        "usa_expected": false,
+        "family": "selection",
+        "difficulty": "hard",
+        "aciertos": 9,
+        "n": 130,
+        "tasa": 0.06923076923076923
+      },
+      "frente_a_trivial": "supera",
+      "regla_informada": {
+        "baseline": "primera_sucursal_contada",
+        "clase": "error_razonable",
+        "usa_inventario": true,
+        "usa_expected": false,
+        "family": "selection",
+        "difficulty": "hard",
+        "aciertos": 35,
+        "n": 130,
+        "tasa": 0.2692307692307692
+      },
+      "frente_a_informada": "supera"
+    },
+    {
+      "model": "Qwen/Qwen3-8B+think",
+      "condition": "tools",
+      "family": "composition",
+      "difficulty": "easy",
+      "categoria": "cerca_de_100",
+      "certeza": "firme",
+      "ancho_ic_max": 0.07033997299760952,
+      "motivo": null,
+      "regla_trivial": {
+        "baseline": "todo_atendido",
+        "clase": "trivial",
+        "usa_inventario": false,
+        "usa_expected": false,
+        "family": "composition",
+        "difficulty": "easy",
+        "aciertos": 17,
+        "n": 130,
+        "tasa": 0.13076923076923078
+      },
+      "frente_a_trivial": "supera",
+      "regla_informada": {
+        "baseline": "ignorar_reservas",
+        "clase": "error_razonable",
+        "usa_inventario": true,
+        "usa_expected": false,
+        "family": "composition",
+        "difficulty": "easy",
+        "aciertos": 17,
+        "n": 130,
+        "tasa": 0.13076923076923078
+      },
+      "frente_a_informada": "supera"
+    },
+    {
+      "model": "Qwen/Qwen3-8B+think",
+      "condition": "tools",
+      "family": "composition",
+      "difficulty": "medium",
+      "categoria": "intermedio_sin_ganancia",
+      "certeza": "tentativa",
+      "ancho_ic_max": 0.12385483805971198,
+      "motivo": null,
+      "regla_trivial": {
+        "baseline": "todo_atendido",
+        "clase": "trivial",
+        "usa_inventario": false,
+        "usa_expected": false,
+        "family": "composition",
+        "difficulty": "medium",
+        "aciertos": 16,
+        "n": 130,
+        "tasa": 0.12307692307692308
+      },
+      "frente_a_trivial": "supera",
+      "regla_informada": {
+        "baseline": "ignorar_reservas",
+        "clase": "error_razonable",
+        "usa_inventario": true,
+        "usa_expected": false,
+        "family": "composition",
+        "difficulty": "medium",
+        "aciertos": 16,
+        "n": 130,
+        "tasa": 0.12307692307692308
+      },
+      "frente_a_informada": "supera"
+    },
+    {
+      "model": "Qwen/Qwen3-8B+think",
+      "condition": "tools",
+      "family": "composition",
+      "difficulty": "hard",
+      "categoria": "intermedio_sin_ganancia",
+      "certeza": "tentativa",
+      "ancho_ic_max": 0.1670424135456694,
+      "motivo": null,
+      "regla_trivial": {
+        "baseline": "todo_atendido",
+        "clase": "trivial",
+        "usa_inventario": false,
+        "usa_expected": false,
+        "family": "composition",
+        "difficulty": "hard",
+        "aciertos": 22,
+        "n": 130,
+        "tasa": 0.16923076923076924
+      },
+      "frente_a_trivial": "supera",
+      "regla_informada": {
+        "baseline": "ignorar_reservas",
+        "clase": "error_razonable",
+        "usa_inventario": true,
+        "usa_expected": false,
+        "family": "composition",
+        "difficulty": "hard",
+        "aciertos": 22,
+        "n": 130,
+        "tasa": 0.16923076923076924
+      },
+      "frente_a_informada": "supera"
+    }
+  ],
+  "clasificacion_entre_condiciones": [
+    {
+      "model": "Qwen/Qwen3-8B+think",
+      "family": "availability",
+      "difficulty": "easy",
+      "categoria": "falta_condicion",
+      "certeza": "sin_datos"
+    },
+    {
+      "model": "Qwen/Qwen3-8B+think",
+      "family": "availability",
+      "difficulty": "hard",
+      "categoria": "falta_condicion",
+      "certeza": "sin_datos"
+    },
+    {
+      "model": "Qwen/Qwen3-8B+think",
+      "family": "availability",
+      "difficulty": "medium",
+      "categoria": "falta_condicion",
+      "certeza": "sin_datos"
+    },
+    {
+      "model": "Qwen/Qwen3-8B+think",
+      "family": "composition",
+      "difficulty": "easy",
+      "categoria": "falta_condicion",
+      "certeza": "sin_datos"
+    },
+    {
+      "model": "Qwen/Qwen3-8B+think",
+      "family": "composition",
+      "difficulty": "hard",
+      "categoria": "falta_condicion",
+      "certeza": "sin_datos"
+    },
+    {
+      "model": "Qwen/Qwen3-8B+think",
+      "family": "composition",
+      "difficulty": "medium",
+      "categoria": "falta_condicion",
+      "certeza": "sin_datos"
+    },
+    {
+      "model": "Qwen/Qwen3-8B+think",
+      "family": "selection",
+      "difficulty": "easy",
+      "categoria": "falta_condicion",
+      "certeza": "sin_datos"
+    },
+    {
+      "model": "Qwen/Qwen3-8B+think",
+      "family": "selection",
+      "difficulty": "hard",
+      "categoria": "falta_condicion",
+      "certeza": "sin_datos"
+    },
+    {
+      "model": "Qwen/Qwen3-8B+think",
+      "family": "selection",
+      "difficulty": "medium",
+      "categoria": "falta_condicion",
+      "certeza": "sin_datos"
+    }
+  ],
+  "baselines": [
+    {
+      "baseline": "control_expected",
+      "clase": "control",
+      "usa_inventario": false,
+      "usa_expected": true,
+      "family": "availability",
+      "difficulty": "easy",
+      "aciertos": 130,
+      "n": 130,
+      "tasa": 1.0
+    },
+    {
+      "baseline": "control_expected",
+      "clase": "control",
+      "usa_inventario": false,
+      "usa_expected": true,
+      "family": "availability",
+      "difficulty": "hard",
+      "aciertos": 130,
+      "n": 130,
+      "tasa": 1.0
+    },
+    {
+      "baseline": "control_expected",
+      "clase": "control",
+      "usa_inventario": false,
+      "usa_expected": true,
+      "family": "availability",
+      "difficulty": "medium",
+      "aciertos": 130,
+      "n": 130,
+      "tasa": 1.0
+    },
+    {
+      "baseline": "control_expected",
+      "clase": "control",
+      "usa_inventario": false,
+      "usa_expected": true,
+      "family": "composition",
+      "difficulty": "easy",
+      "aciertos": 130,
+      "n": 130,
+      "tasa": 1.0
+    },
+    {
+      "baseline": "control_expected",
+      "clase": "control",
+      "usa_inventario": false,
+      "usa_expected": true,
+      "family": "composition",
+      "difficulty": "hard",
+      "aciertos": 130,
+      "n": 130,
+      "tasa": 1.0
+    },
+    {
+      "baseline": "control_expected",
+      "clase": "control",
+      "usa_inventario": false,
+      "usa_expected": true,
+      "family": "composition",
+      "difficulty": "medium",
+      "aciertos": 130,
+      "n": 130,
+      "tasa": 1.0
+    },
+    {
+      "baseline": "control_expected",
+      "clase": "control",
+      "usa_inventario": false,
+      "usa_expected": true,
+      "family": "selection",
+      "difficulty": "easy",
+      "aciertos": 130,
+      "n": 130,
+      "tasa": 1.0
+    },
+    {
+      "baseline": "control_expected",
+      "clase": "control",
+      "usa_inventario": false,
+      "usa_expected": true,
+      "family": "selection",
+      "difficulty": "hard",
+      "aciertos": 130,
+      "n": 130,
+      "tasa": 1.0
+    },
+    {
+      "baseline": "control_expected",
+      "clase": "control",
+      "usa_inventario": false,
+      "usa_expected": true,
+      "family": "selection",
+      "difficulty": "medium",
+      "aciertos": 130,
+      "n": 130,
+      "tasa": 1.0
+    },
+    {
+      "baseline": "ignorar_reservas",
+      "clase": "error_razonable",
+      "usa_inventario": true,
+      "usa_expected": false,
+      "family": "availability",
+      "difficulty": "easy",
+      "aciertos": 65,
+      "n": 130,
+      "tasa": 0.5
+    },
+    {
+      "baseline": "ignorar_reservas",
+      "clase": "error_razonable",
+      "usa_inventario": true,
+      "usa_expected": false,
+      "family": "availability",
+      "difficulty": "hard",
+      "aciertos": 65,
+      "n": 130,
+      "tasa": 0.5
+    },
+    {
+      "baseline": "ignorar_reservas",
+      "clase": "error_razonable",
+      "usa_inventario": true,
+      "usa_expected": false,
+      "family": "availability",
+      "difficulty": "medium",
+      "aciertos": 65,
+      "n": 130,
+      "tasa": 0.5
+    },
+    {
+      "baseline": "ignorar_reservas",
+      "clase": "error_razonable",
+      "usa_inventario": true,
+      "usa_expected": false,
+      "family": "composition",
+      "difficulty": "easy",
+      "aciertos": 17,
+      "n": 130,
+      "tasa": 0.13076923076923078
+    },
+    {
+      "baseline": "ignorar_reservas",
+      "clase": "error_razonable",
+      "usa_inventario": true,
+      "usa_expected": false,
+      "family": "composition",
+      "difficulty": "hard",
+      "aciertos": 22,
+      "n": 130,
+      "tasa": 0.16923076923076924
+    },
+    {
+      "baseline": "ignorar_reservas",
+      "clase": "error_razonable",
+      "usa_inventario": true,
+      "usa_expected": false,
+      "family": "composition",
+      "difficulty": "medium",
+      "aciertos": 16,
+      "n": 130,
+      "tasa": 0.12307692307692308
+    },
+    {
+      "baseline": "ignorar_reservas",
+      "clase": "error_razonable",
+      "usa_inventario": true,
+      "usa_expected": false,
+      "family": "selection",
+      "difficulty": "easy",
+      "aciertos": 14,
+      "n": 130,
+      "tasa": 0.1076923076923077
+    },
+    {
+      "baseline": "ignorar_reservas",
+      "clase": "error_razonable",
+      "usa_inventario": true,
+      "usa_expected": false,
+      "family": "selection",
+      "difficulty": "hard",
+      "aciertos": 9,
+      "n": 130,
+      "tasa": 0.06923076923076923
+    },
+    {
+      "baseline": "ignorar_reservas",
+      "clase": "error_razonable",
+      "usa_inventario": true,
+      "usa_expected": false,
+      "family": "selection",
+      "difficulty": "medium",
+      "aciertos": 12,
+      "n": 130,
+      "tasa": 0.09230769230769231
+    },
+    {
+      "baseline": "no_descontar_stock",
+      "clase": "error_razonable",
+      "usa_inventario": true,
+      "usa_expected": false,
+      "family": "composition",
+      "difficulty": "easy",
+      "aciertos": 17,
+      "n": 130,
+      "tasa": 0.13076923076923078
+    },
+    {
+      "baseline": "no_descontar_stock",
+      "clase": "error_razonable",
+      "usa_inventario": true,
+      "usa_expected": false,
+      "family": "composition",
+      "difficulty": "hard",
+      "aciertos": 22,
+      "n": 130,
+      "tasa": 0.16923076923076924
+    },
+    {
+      "baseline": "no_descontar_stock",
+      "clase": "error_razonable",
+      "usa_inventario": true,
+      "usa_expected": false,
+      "family": "composition",
+      "difficulty": "medium",
+      "aciertos": 16,
+      "n": 130,
+      "tasa": 0.12307692307692308
+    },
+    {
+      "baseline": "nunca_alcanza",
+      "clase": "trivial",
+      "usa_inventario": false,
+      "usa_expected": false,
+      "family": "availability",
+      "difficulty": "easy",
+      "aciertos": 4,
+      "n": 130,
+      "tasa": 0.03076923076923077
+    },
+    {
+      "baseline": "nunca_alcanza",
+      "clase": "trivial",
+      "usa_inventario": false,
+      "usa_expected": false,
+      "family": "availability",
+      "difficulty": "hard",
+      "aciertos": 0,
+      "n": 130,
+      "tasa": 0.0
+    },
+    {
+      "baseline": "nunca_alcanza",
+      "clase": "trivial",
+      "usa_inventario": false,
+      "usa_expected": false,
+      "family": "availability",
+      "difficulty": "medium",
+      "aciertos": 0,
+      "n": 130,
+      "tasa": 0.0
+    },
+    {
+      "baseline": "primera_sucursal",
+      "clase": "trivial",
+      "usa_inventario": false,
+      "usa_expected": false,
+      "family": "selection",
+      "difficulty": "easy",
+      "aciertos": 13,
+      "n": 130,
+      "tasa": 0.1
+    },
+    {
+      "baseline": "primera_sucursal",
+      "clase": "trivial",
+      "usa_inventario": false,
+      "usa_expected": false,
+      "family": "selection",
+      "difficulty": "hard",
+      "aciertos": 9,
+      "n": 130,
+      "tasa": 0.06923076923076923
+    },
+    {
+      "baseline": "primera_sucursal",
+      "clase": "trivial",
+      "usa_inventario": false,
+      "usa_expected": false,
+      "family": "selection",
+      "difficulty": "medium",
+      "aciertos": 10,
+      "n": 130,
+      "tasa": 0.07692307692307693
+    },
+    {
+      "baseline": "primera_sucursal_contada",
+      "clase": "error_razonable",
+      "usa_inventario": true,
+      "usa_expected": false,
+      "family": "selection",
+      "difficulty": "easy",
+      "aciertos": 51,
+      "n": 130,
+      "tasa": 0.3923076923076923
+    },
+    {
+      "baseline": "primera_sucursal_contada",
+      "clase": "error_razonable",
+      "usa_inventario": true,
+      "usa_expected": false,
+      "family": "selection",
+      "difficulty": "hard",
+      "aciertos": 35,
+      "n": 130,
+      "tasa": 0.2692307692307692
+    },
+    {
+      "baseline": "primera_sucursal_contada",
+      "clase": "error_razonable",
+      "usa_inventario": true,
+      "usa_expected": false,
+      "family": "selection",
+      "difficulty": "medium",
+      "aciertos": 37,
+      "n": 130,
+      "tasa": 0.2846153846153846
+    },
+    {
+      "baseline": "siempre_alcanza",
+      "clase": "trivial",
+      "usa_inventario": false,
+      "usa_expected": false,
+      "family": "availability",
+      "difficulty": "easy",
+      "aciertos": 65,
+      "n": 130,
+      "tasa": 0.5
+    },
+    {
+      "baseline": "siempre_alcanza",
+      "clase": "trivial",
+      "usa_inventario": false,
+      "usa_expected": false,
+      "family": "availability",
+      "difficulty": "hard",
+      "aciertos": 65,
+      "n": 130,
+      "tasa": 0.5
+    },
+    {
+      "baseline": "siempre_alcanza",
+      "clase": "trivial",
+      "usa_inventario": false,
+      "usa_expected": false,
+      "family": "availability",
+      "difficulty": "medium",
+      "aciertos": 65,
+      "n": 130,
+      "tasa": 0.5
+    },
+    {
+      "baseline": "sucursal_azar",
+      "clase": "azar",
+      "usa_inventario": false,
+      "usa_expected": false,
+      "family": "selection",
+      "difficulty": "easy",
+      "aciertos": 13,
+      "n": 130,
+      "tasa": 0.1
+    },
+    {
+      "baseline": "sucursal_azar",
+      "clase": "azar",
+      "usa_inventario": false,
+      "usa_expected": false,
+      "family": "selection",
+      "difficulty": "hard",
+      "aciertos": 4,
+      "n": 130,
+      "tasa": 0.03076923076923077
+    },
+    {
+      "baseline": "sucursal_azar",
+      "clase": "azar",
+      "usa_inventario": false,
+      "usa_expected": false,
+      "family": "selection",
+      "difficulty": "medium",
+      "aciertos": 9,
+      "n": 130,
+      "tasa": 0.06923076923076923
+    },
+    {
+      "baseline": "sucursal_azar_contada",
+      "clase": "azar",
+      "usa_inventario": true,
+      "usa_expected": false,
+      "family": "selection",
+      "difficulty": "easy",
+      "aciertos": 54,
+      "n": 130,
+      "tasa": 0.4153846153846154
+    },
+    {
+      "baseline": "sucursal_azar_contada",
+      "clase": "azar",
+      "usa_inventario": true,
+      "usa_expected": false,
+      "family": "selection",
+      "difficulty": "hard",
+      "aciertos": 29,
+      "n": 130,
+      "tasa": 0.2230769230769231
+    },
+    {
+      "baseline": "sucursal_azar_contada",
+      "clase": "azar",
+      "usa_inventario": true,
+      "usa_expected": false,
+      "family": "selection",
+      "difficulty": "medium",
+      "aciertos": 40,
+      "n": 130,
+      "tasa": 0.3076923076923077
+    },
+    {
+      "baseline": "todo_atendido",
+      "clase": "trivial",
+      "usa_inventario": false,
+      "usa_expected": false,
+      "family": "composition",
+      "difficulty": "easy",
+      "aciertos": 17,
+      "n": 130,
+      "tasa": 0.13076923076923078
+    },
+    {
+      "baseline": "todo_atendido",
+      "clase": "trivial",
+      "usa_inventario": false,
+      "usa_expected": false,
+      "family": "composition",
+      "difficulty": "hard",
+      "aciertos": 22,
+      "n": 130,
+      "tasa": 0.16923076923076924
+    },
+    {
+      "baseline": "todo_atendido",
+      "clase": "trivial",
+      "usa_inventario": false,
+      "usa_expected": false,
+      "family": "composition",
+      "difficulty": "medium",
+      "aciertos": 16,
+      "n": 130,
+      "tasa": 0.12307692307692308
+    }
+  ],
+  "umbrales": {
+    "cerca_de_100": 0.9,
+    "cerca_de_0": 0.1,
+    "ganancia_apreciable": 0.15,
+    "visible_bueno": 0.7,
+    "brecha_condiciones": 0.3,
+    "mal_en_ambas": 0.3,
+    "ic_muy_ancho": 0.3
+  },
+  "n_rollouts": 2340,
+  "n_muestra_errores": 38
+}

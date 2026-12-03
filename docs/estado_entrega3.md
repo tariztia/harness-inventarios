@@ -52,9 +52,9 @@ Todo en `visible`, y todo evaluado solo en `visible`. Nada se entrenó ni se mid
 
 | ID | Corrida | Rollouts | Estado |
 |---|---|---:|---|
-| K1 | 1.7B `visible`, completa la corrida parcial de 1.536 (rechazadas para DPO `visible`) | 1.572 | Terminada el 3-dic (~3,7 h): `resultados_trazas_qwen1.7b_vllm.zip` en el Output del cuaderno `trazas-17b-visible` (cuenta de Rodrigo), falta descargarlo |
+| K1 | 1.7B `visible`, completa la corrida parcial de 1.536 (rechazadas para DPO `visible`) | 1.572 | Terminada el 3-dic (~3,7 h). En `results/kaggle_qwen17b/trazas_qwen1.7b_vllm/`: 2.340 `visible` (1.480 correctas) más 768 `tools` del formato anterior, que no sirven para el formato nativo |
 | K2 | Prueba corta del formato nativo: 8B, `PASO = 0`, `CONDICIONES = ["tools"]`, 18 instancias × 4 | 72 | Terminada el 3-dic: pasa (ver abajo). Cuaderno `k2-tools-nativo-humo-8b` |
-| K3 | 8B `tools` nativo, todo `train`, k = 2 (trazas SFT y elegidas DPO) | 2.340 | Lanzada el 3-dic, un solo cuaderno `k3-tools-nativo-8b` (~7–9 h). Estuvo en cola por falta de T4 x2 y luego arrancó: el 3-dic en la mañana llevaba ~6,6 h corriendo |
+| K3 | 8B `tools` nativo, todo `train`, k = 2 (trazas SFT y elegidas DPO) | 2.340 | Terminada el 3-dic (~9,1 h, cuaderno `k3-tools-nativo-8b`). En `results/kaggle_qwen8b/trazas_qwen8b_tools_nativo/`: 2.029 de 2.340 correctas (86,7 %); composition hard 29 % en pass@1 |
 | K4 | 1.7B `tools` nativo, todo `train`, k = 2 (rechazadas DPO y diagnóstico) | 2.340 | Después de K2; se puede partir con `SHARD` entre personas |
 
 Criterio de K2 frente al formato anterior en las mismas 18 instancias (33/36 correctas con el formato anterior): llamadas válidas en al menos el 95 %, fallos de formato en no más del 5 % y al menos ~80 % de aciertos. Si falla por formato, el recordatorio del formato pasa al resultado de la herramienta y se repite K2.
