@@ -83,6 +83,13 @@ Los 4 fallos de formato son 2 sin bloque `<answer>` (uno por llegar al tope de t
 
 En selection hard el 1.7B pide una sucursal por ronda (producto y sucursal en cada llamada) en vez de omitir `location_id`, que entrega todas las sucursales de una vez. Con 3 productos y 5 sucursales no le alcanzan 2 rondas: el 35 % de esas respuestas pide una tercera ronda (`tool_limit_exceeded`) y solo el 13 % reúne los datos. El formato anterior decía en el prompt que sin `location_id` llegan todas las sucursales; ahora eso va solo en la descripción del esquema, que el 8B aprovecha y el 1.7B no. **Decisión:** no se cambia el prompt (habría que repetir K3, ~9 h, a 4 días de la entrega). Se reporta como hallazgo del formato nativo y es una de las cosas que SFT y DPO `tools` pueden corregir. En todo `train`, 12,3 % de las respuestas termina en `tool_limit_exceeded` y 5,1 % sin bloque `<answer>`.
 
+**Datos `visible` para P4** en `results/datos_visible_k1/` (`build_training_data.py` sobre las dos partes del 8B con vLLM y K1 completo, profesor `Qwen/Qwen3-8B+think`; armado el 5-dic). Reemplaza a `results/kaggle_qwen17b/datos_derivados_dpo17b/`, hecho el 25-nov con K1 a medias:
+
+- `dpo.jsonl`: 526 pares `visible`, 296 sin hard (antes 110). 291 de los 296 son cruzados (elegida del 8B, rechazada del 1.7B). Las rechazadas sin hard son 282 `wrong_value` y 14 de otros tipos. Con `--max-length 4096 --drop-longer` caben 291 de 296.
+- `sft.jsonl`: 1.133 trazas `visible` del 8B.
+- Las 3.108 respuestas `tools` del formato anterior que traen esas carpetas se descartan solas (`prompt_desconocido`): el prompt `tools` cambió.
+- Orden para P4: `python scripts/train_dpo.py --init-adapter <SFT visible>/adapter --data results/datos_visible_k1/dpo.jsonl --condition visible --difficulties easy medium --drop-longer --epochs 1 --beta 0.3 --out runs/dpo_visible`.
+
 **Datos `tools` para P5** en `results/datos_tools_nativo/` (`build_training_data.py` sobre K3 y K4, profesor `Qwen/Qwen3-8B+think`):
 
 - `sft.jsonl`: 1.076 trazas `tools` del 8B.
