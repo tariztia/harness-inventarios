@@ -173,6 +173,8 @@ scancel <numero>                  # cancelar
 
 **DPO sobre el SFT.** `train_dpo.py --init-adapter runs/<sft>/adapter` funde el SFT con el base (en `MERGED_DIR`, por omisión `/tmp/inventory_harness_fundidos`; en Peteroa conviene `$W/tmp/fundidos`) y entrena el DPO encima, con el SFT como referencia. Para evaluarlo: `run_pilot.py --init-adapter runs/<sft>/adapter --adapter runs/<dpo>/adapter`. Con `--backend vllm`, cada evaluación con adaptador debe mostrar en el log `adaptador fundido en ...`.
 
+**vLLM en Peteroa.** Va en un entorno aparte, `/workspace1/grupo5-iagenerativa/venv_vllm` (vLLM 0.34.0, torch 2.14), para no cambiar las versiones del entorno de entrenamiento (`venv`). En un `.sbatch`, la evaluación se corre en un subshell: `( source $W/venv_vllm/bin/activate && python scripts/run_pilot.py --backend vllm ... )`.
+
 **Evaluación final.** `--stage eval_final` mide las 90 instancias de `eval` y `--stage test_final` las 90 de `test`, ambas con 5 muestras. `test` se corre una sola vez, al final, con todo congelado.
 
 Los adaptadores quedan en `runs/` y las evaluaciones en `results/eval_peteroa/`, dentro del cluster. Lo que se reporta se copia al repo en una carpeta de `results/`, con el `.sbatch`, el log y el adaptador en zip (Git LFS), como en `results/sft_peteroa/`.

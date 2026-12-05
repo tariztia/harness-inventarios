@@ -21,8 +21,55 @@ De [ProyectoCurso-2026.pdf](propuesta/ProyectoCurso-2026.pdf):
 | 1. Base | Medido varias veces: 53/90 (Kaggle), 58/90 (línea base), 64/90 (Peteroa) | Varía | Un solo número de referencia, medido junto a los demás |
 | 2. Solo SFT | pass@1 76/90, pass@5 81/90 ([resultados](../results/sft_peteroa/README.md)) | Peteroa, 5 muestras | Segunda semilla |
 | 3. SFT → GRPO | pass@1 75/90, pass@5 81/90; sin diferencia con el SFT. El 82 % de los grupos no tiene señal ([resultados](../results/sft_grpo_peteroa/README.md)) | Peteroa, 5 muestras | Es el caso del ciclo de iteración (abajo) |
-| 4. Solo GRPO | Piloto con dos semillas: pass@1 69/90 y 67/90 ([resultados](../results/grpo_kaggle/README.md)) | Kaggle T4, 1 muestra | **Correrlo en Peteroa** con la configuración del camino 3 y 5 muestras |
-| 5. DPO | pass@1 51/90 y 56/90, sin mejora sobre el base (p = 0,83 y 0,68) ([resultados](../results/dpo_kaggle/README.md)) | Kaggle T4, 1 muestra | pass@5. Los adaptadores siguen en el Output de Kaggle, no en el repo |
+| 4. Solo GRPO | Piloto con dos semillas: pass@1 69/90 y 67/90 ([resultados](../results/grpo_kaggle/README.md)) | Kaggle T4, 1 muestra | En cola en Peteroa (trabajo 12464, 5-dic), easy + medium, 5 muestras |
+| 5. DPO | pass@1 51/90 y 56/90, sin mejora sobre el base (p = 0,83 y 0,68) ([resultados](../results/dpo_kaggle/README.md)) | Kaggle T4, 1 muestra | DPO nuevo **sobre el SFT**, sin hard, en cola en Peteroa (trabajo 12464, 5-dic) |
+
+## Actualización del 5 de diciembre (noche): qué se entrena en Peteroa
+
+Esta sección manda sobre las dos de más abajo donde se contradicen.
+
+**Decisión: todo se entrena solo con easy y medium. Hard se usa solo en la evaluación**, para medir si lo aprendido generaliza a un nivel no visto. Se descartan las ramas SFT H y SFT Todo y el GRPO desde el SFT(Todo) con medium + hard (P1 y P3). El problema del GRPO sin señal (82 % de los grupos) queda pendiente de otra corrección que no use hard, por ejemplo filtrar los prompts que el SFT ya resuelve 8/8.
+
+### Modelos y cómo se entrenan
+
+| Camino | Condición | Cómo se entrena (siempre easy + medium) | Estado |
+|---|---|---|---|
+| Base | — | No se entrena | Evaluación en el trabajo 12465 |
+| SFT | `visible` | SFT de noviembre (`runs/sft_visible_em`, datos combinados) | Entrenado; evaluación en 12465 |
+| SFT → GRPO | `visible` | GRPO de 45 pasos sobre ese SFT (`runs/grpo_desde_sft`) | Entrenado; evaluación en 12465 |
+| GRPO | `visible` | GRPO desde el base, 45 pasos, misma configuración que SFT → GRPO (`runs/grpo_base`) | En cola, 12464 |
+| DPO | `visible` | DPO sobre el SFT de noviembre, `datos_visible_k1/dpo.jsonl`, 1 época, β 0,3, `--drop-longer`, 4.096 tokens (`runs/dpo_visible`) | En cola, 12464 |
+| SFT | `tools` | SFT desde el base con `datos_tools_nativo/sft.jsonl`, 6.144 tokens (`runs/sft_tools`) | En cola, 12466 |
+| DPO | `tools` | DPO sobre el SFT `tools`, `datos_tools_nativo/dpo.jsonl`, 1 época, β 0,3, `--drop-longer`, 6.144 tokens, resultados de la herramienta fuera de la pérdida (`runs/dpo_tools`) | En cola, 12466 |
+
+- **GRPO y SFT → GRPO no se entrenan en `tools`**: el GRPO de TRL genera un solo mensaje por prompt y las herramientas necesitan varias rondas (ver la decisión del 2 y 3 de diciembre). Igual se **evalúan en `tools`**, así que la tabla `tools` tiene los cinco caminos. Se declara como limitación.
+- Entrenamiento con LoRA r = 16 y 16 ejemplos por paso (2 por pasada × 8 de acumulación) con gradient checkpointing, como el SFT de noviembre.
+- El DPO tools parte con una prueba de 2 pasos. El trabajo se detiene si el log no dice `Adaptador inicial fundido en` y `'mascara_tool': True`.
+
+### Evaluación (P6)
+
+Cada modelo se mide en `tools` y en `visible`, con las 90 instancias de `eval`, thinking, 5 muestras (pass@1 y pass@5) y vLLM:
+
+```bash
+python scripts/run_pilot.py --stage eval_final --backend vllm --models Qwen/Qwen3-1.7B --thinking on --conditions tools visible \
+    [--init-adapter runs/<sft>/adapter] [--adapter runs/<modelo>/adapter] --out results/eval_peteroa/eval_<camino>
+```
+
+Cada evaluación con adaptador revisa que el log diga `adaptador fundido en`. Si no lo dice, estaría midiendo el base. `test` (`--stage test_final`) se corre **una sola vez, al final**, con todo congelado.
+
+### Trabajos en Peteroa
+
+Lanzados el 5-dic a las 19:30 con el código de `6674f67`. Al lanzarlos, las 7 H100 estaban ocupadas y había unos 55 trabajos en cola.
+
+| Trabajo | `.sbatch` | Qué hace |
+|---|---|---|
+| 12464 | `p2_p4_visible.sbatch` | GRPO desde el base y DPO `visible`, y la evaluación de ambos |
+| 12465 | `p6_eval_existentes.sbatch` | Evaluación del base, del SFT y de SFT → GRPO |
+| 12466 | `p5_tools.sbatch` | SFT `tools` y DPO `tools`, y la evaluación de ambos |
+
+Los `.sbatch` están en `/workspace1/grupo5-iagenerativa/harness/` y los logs en `harness/logs/`. Al terminar, cada corrida se sube a `results/` con su `.sbatch`, su log y el adaptador en zip (Git LFS), como `results/sft_peteroa/`.
+
+**Entorno.** vLLM no estaba en el entorno de entrenamiento. Se instaló aparte, en `/workspace1/grupo5-iagenerativa/venv_vllm`, con vLLM 0.34.0, torch 2.14+cu130 y transformers 5.22.2 (las mismas versiones de vLLM y torch que Kaggle). Las evaluaciones usan ese entorno y el entrenamiento sigue en `venv`. La cuenta permite como máximo 4 trabajos corriendo a la vez (QOS `regular`).
 
 ## Actualización del 2 y 3 de diciembre: herramientas nativas y plan revisado
 
@@ -41,7 +88,7 @@ Todo en `visible`, y todo evaluado solo en `visible`. Nada se entrenó ni se mid
 | **Métrica principal: `tools`.** Todo modelo se evalúa en `tools` y en `visible` | El uso real es con herramientas. `visible` sirve de diagnóstico: si acierta en `visible` y falla en `tools`, el problema es pedir los datos, no razonar |
 | Entrenar **por separado** con trazas `visible` y con trazas `tools`, y comparar en `tools`. Mezclar después, si conviene | Responde si lo aprendido con los datos a la vista se transfiere al uso de herramientas |
 | **GRPO solo en `visible`.** GRPO con herramientas en varios turnos (`environment_factory` de TRL) queda como trabajo futuro | Exige la variante C ya validada, es experimental en TRL y no cabe antes del sábado. La recompensa es 0/1 por la respuesta final; no se agrega recompensa por paso |
-| Ramas de SFT en `visible`: **E+M** (existe), **H** (solo hard) y **Todo**. GRPO desde el SFT(Todo) con **medium + hard** | Tras el SFT de E+M, easy y medium casi no fallan y el 82 % de los grupos no tenía señal. Las ramas E+M y H responden la pregunta de generalización |
+| ~~Ramas de SFT en `visible`: **E+M** (existe), **H** (solo hard) y **Todo**. GRPO desde el SFT(Todo) con **medium + hard**~~ **Reemplazada el 5-dic: todo solo easy + medium** | Tras el SFT de E+M, easy y medium casi no fallan y el 82 % de los grupos no tenía señal. Las ramas E+M y H responden la pregunta de generalización |
 | **DPO después del SFT, sin hard**, con pares cruzados (elegida del 8B, rechazada del 1.7B), 1 época, β 0,3–0,5 | El DPO de E2 partió del base, con hard, y memorizó. La receta estándar (DPO, Zephyr) parte de un SFT. Desde el 5-dic: `train_dpo.py --init-adapter <SFT>` funde el SFT con el base y entrena un LoRA nuevo encima, así la referencia es el SFT; se evalúa con `run_pilot.py --init-adapter <SFT> --adapter <DPO>` |
 | DPO en `tools` con los mensajes `tool` **fuera de la pérdida** (5-dic) | El `DPOTrainer` de TRL calcula la pérdida sobre toda la respuesta, incluidos los resultados de la herramienta, que no escribe el modelo. `train_dpo.py` tokeniza los pares `tools` con `training_prep.dpo_tokenize` (esquema de la herramienta en el contexto, como al generar) y usa un collator que multiplica la `completion_mask` de TRL por una máscara con 1 solo en los mensajes del asistente. Los resultados quedan en el contexto, pero no suman log-probabilidad ni en el modelo ni en la referencia. Los pares `visible` siguen el camino de siempre |
 | **vLLM** para generar y evaluar (2,3–2,6 veces más rápido que `transformers` en T4) | **Adaptadores con vLLM (resuelto el 5-dic):** con `--backend vllm --adapter`, `run_pilot.py` funde el adaptador con el base en CPU (`backends.merge_adapter`, igual que `merge_and_unload` en HF), lo guarda en `/tmp/inventory_harness_fundidos/<huella>` (`MERGED_DIR` lo cambia) y carga esa carpeta. La huella del adaptador va en la configuración de generación, así que una carpeta no se reanuda con otro adaptador. Antes medía el base sin avisar. Mismo motor para todos los modelos comparados, incluido el base |
@@ -99,7 +146,7 @@ En selection hard el 1.7B pide una sucursal por ronda (producto y sucursal en ca
 
 **Primer intento de K4 (4-dic), descartado.** El dataset de Kaggle traía un zip de código anterior al formato nativo: el prompt describía la herramienta en el texto, los resultados volvían en mensajes `user`, el manifest no tenía `tool_format` y la huella era `3e3d9b2781726ed6` en vez de `54653974271346ff`. Antes de lanzar una corrida conviene comprobar en el cuaderno que `tools.py` tenga `TOOL_FORMAT = "qwen3_nativo"` y que el dataset tenga un solo zip de código.
 
-**Peteroa (H100):** P1 SFT `visible` ramas H y Todo; P2 GRPO desde el base en `visible` E+M (camino 4 comparable); P3 SFT(Todo) → GRPO medium + hard; P4 DPO `visible` sobre el SFT, sin hard (necesita K1); P5 SFT `tools` y DPO `tools` (necesitan K3 y K4); P6 evaluación unificada en `tools` y `visible`, `eval` y `test`, 5 muestras. P6 es el cuello de botella.
+**Peteroa (H100)** (plan original; P1 y P3 se descartaron el 5-dic, ver la actualización de arriba): P1 SFT `visible` ramas H y Todo; P2 GRPO desde el base en `visible` E+M (camino 4 comparable); P3 SFT(Todo) → GRPO medium + hard; P4 DPO `visible` sobre el SFT, sin hard (necesita K1); P5 SFT `tools` y DPO `tools` (necesitan K3 y K4); P6 evaluación unificada en `tools` y `visible`, `eval` y `test`, 5 muestras. P6 es el cuello de botella.
 
 ### Limitaciones nuevas
 
