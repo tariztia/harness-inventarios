@@ -83,7 +83,12 @@ Los 4 fallos de formato son 2 sin bloque `<answer>` (uno por llegar al tope de t
 
 En selection hard el 1.7B pide una sucursal por ronda (producto y sucursal en cada llamada) en vez de omitir `location_id`, que entrega todas las sucursales de una vez. Con 3 productos y 5 sucursales no le alcanzan 2 rondas: el 35 % de esas respuestas pide una tercera ronda (`tool_limit_exceeded`) y solo el 13 % reúne los datos. El formato anterior decía en el prompt que sin `location_id` llegan todas las sucursales; ahora eso va solo en la descripción del esquema, que el 8B aprovecha y el 1.7B no. **Decisión:** no se cambia el prompt (habría que repetir K3, ~9 h, a 4 días de la entrega). Se reporta como hallazgo del formato nativo y es una de las cosas que SFT y DPO `tools` pueden corregir. En todo `train`, 12,3 % de las respuestas termina en `tool_limit_exceeded` y 5,1 % sin bloque `<answer>`.
 
-Datos que salen de K3 + K4 con `build_training_data.py` (prueba local, no guardada en el repo): 1.076 trazas SFT `tools` del 8B y 704 pares DPO `tools`, 439 sin hard. Las rechazadas sin hard son 363 `wrong_value`, 58 `tool_limit_exceeded`, 13 `no_answer_block` y 5 de otros tipos.
+**Datos `tools` para P5** en `results/datos_tools_nativo/` (`build_training_data.py` sobre K3 y K4, profesor `Qwen/Qwen3-8B+think`):
+
+- `sft.jsonl`: 1.076 trazas `tools` del 8B.
+- `dpo.jsonl`: 704 pares `tools`, 439 sin hard. 687 son cruzados (elegida del 8B, rechazada del 1.7B). Las rechazadas sin hard son 363 `wrong_value`, 58 `tool_limit_exceeded`, 13 `no_answer_block` y 5 de otros tipos.
+- Largo con la plantilla de Qwen3 y el esquema de la herramienta: con `--max-length 4096 --drop-longer` quedan 391 de los 439 pares sin hard (y 128 de 265 en hard). En la H100 de Peteroa conviene `--max-length 6144` u 8192 para no perder pares.
+- Orden para P5 (necesita la PR del collator): `python scripts/train_dpo.py --data results/datos_tools_nativo/dpo.jsonl --condition tools --difficulties easy medium --drop-longer --out runs/dpo_tools ...`; partir con `--max-steps 2`.
 
 **Primer intento de K4 (4-dic), descartado.** El dataset de Kaggle traía un zip de código anterior al formato nativo: el prompt describía la herramienta en el texto, los resultados volvían en mensajes `user`, el manifest no tenía `tool_format` y la huella era `3e3d9b2781726ed6` en vez de `54653974271346ff`. Antes de lanzar una corrida conviene comprobar en el cuaderno que `tools.py` tenga `TOOL_FORMAT = "qwen3_nativo"` y que el dataset tenga un solo zip de código.
 
