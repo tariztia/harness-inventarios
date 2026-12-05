@@ -55,7 +55,7 @@ Todo en `visible`, y todo evaluado solo en `visible`. Nada se entrenó ni se mid
 | K1 | 1.7B `visible`, completa la corrida parcial de 1.536 (rechazadas para DPO `visible`) | 1.572 | Terminada el 3-dic (~3,7 h). En `results/kaggle_qwen17b/trazas_qwen1.7b_vllm/`: 2.340 `visible` (1.480 correctas) más 768 `tools` del formato anterior, que no sirven para el formato nativo |
 | K2 | Prueba corta del formato nativo: 8B, `PASO = 0`, `CONDICIONES = ["tools"]`, 18 instancias × 4 | 72 | Terminada el 3-dic: pasa (ver abajo). Cuaderno `k2-tools-nativo-humo-8b` |
 | K3 | 8B `tools` nativo, todo `train`, k = 2 (trazas SFT y elegidas DPO) | 2.340 | Terminada el 3-dic (~9,1 h, cuaderno `k3-tools-nativo-8b`). En `results/kaggle_qwen8b/trazas_qwen8b_tools_nativo/`: 2.029 de 2.340 correctas (86,7 %); composition hard 29 % en pass@1 |
-| K4 | 1.7B `tools` nativo, todo `train`, k = 2 (rechazadas DPO y diagnóstico) | 2.340 | Después de K2; se puede partir con `SHARD` entre personas |
+| K4 | 1.7B `tools` nativo, todo `train`, k = 2 (rechazadas DPO y diagnóstico) | 2.340 | Terminada el 5-dic (~9,3 h, 14,6 s por rollout). En `results/kaggle_qwen17b/trazas_qwen17b_tools_nativo/`: 1.066 de 2.340 correctas (45,6 %), 0 observaciones falsificadas. Un primer intento del 4-dic usó un zip de código anterior al formato nativo y se descartó (ver abajo) |
 
 Criterio de K2 frente al formato anterior en las mismas 18 instancias (33/36 correctas con el formato anterior): llamadas válidas en al menos el 95 %, fallos de formato en no más del 5 % y al menos ~80 % de aciertos. Si falla por formato, el recordatorio del formato pasa al resultado de la herramienta y se repite K2.
 
@@ -71,6 +71,21 @@ Criterio de K2 frente al formato anterior en las mismas 18 instancias (33/36 cor
 Los 4 fallos de formato son 2 sin bloque `<answer>` (uno por llegar al tope de tokens) y 2 `tool_limit_exceeded`: el modelo pidió una tercera ronda en vez de responder. Decisión: **pasa**, por una respuesta sobre el umbral de formato y sin un patrón sistemático; para las trazas del profesor esos casos simplemente no se usan. La tercera ronda es el modo de fallo a vigilar en el 1.7B. K3 se lanzó en un solo cuaderno (`k3-tools-nativo-8b`).
 
 **DPO en `tools` con TRL 1.18.2:** `DataCollatorForPreference` marca como completion todo lo que sigue al prompt (`dpo_trainer.py`, líneas 150–153) y no tiene forma de excluir partes. La opción viable es un collator propio que multiplique `completion_mask` por una marca de los tokens de los mensajes `tool`, calculada al tokenizar como en el SFT (unas 60–80 líneas). Los resultados quedan en el contexto pero fuera de la pérdida.
+
+**Resultado de K4 (5-dic).** En total el 1.7B queda igual que con el formato anterior (45,6 % frente a 42 % en las mismas instancias), pero cambia por celda:
+
+| Celda | 1.7B formato anterior | 1.7B nativo (K4) | 8B nativo (K3) |
+|---|---:|---:|---:|
+| selection hard | 44 % | 7 % | 82 % |
+| composition easy | 45 % | 33 % | 96 % |
+| availability medium | 55 % | 74 % | 100 % |
+| selection easy | 45 % | 91 % | 98 % |
+
+En selection hard el 1.7B pide una sucursal por ronda (producto y sucursal en cada llamada) en vez de omitir `location_id`, que entrega todas las sucursales de una vez. Con 3 productos y 5 sucursales no le alcanzan 2 rondas: el 35 % de esas respuestas pide una tercera ronda (`tool_limit_exceeded`) y solo el 13 % reúne los datos. El formato anterior decía en el prompt que sin `location_id` llegan todas las sucursales; ahora eso va solo en la descripción del esquema, que el 8B aprovecha y el 1.7B no. **Decisión:** no se cambia el prompt (habría que repetir K3, ~9 h, a 4 días de la entrega). Se reporta como hallazgo del formato nativo y es una de las cosas que SFT y DPO `tools` pueden corregir. En todo `train`, 12,3 % de las respuestas termina en `tool_limit_exceeded` y 5,1 % sin bloque `<answer>`.
+
+Datos que salen de K3 + K4 con `build_training_data.py` (prueba local, no guardada en el repo): 1.076 trazas SFT `tools` del 8B y 704 pares DPO `tools`, 439 sin hard. Las rechazadas sin hard son 363 `wrong_value`, 58 `tool_limit_exceeded`, 13 `no_answer_block` y 5 de otros tipos.
+
+**Primer intento de K4 (4-dic), descartado.** El dataset de Kaggle traía un zip de código anterior al formato nativo: el prompt describía la herramienta en el texto, los resultados volvían en mensajes `user`, el manifest no tenía `tool_format` y la huella era `3e3d9b2781726ed6` en vez de `54653974271346ff`. Antes de lanzar una corrida conviene comprobar en el cuaderno que `tools.py` tenga `TOOL_FORMAT = "qwen3_nativo"` y que el dataset tenga un solo zip de código.
 
 **Peteroa (H100):** P1 SFT `visible` ramas H y Todo; P2 GRPO desde el base en `visible` E+M (camino 4 comparable); P3 SFT(Todo) → GRPO medium + hard; P4 DPO `visible` sobre el SFT, sin hard (necesita K1); P5 SFT `tools` y DPO `tools` (necesitan K3 y K4); P6 evaluación unificada en `tools` y `visible`, `eval` y `test`, 5 muestras. P6 es el cuello de botella.
 
