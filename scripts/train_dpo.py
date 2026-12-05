@@ -54,6 +54,9 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
     parser.add_argument("--data", type=Path, default=common.DEFAULT_DPO, help="dpo.jsonl")
     parser.add_argument("--condition", choices=("all", "visible", "tools"), default="all")
     parser.add_argument("--beta", type=float, default=0.1, help="fuerza de la restriccion al modelo de referencia")
+    parser.add_argument("--loss-type", default="sigmoid",
+                        help="perdida de TRL (sigmoid = DPO original, ipo, hinge...). Se fija explicito para no "
+                        "depender del valor por omision de TRL; sigmoid es el que usaban todas las corridas anteriores")
     parser.add_argument("--max-length", type=int, default=4096, help="tokens de prompt mas respuesta")
     parser.add_argument("--drop-longer", action="store_true",
                         help="descarta los pares con algun lado mas largo que --max-length en vez de truncarlos")
@@ -164,6 +167,7 @@ def main(argv: list[str] | None = None) -> int:
         gradient_accumulation_steps=args.grad_accum,
         learning_rate=args.learning_rate,
         beta=args.beta,
+        loss_type=[args.loss_type],
         max_length=args.max_length,
         logging_steps=args.logging_steps,
         save_strategy="steps" if args.save_steps else "no",

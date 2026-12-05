@@ -1,6 +1,6 @@
 {
   "k": 5,
-  "carpeta": "results/eval_peteroa/base",
+  "carpeta": "results/sft_peteroa/eval_base",
   "archivos": [
     "rollouts_Qwen_Qwen3-1.7B+think.jsonl"
   ],
@@ -102,10 +102,28 @@
           1.0
         ]
       },
+      "pass@1_insesgado": {
+        "tasa": 0.86,
+        "n": 10,
+        "aciertos_esperados": 8.6,
+        "ic95": [
+          0.7579479461663822,
+          0.9620520538336178
+        ]
+      },
       "pass@5": {
         "aciertos": 10,
         "n": 10,
         "tasa": 1.0,
+        "ic95": [
+          0.7224672001371107,
+          1.0
+        ]
+      },
+      "pass@5_insesgado": {
+        "tasa": 1.0,
+        "n": 10,
+        "aciertos_esperados": 10.0,
         "ic95": [
           0.7224672001371107,
           1.0
@@ -157,11 +175,17 @@
         "si": 0,
         "n": 50
       },
+      "fallos": {
+        "n": 7,
+        "por_tope_de_tokens": 0,
+        "otros": 7,
+        "muestras": 50
+      },
       "uso": {
         "tokens_nuevos": 26163.0,
         "tokens_por_muestra": 523.26,
-        "segundos": 117.2876,
-        "segundos_por_muestra": 2.345752
+        "segundos": 117.28759999999996,
+        "segundos_por_muestra": 2.345751999999999
       }
     },
     {
@@ -195,10 +219,28 @@
           0.9821237869049271
         ]
       },
+      "pass@1_insesgado": {
+        "tasa": 0.9000000000000001,
+        "n": 10,
+        "aciertos_esperados": 9.000000000000002,
+        "ic95": [
+          0.8123477459423419,
+          0.9876522540576583
+        ]
+      },
       "pass@5": {
         "aciertos": 10,
         "n": 10,
         "tasa": 1.0,
+        "ic95": [
+          0.7224672001371107,
+          1.0
+        ]
+      },
+      "pass@5_insesgado": {
+        "tasa": 1.0,
+        "n": 10,
+        "aciertos_esperados": 10.0,
         "ic95": [
           0.7224672001371107,
           1.0
@@ -248,11 +290,17 @@
         "si": 0,
         "n": 50
       },
+      "fallos": {
+        "n": 5,
+        "por_tope_de_tokens": 0,
+        "otros": 5,
+        "muestras": 50
+      },
       "uso": {
         "tokens_nuevos": 36454.0,
         "tokens_por_muestra": 729.08,
-        "segundos": 192.5329,
-        "segundos_por_muestra": 3.850658
+        "segundos": 192.53289999999993,
+        "segundos_por_muestra": 3.8506579999999984
       }
     },
     {
@@ -286,10 +334,28 @@
           0.8318196702937638
         ]
       },
+      "pass@1_insesgado": {
+        "tasa": 0.6,
+        "n": 10,
+        "aciertos_esperados": 6.0,
+        "ic95": [
+          0.44539595593945625,
+          0.7546040440605437
+        ]
+      },
       "pass@5": {
         "aciertos": 10,
         "n": 10,
         "tasa": 1.0,
+        "ic95": [
+          0.7224672001371107,
+          1.0
+        ]
+      },
+      "pass@5_insesgado": {
+        "tasa": 1.0,
+        "n": 10,
+        "aciertos_esperados": 10.0,
         "ic95": [
           0.7224672001371107,
           1.0
@@ -341,11 +407,17 @@
         "si": 1,
         "n": 50
       },
+      "fallos": {
+        "n": 20,
+        "por_tope_de_tokens": 1,
+        "otros": 19,
+        "muestras": 50
+      },
       "uso": {
         "tokens_nuevos": 53284.0,
         "tokens_por_muestra": 1065.68,
-        "segundos": 225.4382,
-        "segundos_por_muestra": 4.508764
+        "segundos": 225.43819999999985,
+        "segundos_por_muestra": 4.508763999999997
       }
     },
     {
@@ -379,10 +451,28 @@
           1.0
         ]
       },
+      "pass@1_insesgado": {
+        "tasa": 0.9199999999999999,
+        "n": 10,
+        "aciertos_esperados": 9.2,
+        "ic95": [
+          0.8559878443152624,
+          0.9840121556847374
+        ]
+      },
       "pass@5": {
         "aciertos": 10,
         "n": 10,
         "tasa": 1.0,
+        "ic95": [
+          0.7224672001371107,
+          1.0
+        ]
+      },
+      "pass@5_insesgado": {
+        "tasa": 1.0,
+        "n": 10,
+        "aciertos_esperados": 10.0,
         "ic95": [
           0.7224672001371107,
           1.0
@@ -433,11 +523,17 @@
         "si": 0,
         "n": 50
       },
+      "fallos": {
+        "n": 4,
+        "por_tope_de_tokens": 0,
+        "otros": 4,
+        "muestras": 50
+      },
       "uso": {
         "tokens_nuevos": 33789.0,
         "tokens_por_muestra": 675.78,
-        "segundos": 125.15090000000001,
-        "segundos_por_muestra": 2.503018
+        "segundos": 125.15090000000002,
+        "segundos_por_muestra": 2.5030180000000004
       }
     },
     {
@@ -471,10 +567,28 @@
           1.0
         ]
       },
+      "pass@1_insesgado": {
+        "tasa": 0.78,
+        "n": 10,
+        "aciertos_esperados": 7.8,
+        "ic95": [
+          0.656731578335591,
+          0.903268421664409
+        ]
+      },
       "pass@5": {
         "aciertos": 10,
         "n": 10,
         "tasa": 1.0,
+        "ic95": [
+          0.7224672001371107,
+          1.0
+        ]
+      },
+      "pass@5_insesgado": {
+        "tasa": 1.0,
+        "n": 10,
+        "aciertos_esperados": 10.0,
         "ic95": [
           0.7224672001371107,
           1.0
@@ -526,11 +640,17 @@
         "si": 1,
         "n": 50
       },
+      "fallos": {
+        "n": 11,
+        "por_tope_de_tokens": 1,
+        "otros": 10,
+        "muestras": 50
+      },
       "uso": {
         "tokens_nuevos": 66348.0,
         "tokens_por_muestra": 1326.96,
-        "segundos": 211.6031,
-        "segundos_por_muestra": 4.232062
+        "segundos": 211.60309999999987,
+        "segundos_por_muestra": 4.232061999999997
       }
     },
     {
@@ -564,10 +684,28 @@
           0.8318196702937638
         ]
       },
+      "pass@1_insesgado": {
+        "tasa": 0.5999999999999999,
+        "n": 10,
+        "aciertos_esperados": 5.999999999999999,
+        "ic95": [
+          0.4693357343639962,
+          0.7306642656360035
+        ]
+      },
       "pass@5": {
         "aciertos": 10,
         "n": 10,
         "tasa": 1.0,
+        "ic95": [
+          0.7224672001371107,
+          1.0
+        ]
+      },
+      "pass@5_insesgado": {
+        "tasa": 1.0,
+        "n": 10,
+        "aciertos_esperados": 10.0,
         "ic95": [
           0.7224672001371107,
           1.0
@@ -618,6 +756,12 @@
         "si": 3,
         "n": 50
       },
+      "fallos": {
+        "n": 20,
+        "por_tope_de_tokens": 3,
+        "otros": 17,
+        "muestras": 50
+      },
       "uso": {
         "tokens_nuevos": 98806.0,
         "tokens_por_muestra": 1976.12,
@@ -656,10 +800,28 @@
           0.8318196702937638
         ]
       },
+      "pass@1_insesgado": {
+        "tasa": 0.72,
+        "n": 10,
+        "aciertos_esperados": 7.2,
+        "ic95": [
+          0.5867480719585493,
+          0.8532519280414507
+        ]
+      },
       "pass@5": {
         "aciertos": 10,
         "n": 10,
         "tasa": 1.0,
+        "ic95": [
+          0.7224672001371107,
+          1.0
+        ]
+      },
+      "pass@5_insesgado": {
+        "tasa": 1.0,
+        "n": 10,
+        "aciertos_esperados": 10.0,
         "ic95": [
           0.7224672001371107,
           1.0
@@ -709,11 +871,17 @@
         "si": 0,
         "n": 50
       },
+      "fallos": {
+        "n": 14,
+        "por_tope_de_tokens": 0,
+        "otros": 14,
+        "muestras": 50
+      },
       "uso": {
         "tokens_nuevos": 33774.0,
         "tokens_por_muestra": 675.48,
-        "segundos": 158.8098,
-        "segundos_por_muestra": 3.176196
+        "segundos": 158.80980000000005,
+        "segundos_por_muestra": 3.176196000000001
       }
     },
     {
@@ -747,6 +915,15 @@
           0.8318196702937638
         ]
       },
+      "pass@1_insesgado": {
+        "tasa": 0.3,
+        "n": 10,
+        "aciertos_esperados": 3.0,
+        "ic95": [
+          0.15391290990390308,
+          0.4460870900960969
+        ]
+      },
       "pass@5": {
         "aciertos": 8,
         "n": 10,
@@ -754,6 +931,15 @@
         "ic95": [
           0.49016247153664183,
           0.9433178485456247
+        ]
+      },
+      "pass@5_insesgado": {
+        "tasa": 0.8,
+        "n": 10,
+        "aciertos_esperados": 8.0,
+        "ic95": [
+          0.5386714687279928,
+          1.0
         ]
       },
       "valid_tool_call": {
@@ -800,11 +986,17 @@
         "si": 0,
         "n": 50
       },
+      "fallos": {
+        "n": 35,
+        "por_tope_de_tokens": 0,
+        "otros": 35,
+        "muestras": 50
+      },
       "uso": {
         "tokens_nuevos": 90920.0,
         "tokens_por_muestra": 1818.4,
-        "segundos": 428.4975,
-        "segundos_por_muestra": 8.56995
+        "segundos": 428.4974999999998,
+        "segundos_por_muestra": 8.569949999999995
       }
     },
     {
@@ -838,6 +1030,15 @@
           0.4041500267952385
         ]
       },
+      "pass@1_insesgado": {
+        "tasa": 0.039999999999999994,
+        "n": 10,
+        "aciertos_esperados": 0.3999999999999999,
+        "ic95": [
+          0.0,
+          0.09226570625440142
+        ]
+      },
       "pass@5": {
         "aciertos": 2,
         "n": 10,
@@ -845,6 +1046,15 @@
         "ic95": [
           0.05668215145437519,
           0.5098375284633583
+        ]
+      },
+      "pass@5_insesgado": {
+        "tasa": 0.2,
+        "n": 10,
+        "aciertos_esperados": 2.0,
+        "ic95": [
+          0.0,
+          0.4613285312720073
         ]
       },
       "valid_tool_call": {
@@ -893,11 +1103,17 @@
         "si": 11,
         "n": 50
       },
+      "fallos": {
+        "n": 48,
+        "por_tope_de_tokens": 11,
+        "otros": 37,
+        "muestras": 50
+      },
       "uso": {
         "tokens_nuevos": 144020.0,
         "tokens_por_muestra": 2880.4,
-        "segundos": 341.1025,
-        "segundos_por_muestra": 6.822050000000001
+        "segundos": 341.10249999999996,
+        "segundos_por_muestra": 6.822049999999999
       }
     }
   ],
@@ -931,6 +1147,15 @@
           0.7945787274083785
         ]
       },
+      "pass@1_insesgado": {
+        "tasa": 0.6355555555555553,
+        "n": 90,
+        "aciertos_esperados": 57.19999999999998,
+        "ic95": [
+          0.5669778898300449,
+          0.7041332212810657
+        ]
+      },
       "pass@5": {
         "aciertos": 80,
         "n": 90,
@@ -938,6 +1163,15 @@
         "ic95": [
           0.8074221497873896,
           0.9385168081070229
+        ]
+      },
+      "pass@5_insesgado": {
+        "tasa": 0.8888888888888888,
+        "n": 90,
+        "aciertos_esperados": 80.0,
+        "ic95": [
+          0.8235975504131837,
+          0.954180227364594
         ]
       },
       "valid_tool_call": {
@@ -989,11 +1223,17 @@
         "si": 16,
         "n": 450
       },
+      "fallos": {
+        "n": 164,
+        "por_tope_de_tokens": 16,
+        "otros": 148,
+        "muestras": 450
+      },
       "uso": {
         "tokens_nuevos": 583558.0,
         "tokens_por_muestra": 1296.7955555555557,
-        "segundos": 2171.1129,
-        "segundos_por_muestra": 4.824695333333334
+        "segundos": 2171.1129000000005,
+        "segundos_por_muestra": 4.8246953333333344
       }
     }
   ],

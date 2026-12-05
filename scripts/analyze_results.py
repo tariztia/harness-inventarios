@@ -190,6 +190,15 @@ def prop_cell(result: dict[str, Any]) -> str:
     )
 
 
+def mean_cell(result: dict[str, Any] | None) -> str:
+    """pass@k insesgado: tasa, aciertos esperados sobre instancias e IC normal."""
+    if not result or not result["n"]:
+        return "n/d"
+    low, high = result["ic95"]
+    interval = "" if low is None else f"; IC95 {100 * low:.0f}–{100 * high:.0f}"
+    return f"{pct(result['tasa'])} ({result['aciertos_esperados']:.1f}/{result['n']}{interval})"
+
+
 def flag_cell(flag: dict[str, Any]) -> str:
     return "n/a" if not flag["n"] else f"{pct(flag['si'] / flag['n'])} ({flag['si']}/{flag['n']})"
 
@@ -420,9 +429,12 @@ def render_passes(result: dict[str, Any]) -> list[str]:
     lines = [
         "## Resultados por modelo, condición, familia y dificultad",
         "",
-        f"pass@1 usa la muestra 0 de cada instancia. pass@{k} cuenta las instancias con al "
-        f"menos un acierto entre las primeras {k} muestras. El IC95 es de Wilson sobre "
-        "instancias. La tasa por muestra se da sin IC porque las muestras están correlacionadas.",
+        "**pass@1 (todas las muestras)** es el estimador insesgado: los aciertos de cada instancia "
+        "divididos por sus muestras, promediados sobre instancias (Chen et al., 2021). Es la cifra "
+        "principal: usa todas las muestras y varía menos entre corridas. Su IC95 es normal sobre "
+        "instancias. **pass@1 (muestra 0)** usa solo la primera muestra, con IC de Wilson; se "
+        f"conserva para comparar con corridas anteriores. pass@{k} cuenta las instancias con al "
+        f"menos un acierto entre las primeras {k} muestras (IC de Wilson).",
         "",
     ]
     if k < 5:
@@ -446,6 +458,7 @@ def render_passes(result: dict[str, Any]) -> list[str]:
                     group["family"],
                     group["difficulty"],
                     group["n_instancias"],
+                    mean_cell(group.get("pass@1_insesgado")),
                     prop_cell(group["pass@1"]),
                     prop_cell(pk) if pk and k > 1 else "—",
                     pct(group["tasa_media_muestra"]["tasa"]),
@@ -454,7 +467,7 @@ def render_passes(result: dict[str, Any]) -> list[str]:
             )
         lines += [f"### `{model}`", ""]
         lines += table(
-            ["Condición", "Familia", "Nivel", "n inst.", "pass@1", f"pass@{k}", "Tasa por muestra", f"Incompletas k={k}"],
+            ["Condición", "Familia", "Nivel", "n inst.", "pass@1 (todas las muestras)", "pass@1 (muestra 0)", f"pass@{k}", "Tasa por muestra", f"Incompletas k={k}"],
             rows,
         )
     return lines
@@ -607,7 +620,49 @@ def render_errors(result: dict[str, Any]) -> list[str]:
         for g in result["por_modelo_condicion"]
     ]
     lines += table(["Modelo", "Condición", "Muestras", "parser_error", "Contradicción"], rows)
+    lines += render_truncation(result)
     return lines
+
+
+def render_truncation(result: dict[str, Any]) -> list[str]:
+    """Fallos separados en cortados por el tope de tokens y el resto, por nivel."""
+    totals: dict[tuple[str, str, str], dict[str, int]] = defaultdict(
+        lambda: {"muestras": 0, "n": 0, "por_tope_de_tokens": 0, "otros": 0}
+    )
+    for group in result["grupos"]:
+        failures = group.get("fallos")
+        if not failures:
+            continue
+        for difficulty in (group["difficulty"], "total"):
+            bucket = totals[(group["model"], group["condition"], difficulty)]
+            for name in bucket:
+                bucket[name] += failures[name]
+    if not totals:
+        return []
+    order = {d: i for i, d in enumerate((*DIFFICULTIES, "total"))}
+    rows = []
+    for (model, condition, difficulty), bucket in sorted(
+        totals.items(), key=lambda item: (item[0][0], order_key(item[0][1], CONDITIONS), order.get(item[0][2], 99))
+    ):
+        samples = bucket["muestras"]
+        rows.append(
+            [
+                f"`{model}`",
+                condition,
+                difficulty,
+                samples,
+                f"{bucket['n']} ({pct(bucket['n'] / samples if samples else None)})",
+                f"{bucket['por_tope_de_tokens']} ({pct(bucket['por_tope_de_tokens'] / samples if samples else None)})",
+                f"{bucket['otros']} ({pct(bucket['otros'] / samples if samples else None)})",
+            ]
+        )
+    return [
+        "### Fallos cortados por el tope de tokens",
+        "",
+        "Una muestra cortada por `max_new_tokens` recibe 0 aunque el razonamiento fuera bien encaminado. "
+        "Se separa para no confundir truncamiento con error de razonamiento. Porcentajes sobre todas las muestras.",
+        "",
+    ] + table(["Modelo", "Condición", "Nivel", "Muestras", "Fallos", "Cortados por tokens", "Otros fallos"], rows)
 
 
 def render_cost(result: dict[str, Any]) -> list[str]:

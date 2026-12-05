@@ -71,6 +71,21 @@ Los `.sbatch` están en `/workspace1/grupo5-iagenerativa/harness/` y los logs en
 
 **Entorno.** vLLM no estaba en el entorno de entrenamiento. Se instaló aparte, en `/workspace1/grupo5-iagenerativa/venv_vllm`, con vLLM 0.34.0, torch 2.14+cu130 y transformers 5.22.2 (las mismas versiones de vLLM y torch que Kaggle). Las evaluaciones usan ese entorno y el entrenamiento sigue en `venv`. La cuenta permite como máximo 4 trabajos corriendo a la vez (QOS `regular`).
 
+## Comentarios del ayudante a la Entrega 2 y cómo se abordan
+
+La Entrega 2 sacó 6,8. Estos son los comentarios y su estado al 5-dic:
+
+| Comentario | Estado | Dónde |
+|---|---|---|
+| **Cerrar al menos un ciclo con la corrección aplicada y su efecto medido** (afecta la nota) | En curso. El DPO cierra uno: memorizaba y no superaba al base; la corrección es DPO sobre el SFT, sin hard, 1 época y β 0,3, y se mide en el trabajo 12464. El ciclo del GRPO sin señal sigue abierto (falta una corrección sin hard, por ejemplo filtrar los prompts ya resueltos) | Esta sección y la de arriba |
+| **Buscar reward hacking de forma sistemática**, empezando por las respuestas constantes en `visible` y la prosa que contradice el bloque (afecta la nota) | Hecho para todo lo que existe: 1.980 respuestas, incluidas las de entrenamiento del GRPO. **No aparece hacking.** Se repite sobre las corridas nuevas y en `tools` | [`results/reward_hacking/`](../results/reward_hacking/README.md), `scripts/reward_hacking.py` |
+| Fijar `loss_type` y β explícitamente | Hecho. GRPO: `--loss-type dapo --beta 0`. DPO: `--loss-type sigmoid` (nuevo, mismo valor que ya usaba TRL) y `--beta 0,3` | `scripts/train_dpo.py`, `scripts/train_grpo.py` |
+| pass@1 insesgado con las 5 muestras, no solo la primera | Hecho. Es la cifra principal de `analyze_results.py`; `compare_models.py` agrega pruebas pareadas exactas (cambio de signo para pass@1, McNemar para la muestra 0 y pass@5). Con él, la mejora del SFT en hard pasa a ser significativa (p = 0,002; con la muestra 0, p = 0,34) | [`results/comparacion_e2/`](../results/comparacion_e2/README.md) |
+| Reportar aparte las respuestas truncadas | Hecho. `analyze_results.py` separa los fallos cortados por el tope de tokens y `compare_models.py` los cuenta por modelo. En el base, 15 de sus 16 cortes son de hard | Los mismos |
+| Igualar el presupuesto, con una unidad definida, y evaluar todo igual | La evaluación sí: todos los caminos con el mismo comando, 5 muestras, `tools` y `visible`. **El presupuesto no:** la unidad propuesta son las horas de H100 por camino, sacadas de los logs. Falta decidirlo como equipo | Decisiones abiertas |
+
+**Para el paper:** usar el pass@1 insesgado como cifra principal y `compare_models.py` contra el base para las pruebas. Reportar los cortes por tokens en una columna aparte y citar `results/reward_hacking/` en la sección de verificación.
+
 ## Actualización del 2 y 3 de diciembre: herramientas nativas y plan revisado
 
 Esta sección reemplaza al plan por día de más abajo donde se contradicen. Lo de antes se deja como registro.
@@ -156,7 +171,7 @@ En selection hard el 1.7B pide una sucursal por ronda (producto y sucursal en ca
 Otros pendientes:
 
 - **Partición `test`:** etapa `test_final` agregada el 5-dic (`run_pilot.py --stage test_final`): las 90 instancias de `test` con 10 por celda, semilla 2026 y 5 muestras, como `eval_final`. Su huella (`9a1f58b7…`) queda fija en `tests/test_vllm_adapter.py`. Trae las plantillas de pedido reservadas. Se mide una sola vez, con todo congelado.
-- **Auditoría manual:** no empezada. `scripts/audit_sample.py` ya arma la hoja.
+- **Auditoría manual:** no empezada. `scripts/audit_sample.py` ya arma la hoja. La búsqueda automática de reward hacking ya está hecha ([`results/reward_hacking/`](../results/reward_hacking/README.md)).
 - **Ablación:** no corrida. `train_grpo.py` no filtra los grupos sin señal; lo que sí tiene es `--difficulties` (incluir hard) e `--init-adapter`.
 - **Presupuesto comparable:** sigue sin fijarse.
 

@@ -7,8 +7,15 @@ Definiciones:
   misma instancia no son independientes; por eso el IC se calcula sobre instancias.
 - `pass@1`: fraccion de instancias acertadas en la muestra 0, no el promedio de muestras.
 - `pass@k`: fraccion de instancias con al menos un acierto entre las muestras 0..k-1.
+- `pass@k_insesgado`: estimador insesgado de Chen et al. (2021) con todas las muestras de
+  cada instancia, 1 - C(n-c, k) / C(n, k), promediado sobre instancias. Para k = 1 es c/n:
+  usa las 5 muestras y no solo la primera, asi que varia menos entre corridas. El IC95 es
+  normal sobre la media por instancia (la instancia es la unidad), recortado a [0, 1].
 - `tasa_media_muestra`: aciertos / muestras. Se informa sin IC: las muestras estan
   correlacionadas y un Wilson sobre ellas seria demasiado estrecho.
+- `fallos`: las muestras sin recompensa, separadas en `por_tope_de_tokens` (alguna
+  generacion se corto: no se sabe si el razonamiento era correcto) y `otros` (respuesta
+  terminada pero incorrecta, sin bloque, contradictoria, etc.).
 - Instancia incompleta para k: le falta alguna de las muestras 0..k-1. No entra al
   denominador de pass@k (un acierto parcial la sesgaria) y queda listada en `incompletas`.
 """
@@ -188,6 +195,55 @@ def pass_at_k(
     return proportion(successes, n), incomplete
 
 
+def unbiased_pass_at_k_instance(n: int, c: int, k: int) -> float:
+    """1 - C(n-c, k) / C(n, k): probabilidad de al menos un acierto en k de las n muestras."""
+    if k < 1 or n < k:
+        raise ValueError(f"se necesita 1 <= k <= n (k={k}, n={n})")
+    if not 0 <= c <= n:
+        raise ValueError(f"aciertos fuera de rango: {c}/{n}")
+    if n - c < k:
+        return 1.0
+    return 1.0 - math.comb(n - c, k) / math.comb(n, k)
+
+
+def mean_interval(values: Sequence[float], z: float = Z_95) -> tuple[float | None, float | None]:
+    """IC normal de una media, recortado a [0, 1]. Con menos de 2 valores no hay intervalo.
+
+    Si todas las instancias tienen la misma tasa (por ejemplo, 5/5 en todas), la varianza es 0
+    y el IC normal colapsaria a un punto. En ese caso se usa Wilson sobre instancias, como si
+    cada una fuera un acierto o un fallo completo: no se afirma mas certeza que con pass@1.
+    """
+    if len(values) < 2:
+        return None, None
+    mean = sum(values) / len(values)
+    variance = sum((v - mean) ** 2 for v in values) / (len(values) - 1)
+    if variance == 0:
+        return wilson_interval(round(mean * len(values)), len(values), z)
+    half = z * math.sqrt(variance / len(values))
+    return max(0.0, mean - half), min(1.0, mean + half)
+
+
+def instance_counts(instances: dict[tuple[str, str, str], dict[int, bool]]) -> dict[tuple[str, str, str], tuple[int, int]]:
+    """(modelo, condicion, instancia) -> (muestras, aciertos), con todas las muestras que haya."""
+    return {unit: (len(samples), sum(samples.values())) for unit, samples in instances.items()}
+
+
+def unbiased_pass_at_k(instances: dict[tuple[str, str, str], dict[int, bool]], k: int) -> dict[str, Any]:
+    """Media por instancia del estimador insesgado. Las instancias con menos de k muestras quedan fuera."""
+    values = [
+        unbiased_pass_at_k_instance(n, c, k)
+        for n, c in instance_counts(instances).values()
+        if n >= k
+    ]
+    low, high = mean_interval(values)
+    return {
+        "tasa": sum(values) / len(values) if values else None,
+        "n": len(values),
+        "aciertos_esperados": sum(values),
+        "ic95": [low, high],
+    }
+
+
 def _flag_rate(rows: Sequence[dict[str, Any]], name: str) -> dict[str, Any]:
     """Tasa de un booleano del veredicto. `None` (no aplica) queda fuera del denominador."""
     values = [verdict_of(row).get(name) for row in rows]
@@ -224,6 +280,7 @@ def summarize_rows(rows: Sequence[dict[str, Any]], ks: Sequence[int] = (1, 5)) -
     for k in ks:
         result, incomplete = pass_at_k(instances, k)
         summary[f"pass@{k}"] = result
+        summary[f"pass@{k}_insesgado"] = unbiased_pass_at_k(instances, k)
         summary["incompletas"][f"k={k}"] = {
             "n": len(incomplete),
             "instancias": sorted(set(incomplete)),
@@ -240,6 +297,14 @@ def summarize_rows(rows: Sequence[dict[str, Any]], ks: Sequence[int] = (1, 5)) -
     }
     summary["error_types"] = dict(Counter(error_type_of(row) for row in rows).most_common())
     summary["tope_de_tokens"] = {"si": sum(_hit_token_limit(row) for row in rows), "n": len(rows)}
+    failures = [row for row in rows if not is_success(row)]
+    truncated = sum(_hit_token_limit(row) for row in failures)
+    summary["fallos"] = {
+        "n": len(failures),
+        "por_tope_de_tokens": truncated,
+        "otros": len(failures) - truncated,
+        "muestras": len(rows),
+    }
     usages = [row["usage"] if isinstance(row.get("usage"), dict) else {} for row in rows]
     tokens = sum(_number(usage.get("new_tokens")) for usage in usages)
     seconds = sum(_number(usage.get("seconds")) for usage in usages)
@@ -270,3 +335,98 @@ def aggregate(
 def max_samples(rows: Iterable[dict[str, Any]]) -> int:
     """Muestras por instancia observadas: el mayor k posible en estos datos."""
     return max((row["sample"] + 1 for row in rows), default=0)
+
+
+# ------------------------------------------------------------- comparaciones pareadas
+
+
+def mcnemar_exact(wins: int, losses: int) -> float:
+    """p bilateral exacto de McNemar: binomial(wins + losses, 1/2) sobre los pares discordantes."""
+    n = wins + losses
+    if n == 0:
+        return 1.0
+    tail = sum(math.comb(n, i) for i in range(min(wins, losses) + 1)) / 2**n
+    return min(1.0, 2 * tail)
+
+
+def sign_flip_exact(differences: Sequence[int]) -> float:
+    """p bilateral exacto de la prueba de permutacion pareada (cambio de signo) para enteros.
+
+    Bajo la hipotesis nula cada diferencia por instancia tiene el mismo signo con probabilidad
+    1/2. Se enumera la distribucion exacta de la suma con programacion dinamica, asi que no hay
+    azar ni aproximacion normal. p = P(|S| >= |observada|).
+    """
+    values = [abs(int(d)) for d in differences if d]
+    observed = abs(sum(int(d) for d in differences))
+    if not values:
+        return 1.0
+    counts: dict[int, int] = {0: 1}
+    for value in values:
+        updated: dict[int, int] = defaultdict(int)
+        for total, ways in counts.items():
+            updated[total + value] += ways
+            updated[total - value] += ways
+        counts = updated
+    extreme = sum(ways for total, ways in counts.items() if abs(total) >= observed)
+    return min(1.0, extreme / 2 ** len(values))
+
+
+def paired_comparison(
+    reference: dict[str, dict[int, bool]], other: dict[str, dict[int, bool]], k: int = 5
+) -> dict[str, Any]:
+    """Compara dos modelos en las mismas instancias. Cada argumento: instancia -> {muestra: acierto}.
+
+    - pass@1 insesgado (todas las muestras): diferencia de medias y prueba de cambio de signo
+      exacta sobre c_otro * n_ref - c_ref * n_otro por instancia (proporcional a la diferencia de
+      tasas; con el mismo n es n veces la diferencia de aciertos).
+    - pass@1 con la muestra 0 y pass@k: McNemar exacto sobre las instancias discordantes.
+    Solo entran las instancias presentes en ambos; las demas se cuentan en `sin_par`.
+    """
+    shared = sorted(set(reference) & set(other))
+    result: dict[str, Any] = {
+        "instancias": len(shared),
+        "sin_par": len(set(reference) ^ set(other)),
+    }
+    rates_ref, rates_other, differences = [], [], []
+    for unit in shared:
+        n_ref, n_other = len(reference[unit]), len(other[unit])
+        c_ref, c_other = sum(reference[unit].values()), sum(other[unit].values())
+        rates_ref.append(c_ref / n_ref)
+        rates_other.append(c_other / n_other)
+        differences.append(c_other * n_ref - c_ref * n_other)
+    deltas = [b - a for a, b in zip(rates_ref, rates_other)]
+    low, high = _difference_interval(deltas)
+    result["pass@1_insesgado"] = {
+        "referencia": sum(rates_ref) / len(shared) if shared else None,
+        "otro": sum(rates_other) / len(shared) if shared else None,
+        "diferencia": sum(deltas) / len(shared) if shared else None,
+        "ic95_diferencia": [low, high],
+        "mejora": sum(d > 0 for d in differences),
+        "empeora": sum(d < 0 for d in differences),
+        "p_cambio_de_signo": sign_flip_exact(differences),
+    }
+    for name, samples in (("pass@1_muestra0", 1), (f"pass@{k}", k)):
+        complete = [u for u in shared if all(s in reference[u] and s in other[u] for s in range(samples))]
+        a = [any(reference[u][s] for s in range(samples)) for u in complete]
+        b = [any(other[u][s] for s in range(samples)) for u in complete]
+        wins = sum(y and not x for x, y in zip(a, b))
+        losses = sum(x and not y for x, y in zip(a, b))
+        result[name] = {
+            "referencia": sum(a),
+            "otro": sum(b),
+            "n": len(complete),
+            "gana": wins,
+            "pierde": losses,
+            "p_mcnemar": mcnemar_exact(wins, losses),
+        }
+    return result
+
+
+def _difference_interval(deltas: Sequence[float], z: float = Z_95) -> tuple[float | None, float | None]:
+    """IC normal de la diferencia media pareada (puede ser negativa), recortado a [-1, 1]."""
+    if len(deltas) < 2:
+        return None, None
+    mean = sum(deltas) / len(deltas)
+    variance = sum((d - mean) ** 2 for d in deltas) / (len(deltas) - 1)
+    half = z * math.sqrt(variance / len(deltas))
+    return max(-1.0, mean - half), min(1.0, mean + half)

@@ -14,21 +14,21 @@
 
 ## Resultados por modelo, condición, familia y dificultad
 
-pass@1 usa la muestra 0 de cada instancia. pass@5 cuenta las instancias con al menos un acierto entre las primeras 5 muestras. El IC95 es de Wilson sobre instancias. La tasa por muestra se da sin IC porque las muestras están correlacionadas.
+**pass@1 (todas las muestras)** es el estimador insesgado: los aciertos de cada instancia divididos por sus muestras, promediados sobre instancias (Chen et al., 2021). Es la cifra principal: usa todas las muestras y varía menos entre corridas. Su IC95 es normal sobre instancias. **pass@1 (muestra 0)** usa solo la primera muestra, con IC de Wilson; se conserva para comparar con corridas anteriores. pass@5 cuenta las instancias con al menos un acierto entre las primeras 5 muestras (IC de Wilson).
 
 ### `Qwen/Qwen3-1.7B+think+lora:sft_grpo`
 
-| Condición | Familia | Nivel | n inst. | pass@1 | pass@5 | Tasa por muestra | Incompletas k=5 |
-|---|---|---|---|---|---|---|---|
-| visible | availability | easy | 10 | 100.0 % (10/10; IC95 72–100) | 100.0 % (10/10; IC95 72–100) | 100.0 % | 0 |
-| visible | availability | medium | 10 | 100.0 % (10/10; IC95 72–100) | 100.0 % (10/10; IC95 72–100) | 100.0 % | 0 |
-| visible | availability | hard | 10 | 90.0 % (9/10; IC95 60–98) | 100.0 % (10/10; IC95 72–100) | 96.0 % | 0 |
-| visible | selection | easy | 10 | 100.0 % (10/10; IC95 72–100) | 100.0 % (10/10; IC95 72–100) | 100.0 % | 0 |
-| visible | selection | medium | 10 | 90.0 % (9/10; IC95 60–98) | 100.0 % (10/10; IC95 72–100) | 96.0 % | 0 |
-| visible | selection | hard | 10 | 80.0 % (8/10; IC95 49–94) | 100.0 % (10/10; IC95 72–100) | 84.0 % | 0 |
-| visible | composition | easy | 10 | 100.0 % (10/10; IC95 72–100) | 100.0 % (10/10; IC95 72–100) | 100.0 % | 0 |
-| visible | composition | medium | 10 | 90.0 % (9/10; IC95 60–98) | 100.0 % (10/10; IC95 72–100) | 86.0 % | 0 |
-| visible | composition | hard | 10 | 0.0 % (0/10; IC95 0–28) | 10.0 % (1/10; IC95 2–40) | 6.0 % | 0 |
+| Condición | Familia | Nivel | n inst. | pass@1 (todas las muestras) | pass@1 (muestra 0) | pass@5 | Tasa por muestra | Incompletas k=5 |
+|---|---|---|---|---|---|---|---|---|
+| visible | availability | easy | 10 | 100.0 % (10.0/10; IC95 72–100) | 100.0 % (10/10; IC95 72–100) | 100.0 % (10/10; IC95 72–100) | 100.0 % | 0 |
+| visible | availability | medium | 10 | 100.0 % (10.0/10; IC95 72–100) | 100.0 % (10/10; IC95 72–100) | 100.0 % (10/10; IC95 72–100) | 100.0 % | 0 |
+| visible | availability | hard | 10 | 96.0 % (9.6/10; IC95 88–100) | 90.0 % (9/10; IC95 60–98) | 100.0 % (10/10; IC95 72–100) | 96.0 % | 0 |
+| visible | selection | easy | 10 | 100.0 % (10.0/10; IC95 72–100) | 100.0 % (10/10; IC95 72–100) | 100.0 % (10/10; IC95 72–100) | 100.0 % | 0 |
+| visible | selection | medium | 10 | 96.0 % (9.6/10; IC95 91–100) | 90.0 % (9/10; IC95 60–98) | 100.0 % (10/10; IC95 72–100) | 96.0 % | 0 |
+| visible | selection | hard | 10 | 84.0 % (8.4/10; IC95 71–97) | 80.0 % (8/10; IC95 49–94) | 100.0 % (10/10; IC95 72–100) | 84.0 % | 0 |
+| visible | composition | easy | 10 | 100.0 % (10.0/10; IC95 72–100) | 100.0 % (10/10; IC95 72–100) | 100.0 % (10/10; IC95 72–100) | 100.0 % | 0 |
+| visible | composition | medium | 10 | 86.0 % (8.6/10; IC95 74–98) | 90.0 % (9/10; IC95 60–98) | 100.0 % (10/10; IC95 72–100) | 86.0 % | 0 |
+| visible | composition | hard | 10 | 6.0 % (0.6/10; IC95 0–18) | 0.0 % (0/10; IC95 0–28) | 10.0 % (1/10; IC95 2–40) | 6.0 % | 0 |
 
 ## Comparación con y sin herramientas
 
@@ -90,6 +90,17 @@ Cada fila se compara con la tasa de la regla sobre las mismas instancias de ese 
 | Modelo | Condición | Muestras | parser_error | Contradicción |
 |---|---|---|---|---|
 | `Qwen/Qwen3-1.7B+think+lora:sft_grpo` | visible | 450 | 1.1 % (5/450) | 0.0 % (0/450) |
+
+### Fallos cortados por el tope de tokens
+
+Una muestra cortada por `max_new_tokens` recibe 0 aunque el razonamiento fuera bien encaminado. Se separa para no confundir truncamiento con error de razonamiento. Porcentajes sobre todas las muestras.
+
+| Modelo | Condición | Nivel | Muestras | Fallos | Cortados por tokens | Otros fallos |
+|---|---|---|---|---|---|---|
+| `Qwen/Qwen3-1.7B+think+lora:sft_grpo` | visible | easy | 150 | 0 (0.0 %) | 0 (0.0 %) | 0 (0.0 %) |
+| `Qwen/Qwen3-1.7B+think+lora:sft_grpo` | visible | medium | 150 | 9 (6.0 %) | 0 (0.0 %) | 9 (6.0 %) |
+| `Qwen/Qwen3-1.7B+think+lora:sft_grpo` | visible | hard | 150 | 57 (38.0 %) | 5 (3.3 %) | 52 (34.7 %) |
+| `Qwen/Qwen3-1.7B+think+lora:sft_grpo` | visible | total | 450 | 66 (14.7 %) | 5 (1.1 %) | 61 (13.6 %) |
 
 ## Clasificación según §6 de la propuesta (orientativa)
 

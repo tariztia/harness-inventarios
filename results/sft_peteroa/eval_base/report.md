@@ -14,21 +14,21 @@
 
 ## Resultados por modelo, condición, familia y dificultad
 
-pass@1 usa la muestra 0 de cada instancia. pass@5 cuenta las instancias con al menos un acierto entre las primeras 5 muestras. El IC95 es de Wilson sobre instancias. La tasa por muestra se da sin IC porque las muestras están correlacionadas.
+**pass@1 (todas las muestras)** es el estimador insesgado: los aciertos de cada instancia divididos por sus muestras, promediados sobre instancias (Chen et al., 2021). Es la cifra principal: usa todas las muestras y varía menos entre corridas. Su IC95 es normal sobre instancias. **pass@1 (muestra 0)** usa solo la primera muestra, con IC de Wilson; se conserva para comparar con corridas anteriores. pass@5 cuenta las instancias con al menos un acierto entre las primeras 5 muestras (IC de Wilson).
 
 ### `Qwen/Qwen3-1.7B+think`
 
-| Condición | Familia | Nivel | n inst. | pass@1 | pass@5 | Tasa por muestra | Incompletas k=5 |
-|---|---|---|---|---|---|---|---|
-| visible | availability | easy | 10 | 100.0 % (10/10; IC95 72–100) | 100.0 % (10/10; IC95 72–100) | 86.0 % | 0 |
-| visible | availability | medium | 10 | 90.0 % (9/10; IC95 60–98) | 100.0 % (10/10; IC95 72–100) | 90.0 % | 0 |
-| visible | availability | hard | 10 | 60.0 % (6/10; IC95 31–83) | 100.0 % (10/10; IC95 72–100) | 60.0 % | 0 |
-| visible | selection | easy | 10 | 100.0 % (10/10; IC95 72–100) | 100.0 % (10/10; IC95 72–100) | 92.0 % | 0 |
-| visible | selection | medium | 10 | 100.0 % (10/10; IC95 72–100) | 100.0 % (10/10; IC95 72–100) | 78.0 % | 0 |
-| visible | selection | hard | 10 | 60.0 % (6/10; IC95 31–83) | 100.0 % (10/10; IC95 72–100) | 60.0 % | 0 |
-| visible | composition | easy | 10 | 60.0 % (6/10; IC95 31–83) | 100.0 % (10/10; IC95 72–100) | 72.0 % | 0 |
-| visible | composition | medium | 10 | 60.0 % (6/10; IC95 31–83) | 80.0 % (8/10; IC95 49–94) | 30.0 % | 0 |
-| visible | composition | hard | 10 | 10.0 % (1/10; IC95 2–40) | 20.0 % (2/10; IC95 6–51) | 4.0 % | 0 |
+| Condición | Familia | Nivel | n inst. | pass@1 (todas las muestras) | pass@1 (muestra 0) | pass@5 | Tasa por muestra | Incompletas k=5 |
+|---|---|---|---|---|---|---|---|---|
+| visible | availability | easy | 10 | 86.0 % (8.6/10; IC95 76–96) | 100.0 % (10/10; IC95 72–100) | 100.0 % (10/10; IC95 72–100) | 86.0 % | 0 |
+| visible | availability | medium | 10 | 90.0 % (9.0/10; IC95 81–99) | 90.0 % (9/10; IC95 60–98) | 100.0 % (10/10; IC95 72–100) | 90.0 % | 0 |
+| visible | availability | hard | 10 | 60.0 % (6.0/10; IC95 45–75) | 60.0 % (6/10; IC95 31–83) | 100.0 % (10/10; IC95 72–100) | 60.0 % | 0 |
+| visible | selection | easy | 10 | 92.0 % (9.2/10; IC95 86–98) | 100.0 % (10/10; IC95 72–100) | 100.0 % (10/10; IC95 72–100) | 92.0 % | 0 |
+| visible | selection | medium | 10 | 78.0 % (7.8/10; IC95 66–90) | 100.0 % (10/10; IC95 72–100) | 100.0 % (10/10; IC95 72–100) | 78.0 % | 0 |
+| visible | selection | hard | 10 | 60.0 % (6.0/10; IC95 47–73) | 60.0 % (6/10; IC95 31–83) | 100.0 % (10/10; IC95 72–100) | 60.0 % | 0 |
+| visible | composition | easy | 10 | 72.0 % (7.2/10; IC95 59–85) | 60.0 % (6/10; IC95 31–83) | 100.0 % (10/10; IC95 72–100) | 72.0 % | 0 |
+| visible | composition | medium | 10 | 30.0 % (3.0/10; IC95 15–45) | 60.0 % (6/10; IC95 31–83) | 80.0 % (8/10; IC95 49–94) | 30.0 % | 0 |
+| visible | composition | hard | 10 | 4.0 % (0.4/10; IC95 0–9) | 10.0 % (1/10; IC95 2–40) | 20.0 % (2/10; IC95 6–51) | 4.0 % | 0 |
 
 ## Comparación con y sin herramientas
 
@@ -94,6 +94,17 @@ Cada fila se compara con la tasa de la regla sobre las mismas instancias de ese 
 | Modelo | Condición | Muestras | parser_error | Contradicción |
 |---|---|---|---|---|
 | `Qwen/Qwen3-1.7B+think` | visible | 450 | 5.8 % (26/450) | 0.0 % (0/450) |
+
+### Fallos cortados por el tope de tokens
+
+Una muestra cortada por `max_new_tokens` recibe 0 aunque el razonamiento fuera bien encaminado. Se separa para no confundir truncamiento con error de razonamiento. Porcentajes sobre todas las muestras.
+
+| Modelo | Condición | Nivel | Muestras | Fallos | Cortados por tokens | Otros fallos |
+|---|---|---|---|---|---|---|
+| `Qwen/Qwen3-1.7B+think` | visible | easy | 150 | 25 (16.7 %) | 0 (0.0 %) | 25 (16.7 %) |
+| `Qwen/Qwen3-1.7B+think` | visible | medium | 150 | 51 (34.0 %) | 1 (0.7 %) | 50 (33.3 %) |
+| `Qwen/Qwen3-1.7B+think` | visible | hard | 150 | 88 (58.7 %) | 15 (10.0 %) | 73 (48.7 %) |
+| `Qwen/Qwen3-1.7B+think` | visible | total | 450 | 164 (36.4 %) | 16 (3.6 %) | 148 (32.9 %) |
 
 ## Clasificación según §6 de la propuesta (orientativa)
 

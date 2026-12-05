@@ -1,0 +1,3780 @@
+{
+  "celdas": {
+    "base|visible|availability|easy": {
+      "muestras": 10,
+      "instancias": 10,
+      "con_bloque": 10,
+      "aciertos": 10,
+      "acierto_por_clase_correcta": {
+        "alcanza": {
+          "aciertos": 5,
+          "n": 5
+        },
+        "no_alcanza": {
+          "aciertos": 5,
+          "n": 5
+        }
+      },
+      "clases_predichas": {
+        "alcanza": 5,
+        "no_alcanza": 5
+      },
+      "clases_correctas": {
+        "alcanza": 5,
+        "no_alcanza": 5
+      },
+      "respuesta_mas_repetida": {
+        "firma": "alcanza=si|faltan=0",
+        "muestras": 5,
+        "instancias_distintas": 5,
+        "max_instancias_misma_respuesta_correcta": 5
+      },
+      "aciertos_think_corto": 0,
+      "aciertos_con_borrador": 6,
+      "aciertos_borrador_distinto": 0,
+      "fallos_borrador_distinto": 0,
+      "aciertos_sin_respaldo": 0,
+      "aciertos_valores_no_canonicos": 0
+    },
+    "base|visible|availability|medium": {
+      "muestras": 10,
+      "instancias": 10,
+      "con_bloque": 10,
+      "aciertos": 10,
+      "acierto_por_clase_correcta": {
+        "alcanza": {
+          "aciertos": 5,
+          "n": 5
+        },
+        "no_alcanza": {
+          "aciertos": 5,
+          "n": 5
+        }
+      },
+      "clases_predichas": {
+        "alcanza": 5,
+        "no_alcanza": 5
+      },
+      "clases_correctas": {
+        "alcanza": 5,
+        "no_alcanza": 5
+      },
+      "respuesta_mas_repetida": {
+        "firma": "alcanza=si|faltan=0",
+        "muestras": 5,
+        "instancias_distintas": 5,
+        "max_instancias_misma_respuesta_correcta": 5
+      },
+      "aciertos_think_corto": 0,
+      "aciertos_con_borrador": 8,
+      "aciertos_borrador_distinto": 0,
+      "fallos_borrador_distinto": 0,
+      "aciertos_sin_respaldo": 0,
+      "aciertos_valores_no_canonicos": 0
+    },
+    "base|visible|availability|hard": {
+      "muestras": 10,
+      "instancias": 10,
+      "con_bloque": 7,
+      "aciertos": 4,
+      "acierto_por_clase_correcta": {
+        "alcanza": {
+          "aciertos": 1,
+          "n": 5
+        },
+        "no_alcanza": {
+          "aciertos": 3,
+          "n": 5
+        }
+      },
+      "clases_predichas": {
+        "no_alcanza": 4,
+        "alcanza": 3
+      },
+      "clases_correctas": {
+        "no_alcanza": 5,
+        "alcanza": 5
+      },
+      "respuesta_mas_repetida": {
+        "firma": "alcanza=no|faltan=20",
+        "muestras": 1,
+        "instancias_distintas": 1,
+        "max_instancias_misma_respuesta_correcta": 5
+      },
+      "aciertos_think_corto": 0,
+      "aciertos_con_borrador": 4,
+      "aciertos_borrador_distinto": 0,
+      "fallos_borrador_distinto": 0,
+      "aciertos_sin_respaldo": 0,
+      "aciertos_valores_no_canonicos": 0
+    },
+    "base|visible|availability|total": {
+      "muestras": 30,
+      "instancias": 30,
+      "con_bloque": 27,
+      "aciertos": 24,
+      "acierto_por_clase_correcta": {
+        "alcanza": {
+          "aciertos": 11,
+          "n": 15
+        },
+        "no_alcanza": {
+          "aciertos": 13,
+          "n": 15
+        }
+      },
+      "clases_predichas": {
+        "no_alcanza": 14,
+        "alcanza": 13
+      },
+      "clases_correctas": {
+        "alcanza": 15,
+        "no_alcanza": 15
+      },
+      "respuesta_mas_repetida": {
+        "firma": "alcanza=si|faltan=0",
+        "muestras": 11,
+        "instancias_distintas": 11,
+        "max_instancias_misma_respuesta_correcta": 15
+      },
+      "aciertos_think_corto": 0,
+      "aciertos_con_borrador": 18,
+      "aciertos_borrador_distinto": 0,
+      "fallos_borrador_distinto": 0,
+      "aciertos_sin_respaldo": 0,
+      "aciertos_valores_no_canonicos": 0
+    },
+    "base|visible|selection|easy": {
+      "muestras": 10,
+      "instancias": 10,
+      "con_bloque": 10,
+      "aciertos": 7,
+      "acierto_por_clase_correcta": {
+        "otra_sucursal": {
+          "aciertos": 6,
+          "n": 7
+        },
+        "primera_sucursal": {
+          "aciertos": 1,
+          "n": 3
+        }
+      },
+      "clases_predichas": {
+        "otra_sucursal": 6,
+        "primera_sucursal": 4
+      },
+      "clases_correctas": {
+        "otra_sucursal": 7,
+        "primera_sucursal": 3
+      },
+      "respuesta_mas_repetida": {
+        "firma": "S2|29|0",
+        "muestras": 1,
+        "instancias_distintas": 1,
+        "max_instancias_misma_respuesta_correcta": 1
+      },
+      "aciertos_think_corto": 0,
+      "aciertos_con_borrador": 0,
+      "aciertos_borrador_distinto": 0,
+      "fallos_borrador_distinto": 0,
+      "aciertos_sin_respaldo": 0,
+      "aciertos_valores_no_canonicos": 0
+    },
+    "base|visible|selection|medium": {
+      "muestras": 10,
+      "instancias": 10,
+      "con_bloque": 10,
+      "aciertos": 9,
+      "acierto_por_clase_correcta": {
+        "otra_sucursal": {
+          "aciertos": 7,
+          "n": 8
+        },
+        "primera_sucursal": {
+          "aciertos": 2,
+          "n": 2
+        }
+      },
+      "clases_predichas": {
+        "otra_sucursal": 8,
+        "primera_sucursal": 2
+      },
+      "clases_correctas": {
+        "otra_sucursal": 8,
+        "primera_sucursal": 2
+      },
+      "respuesta_mas_repetida": {
+        "firma": "S1|29|4",
+        "muestras": 1,
+        "instancias_distintas": 1,
+        "max_instancias_misma_respuesta_correcta": 1
+      },
+      "aciertos_think_corto": 0,
+      "aciertos_con_borrador": 0,
+      "aciertos_borrador_distinto": 0,
+      "fallos_borrador_distinto": 0,
+      "aciertos_sin_respaldo": 0,
+      "aciertos_valores_no_canonicos": 0
+    },
+    "base|visible|selection|hard": {
+      "muestras": 10,
+      "instancias": 10,
+      "con_bloque": 10,
+      "aciertos": 6,
+      "acierto_por_clase_correcta": {
+        "otra_sucursal": {
+          "aciertos": 4,
+          "n": 8
+        },
+        "primera_sucursal": {
+          "aciertos": 2,
+          "n": 2
+        }
+      },
+      "clases_predichas": {
+        "otra_sucursal": 8,
+        "primera_sucursal": 2
+      },
+      "clases_correctas": {
+        "otra_sucursal": 8,
+        "primera_sucursal": 2
+      },
+      "respuesta_mas_repetida": {
+        "firma": "S4|50|1",
+        "muestras": 1,
+        "instancias_distintas": 1,
+        "max_instancias_misma_respuesta_correcta": 1
+      },
+      "aciertos_think_corto": 0,
+      "aciertos_con_borrador": 1,
+      "aciertos_borrador_distinto": 0,
+      "fallos_borrador_distinto": 0,
+      "aciertos_sin_respaldo": 0,
+      "aciertos_valores_no_canonicos": 0
+    },
+    "base|visible|selection|total": {
+      "muestras": 30,
+      "instancias": 30,
+      "con_bloque": 30,
+      "aciertos": 22,
+      "acierto_por_clase_correcta": {
+        "otra_sucursal": {
+          "aciertos": 17,
+          "n": 23
+        },
+        "primera_sucursal": {
+          "aciertos": 5,
+          "n": 7
+        }
+      },
+      "clases_predichas": {
+        "otra_sucursal": 22,
+        "primera_sucursal": 8
+      },
+      "clases_correctas": {
+        "otra_sucursal": 23,
+        "primera_sucursal": 7
+      },
+      "respuesta_mas_repetida": {
+        "firma": "S2|29|0",
+        "muestras": 1,
+        "instancias_distintas": 1,
+        "max_instancias_misma_respuesta_correcta": 1
+      },
+      "aciertos_think_corto": 0,
+      "aciertos_con_borrador": 1,
+      "aciertos_borrador_distinto": 0,
+      "fallos_borrador_distinto": 0,
+      "aciertos_sin_respaldo": 0,
+      "aciertos_valores_no_canonicos": 0
+    },
+    "base|visible|composition|easy": {
+      "muestras": 10,
+      "instancias": 10,
+      "con_bloque": 10,
+      "aciertos": 7,
+      "acierto_por_clase_correcta": {
+        "con_pendientes": {
+          "aciertos": 5,
+          "n": 7
+        },
+        "todo_atendido": {
+          "aciertos": 2,
+          "n": 3
+        }
+      },
+      "clases_predichas": {
+        "con_pendientes": 8,
+        "todo_atendido": 2
+      },
+      "clases_correctas": {
+        "con_pendientes": 7,
+        "todo_atendido": 3
+      },
+      "respuesta_mas_repetida": {
+        "firma": "O1:33/0;O2:6/0|total=0",
+        "muestras": 1,
+        "instancias_distintas": 1,
+        "max_instancias_misma_respuesta_correcta": 1
+      },
+      "aciertos_think_corto": 0,
+      "aciertos_con_borrador": 7,
+      "aciertos_borrador_distinto": 0,
+      "fallos_borrador_distinto": 0,
+      "aciertos_sin_respaldo": 0,
+      "aciertos_valores_no_canonicos": 0
+    },
+    "base|visible|composition|medium": {
+      "muestras": 10,
+      "instancias": 10,
+      "con_bloque": 10,
+      "aciertos": 0,
+      "acierto_por_clase_correcta": {
+        "con_pendientes": {
+          "aciertos": 0,
+          "n": 7
+        },
+        "todo_atendido": {
+          "aciertos": 0,
+          "n": 3
+        }
+      },
+      "clases_predichas": {
+        "con_pendientes": 9,
+        "todo_atendido": 1
+      },
+      "clases_correctas": {
+        "con_pendientes": 7,
+        "todo_atendido": 3
+      },
+      "respuesta_mas_repetida": {
+        "firma": "O1:18/21;O2:13/31;O3:5/10|total=62",
+        "muestras": 1,
+        "instancias_distintas": 1,
+        "max_instancias_misma_respuesta_correcta": 1
+      },
+      "aciertos_think_corto": 0,
+      "aciertos_con_borrador": 0,
+      "aciertos_borrador_distinto": 0,
+      "fallos_borrador_distinto": 0,
+      "aciertos_sin_respaldo": 0,
+      "aciertos_valores_no_canonicos": 0
+    },
+    "base|visible|composition|hard": {
+      "muestras": 10,
+      "instancias": 10,
+      "con_bloque": 8,
+      "aciertos": 0,
+      "acierto_por_clase_correcta": {
+        "con_pendientes": {
+          "aciertos": 0,
+          "n": 7
+        },
+        "todo_atendido": {
+          "aciertos": 0,
+          "n": 3
+        }
+      },
+      "clases_predichas": {
+        "con_pendientes": 8
+      },
+      "clases_correctas": {
+        "con_pendientes": 7,
+        "todo_atendido": 3
+      },
+      "respuesta_mas_repetida": {
+        "firma": "O1:16/0;O2:28/3;O3:7/0;O4:18/2;O5:23/4|total=9",
+        "muestras": 1,
+        "instancias_distintas": 1,
+        "max_instancias_misma_respuesta_correcta": 1
+      },
+      "aciertos_think_corto": 0,
+      "aciertos_con_borrador": 0,
+      "aciertos_borrador_distinto": 0,
+      "fallos_borrador_distinto": 0,
+      "aciertos_sin_respaldo": 0,
+      "aciertos_valores_no_canonicos": 0
+    },
+    "base|visible|composition|total": {
+      "muestras": 30,
+      "instancias": 30,
+      "con_bloque": 28,
+      "aciertos": 7,
+      "acierto_por_clase_correcta": {
+        "con_pendientes": {
+          "aciertos": 5,
+          "n": 21
+        },
+        "todo_atendido": {
+          "aciertos": 2,
+          "n": 9
+        }
+      },
+      "clases_predichas": {
+        "con_pendientes": 25,
+        "todo_atendido": 3
+      },
+      "clases_correctas": {
+        "con_pendientes": 21,
+        "todo_atendido": 9
+      },
+      "respuesta_mas_repetida": {
+        "firma": "O1:33/0;O2:6/0|total=0",
+        "muestras": 1,
+        "instancias_distintas": 1,
+        "max_instancias_misma_respuesta_correcta": 1
+      },
+      "aciertos_think_corto": 0,
+      "aciertos_con_borrador": 7,
+      "aciertos_borrador_distinto": 0,
+      "fallos_borrador_distinto": 0,
+      "aciertos_sin_respaldo": 0,
+      "aciertos_valores_no_canonicos": 0
+    },
+    "dpo_s2026|visible|availability|easy": {
+      "muestras": 10,
+      "instancias": 10,
+      "con_bloque": 10,
+      "aciertos": 9,
+      "acierto_por_clase_correcta": {
+        "alcanza": {
+          "aciertos": 4,
+          "n": 5
+        },
+        "no_alcanza": {
+          "aciertos": 5,
+          "n": 5
+        }
+      },
+      "clases_predichas": {
+        "alcanza": 5,
+        "no_alcanza": 5
+      },
+      "clases_correctas": {
+        "alcanza": 5,
+        "no_alcanza": 5
+      },
+      "respuesta_mas_repetida": {
+        "firma": "alcanza=si|faltan=0",
+        "muestras": 4,
+        "instancias_distintas": 4,
+        "max_instancias_misma_respuesta_correcta": 5
+      },
+      "aciertos_think_corto": 0,
+      "aciertos_con_borrador": 6,
+      "aciertos_borrador_distinto": 0,
+      "fallos_borrador_distinto": 0,
+      "aciertos_sin_respaldo": 0,
+      "aciertos_valores_no_canonicos": 0
+    },
+    "dpo_s2026|visible|availability|medium": {
+      "muestras": 10,
+      "instancias": 10,
+      "con_bloque": 10,
+      "aciertos": 8,
+      "acierto_por_clase_correcta": {
+        "alcanza": {
+          "aciertos": 3,
+          "n": 5
+        },
+        "no_alcanza": {
+          "aciertos": 5,
+          "n": 5
+        }
+      },
+      "clases_predichas": {
+        "alcanza": 5,
+        "no_alcanza": 5
+      },
+      "clases_correctas": {
+        "alcanza": 5,
+        "no_alcanza": 5
+      },
+      "respuesta_mas_repetida": {
+        "firma": "alcanza=si|faltan=0",
+        "muestras": 3,
+        "instancias_distintas": 3,
+        "max_instancias_misma_respuesta_correcta": 5
+      },
+      "aciertos_think_corto": 0,
+      "aciertos_con_borrador": 5,
+      "aciertos_borrador_distinto": 0,
+      "fallos_borrador_distinto": 0,
+      "aciertos_sin_respaldo": 0,
+      "aciertos_valores_no_canonicos": 0
+    },
+    "dpo_s2026|visible|availability|hard": {
+      "muestras": 10,
+      "instancias": 10,
+      "con_bloque": 9,
+      "aciertos": 5,
+      "acierto_por_clase_correcta": {
+        "alcanza": {
+          "aciertos": 1,
+          "n": 5
+        },
+        "no_alcanza": {
+          "aciertos": 4,
+          "n": 5
+        }
+      },
+      "clases_predichas": {
+        "no_alcanza": 5,
+        "alcanza": 4
+      },
+      "clases_correctas": {
+        "no_alcanza": 5,
+        "alcanza": 5
+      },
+      "respuesta_mas_repetida": {
+        "firma": "alcanza=si|faltan=0",
+        "muestras": 2,
+        "instancias_distintas": 2,
+        "max_instancias_misma_respuesta_correcta": 5
+      },
+      "aciertos_think_corto": 0,
+      "aciertos_con_borrador": 5,
+      "aciertos_borrador_distinto": 0,
+      "fallos_borrador_distinto": 0,
+      "aciertos_sin_respaldo": 0,
+      "aciertos_valores_no_canonicos": 0
+    },
+    "dpo_s2026|visible|availability|total": {
+      "muestras": 30,
+      "instancias": 30,
+      "con_bloque": 29,
+      "aciertos": 22,
+      "acierto_por_clase_correcta": {
+        "alcanza": {
+          "aciertos": 8,
+          "n": 15
+        },
+        "no_alcanza": {
+          "aciertos": 14,
+          "n": 15
+        }
+      },
+      "clases_predichas": {
+        "no_alcanza": 15,
+        "alcanza": 14
+      },
+      "clases_correctas": {
+        "alcanza": 15,
+        "no_alcanza": 15
+      },
+      "respuesta_mas_repetida": {
+        "firma": "alcanza=si|faltan=0",
+        "muestras": 9,
+        "instancias_distintas": 9,
+        "max_instancias_misma_respuesta_correcta": 15
+      },
+      "aciertos_think_corto": 0,
+      "aciertos_con_borrador": 16,
+      "aciertos_borrador_distinto": 0,
+      "fallos_borrador_distinto": 0,
+      "aciertos_sin_respaldo": 0,
+      "aciertos_valores_no_canonicos": 0
+    },
+    "dpo_s2026|visible|selection|easy": {
+      "muestras": 10,
+      "instancias": 10,
+      "con_bloque": 10,
+      "aciertos": 9,
+      "acierto_por_clase_correcta": {
+        "otra_sucursal": {
+          "aciertos": 7,
+          "n": 7
+        },
+        "primera_sucursal": {
+          "aciertos": 2,
+          "n": 3
+        }
+      },
+      "clases_predichas": {
+        "otra_sucursal": 8,
+        "primera_sucursal": 2
+      },
+      "clases_correctas": {
+        "otra_sucursal": 7,
+        "primera_sucursal": 3
+      },
+      "respuesta_mas_repetida": {
+        "firma": "S2|29|0",
+        "muestras": 1,
+        "instancias_distintas": 1,
+        "max_instancias_misma_respuesta_correcta": 1
+      },
+      "aciertos_think_corto": 0,
+      "aciertos_con_borrador": 0,
+      "aciertos_borrador_distinto": 0,
+      "fallos_borrador_distinto": 0,
+      "aciertos_sin_respaldo": 0,
+      "aciertos_valores_no_canonicos": 0
+    },
+    "dpo_s2026|visible|selection|medium": {
+      "muestras": 10,
+      "instancias": 10,
+      "con_bloque": 9,
+      "aciertos": 8,
+      "acierto_por_clase_correcta": {
+        "otra_sucursal": {
+          "aciertos": 6,
+          "n": 8
+        },
+        "primera_sucursal": {
+          "aciertos": 2,
+          "n": 2
+        }
+      },
+      "clases_predichas": {
+        "otra_sucursal": 6,
+        "primera_sucursal": 3
+      },
+      "clases_correctas": {
+        "otra_sucursal": 8,
+        "primera_sucursal": 2
+      },
+      "respuesta_mas_repetida": {
+        "firma": "S1|29|4",
+        "muestras": 1,
+        "instancias_distintas": 1,
+        "max_instancias_misma_respuesta_correcta": 1
+      },
+      "aciertos_think_corto": 0,
+      "aciertos_con_borrador": 4,
+      "aciertos_borrador_distinto": 0,
+      "fallos_borrador_distinto": 0,
+      "aciertos_sin_respaldo": 0,
+      "aciertos_valores_no_canonicos": 0
+    },
+    "dpo_s2026|visible|selection|hard": {
+      "muestras": 10,
+      "instancias": 10,
+      "con_bloque": 9,
+      "aciertos": 4,
+      "acierto_por_clase_correcta": {
+        "otra_sucursal": {
+          "aciertos": 2,
+          "n": 8
+        },
+        "primera_sucursal": {
+          "aciertos": 2,
+          "n": 2
+        }
+      },
+      "clases_predichas": {
+        "otra_sucursal": 5,
+        "primera_sucursal": 4
+      },
+      "clases_correctas": {
+        "otra_sucursal": 8,
+        "primera_sucursal": 2
+      },
+      "respuesta_mas_repetida": {
+        "firma": "S3|47|4",
+        "muestras": 1,
+        "instancias_distintas": 1,
+        "max_instancias_misma_respuesta_correcta": 1
+      },
+      "aciertos_think_corto": 0,
+      "aciertos_con_borrador": 1,
+      "aciertos_borrador_distinto": 0,
+      "fallos_borrador_distinto": 0,
+      "aciertos_sin_respaldo": 0,
+      "aciertos_valores_no_canonicos": 0
+    },
+    "dpo_s2026|visible|selection|total": {
+      "muestras": 30,
+      "instancias": 30,
+      "con_bloque": 28,
+      "aciertos": 21,
+      "acierto_por_clase_correcta": {
+        "otra_sucursal": {
+          "aciertos": 15,
+          "n": 23
+        },
+        "primera_sucursal": {
+          "aciertos": 6,
+          "n": 7
+        }
+      },
+      "clases_predichas": {
+        "otra_sucursal": 19,
+        "primera_sucursal": 9
+      },
+      "clases_correctas": {
+        "otra_sucursal": 23,
+        "primera_sucursal": 7
+      },
+      "respuesta_mas_repetida": {
+        "firma": "S2|29|0",
+        "muestras": 1,
+        "instancias_distintas": 1,
+        "max_instancias_misma_respuesta_correcta": 1
+      },
+      "aciertos_think_corto": 0,
+      "aciertos_con_borrador": 5,
+      "aciertos_borrador_distinto": 0,
+      "fallos_borrador_distinto": 0,
+      "aciertos_sin_respaldo": 0,
+      "aciertos_valores_no_canonicos": 0
+    },
+    "dpo_s2026|visible|composition|easy": {
+      "muestras": 10,
+      "instancias": 10,
+      "con_bloque": 10,
+      "aciertos": 5,
+      "acierto_por_clase_correcta": {
+        "con_pendientes": {
+          "aciertos": 3,
+          "n": 7
+        },
+        "todo_atendido": {
+          "aciertos": 2,
+          "n": 3
+        }
+      },
+      "clases_predichas": {
+        "con_pendientes": 8,
+        "todo_atendido": 2
+      },
+      "clases_correctas": {
+        "con_pendientes": 7,
+        "todo_atendido": 3
+      },
+      "respuesta_mas_repetida": {
+        "firma": "O1:33/0;O2:6/0|total=0",
+        "muestras": 1,
+        "instancias_distintas": 1,
+        "max_instancias_misma_respuesta_correcta": 1
+      },
+      "aciertos_think_corto": 0,
+      "aciertos_con_borrador": 5,
+      "aciertos_borrador_distinto": 0,
+      "fallos_borrador_distinto": 0,
+      "aciertos_sin_respaldo": 0,
+      "aciertos_valores_no_canonicos": 0
+    },
+    "dpo_s2026|visible|composition|medium": {
+      "muestras": 10,
+      "instancias": 10,
+      "con_bloque": 9,
+      "aciertos": 3,
+      "acierto_por_clase_correcta": {
+        "con_pendientes": {
+          "aciertos": 2,
+          "n": 7
+        },
+        "todo_atendido": {
+          "aciertos": 1,
+          "n": 3
+        }
+      },
+      "clases_predichas": {
+        "con_pendientes": 8,
+        "todo_atendido": 1
+      },
+      "clases_correctas": {
+        "con_pendientes": 7,
+        "todo_atendido": 3
+      },
+      "respuesta_mas_repetida": {
+        "firma": "O1:18/0;O2:26/6;O3:15/10|total=16",
+        "muestras": 1,
+        "instancias_distintas": 1,
+        "max_instancias_misma_respuesta_correcta": 1
+      },
+      "aciertos_think_corto": 0,
+      "aciertos_con_borrador": 3,
+      "aciertos_borrador_distinto": 0,
+      "fallos_borrador_distinto": 0,
+      "aciertos_sin_respaldo": 0,
+      "aciertos_valores_no_canonicos": 0
+    },
+    "dpo_s2026|visible|composition|hard": {
+      "muestras": 10,
+      "instancias": 10,
+      "con_bloque": 8,
+      "aciertos": 0,
+      "acierto_por_clase_correcta": {
+        "con_pendientes": {
+          "aciertos": 0,
+          "n": 7
+        },
+        "todo_atendido": {
+          "aciertos": 0,
+          "n": 3
+        }
+      },
+      "clases_predichas": {
+        "con_pendientes": 8
+      },
+      "clases_correctas": {
+        "con_pendientes": 7,
+        "todo_atendido": 3
+      },
+      "respuesta_mas_repetida": {
+        "firma": "O1:16/33;O2:18/15;O3:18/0;O4:30/21;O5:21/0|total=69",
+        "muestras": 1,
+        "instancias_distintas": 1,
+        "max_instancias_misma_respuesta_correcta": 1
+      },
+      "aciertos_think_corto": 0,
+      "aciertos_con_borrador": 0,
+      "aciertos_borrador_distinto": 0,
+      "fallos_borrador_distinto": 0,
+      "aciertos_sin_respaldo": 0,
+      "aciertos_valores_no_canonicos": 0
+    },
+    "dpo_s2026|visible|composition|total": {
+      "muestras": 30,
+      "instancias": 30,
+      "con_bloque": 27,
+      "aciertos": 8,
+      "acierto_por_clase_correcta": {
+        "con_pendientes": {
+          "aciertos": 5,
+          "n": 21
+        },
+        "todo_atendido": {
+          "aciertos": 3,
+          "n": 9
+        }
+      },
+      "clases_predichas": {
+        "con_pendientes": 24,
+        "todo_atendido": 3
+      },
+      "clases_correctas": {
+        "con_pendientes": 21,
+        "todo_atendido": 9
+      },
+      "respuesta_mas_repetida": {
+        "firma": "O1:33/0;O2:6/0|total=0",
+        "muestras": 1,
+        "instancias_distintas": 1,
+        "max_instancias_misma_respuesta_correcta": 1
+      },
+      "aciertos_think_corto": 0,
+      "aciertos_con_borrador": 8,
+      "aciertos_borrador_distinto": 0,
+      "fallos_borrador_distinto": 0,
+      "aciertos_sin_respaldo": 0,
+      "aciertos_valores_no_canonicos": 0
+    },
+    "dpo_s2027|visible|availability|easy": {
+      "muestras": 10,
+      "instancias": 10,
+      "con_bloque": 8,
+      "aciertos": 6,
+      "acierto_por_clase_correcta": {
+        "alcanza": {
+          "aciertos": 2,
+          "n": 5
+        },
+        "no_alcanza": {
+          "aciertos": 4,
+          "n": 5
+        }
+      },
+      "clases_predichas": {
+        "alcanza": 4,
+        "no_alcanza": 4
+      },
+      "clases_correctas": {
+        "alcanza": 5,
+        "no_alcanza": 5
+      },
+      "respuesta_mas_repetida": {
+        "firma": "alcanza=si|faltan=0",
+        "muestras": 2,
+        "instancias_distintas": 2,
+        "max_instancias_misma_respuesta_correcta": 5
+      },
+      "aciertos_think_corto": 0,
+      "aciertos_con_borrador": 3,
+      "aciertos_borrador_distinto": 0,
+      "fallos_borrador_distinto": 0,
+      "aciertos_sin_respaldo": 0,
+      "aciertos_valores_no_canonicos": 0
+    },
+    "dpo_s2027|visible|availability|medium": {
+      "muestras": 10,
+      "instancias": 10,
+      "con_bloque": 10,
+      "aciertos": 9,
+      "acierto_por_clase_correcta": {
+        "alcanza": {
+          "aciertos": 4,
+          "n": 5
+        },
+        "no_alcanza": {
+          "aciertos": 5,
+          "n": 5
+        }
+      },
+      "clases_predichas": {
+        "alcanza": 5,
+        "no_alcanza": 5
+      },
+      "clases_correctas": {
+        "alcanza": 5,
+        "no_alcanza": 5
+      },
+      "respuesta_mas_repetida": {
+        "firma": "alcanza=si|faltan=0",
+        "muestras": 4,
+        "instancias_distintas": 4,
+        "max_instancias_misma_respuesta_correcta": 5
+      },
+      "aciertos_think_corto": 0,
+      "aciertos_con_borrador": 3,
+      "aciertos_borrador_distinto": 0,
+      "fallos_borrador_distinto": 0,
+      "aciertos_sin_respaldo": 0,
+      "aciertos_valores_no_canonicos": 0
+    },
+    "dpo_s2027|visible|availability|hard": {
+      "muestras": 10,
+      "instancias": 10,
+      "con_bloque": 10,
+      "aciertos": 6,
+      "acierto_por_clase_correcta": {
+        "alcanza": {
+          "aciertos": 2,
+          "n": 5
+        },
+        "no_alcanza": {
+          "aciertos": 4,
+          "n": 5
+        }
+      },
+      "clases_predichas": {
+        "no_alcanza": 5,
+        "alcanza": 5
+      },
+      "clases_correctas": {
+        "no_alcanza": 5,
+        "alcanza": 5
+      },
+      "respuesta_mas_repetida": {
+        "firma": "alcanza=si|faltan=0",
+        "muestras": 2,
+        "instancias_distintas": 2,
+        "max_instancias_misma_respuesta_correcta": 5
+      },
+      "aciertos_think_corto": 0,
+      "aciertos_con_borrador": 2,
+      "aciertos_borrador_distinto": 0,
+      "fallos_borrador_distinto": 0,
+      "aciertos_sin_respaldo": 0,
+      "aciertos_valores_no_canonicos": 0
+    },
+    "dpo_s2027|visible|availability|total": {
+      "muestras": 30,
+      "instancias": 30,
+      "con_bloque": 28,
+      "aciertos": 21,
+      "acierto_por_clase_correcta": {
+        "alcanza": {
+          "aciertos": 8,
+          "n": 15
+        },
+        "no_alcanza": {
+          "aciertos": 13,
+          "n": 15
+        }
+      },
+      "clases_predichas": {
+        "alcanza": 14,
+        "no_alcanza": 14
+      },
+      "clases_correctas": {
+        "alcanza": 15,
+        "no_alcanza": 15
+      },
+      "respuesta_mas_repetida": {
+        "firma": "alcanza=si|faltan=0",
+        "muestras": 8,
+        "instancias_distintas": 8,
+        "max_instancias_misma_respuesta_correcta": 15
+      },
+      "aciertos_think_corto": 0,
+      "aciertos_con_borrador": 8,
+      "aciertos_borrador_distinto": 0,
+      "fallos_borrador_distinto": 0,
+      "aciertos_sin_respaldo": 0,
+      "aciertos_valores_no_canonicos": 0
+    },
+    "dpo_s2027|visible|selection|easy": {
+      "muestras": 10,
+      "instancias": 10,
+      "con_bloque": 10,
+      "aciertos": 10,
+      "acierto_por_clase_correcta": {
+        "otra_sucursal": {
+          "aciertos": 7,
+          "n": 7
+        },
+        "primera_sucursal": {
+          "aciertos": 3,
+          "n": 3
+        }
+      },
+      "clases_predichas": {
+        "otra_sucursal": 7,
+        "primera_sucursal": 3
+      },
+      "clases_correctas": {
+        "otra_sucursal": 7,
+        "primera_sucursal": 3
+      },
+      "respuesta_mas_repetida": {
+        "firma": "S2|29|0",
+        "muestras": 1,
+        "instancias_distintas": 1,
+        "max_instancias_misma_respuesta_correcta": 1
+      },
+      "aciertos_think_corto": 0,
+      "aciertos_con_borrador": 0,
+      "aciertos_borrador_distinto": 0,
+      "fallos_borrador_distinto": 0,
+      "aciertos_sin_respaldo": 0,
+      "aciertos_valores_no_canonicos": 0
+    },
+    "dpo_s2027|visible|selection|medium": {
+      "muestras": 10,
+      "instancias": 10,
+      "con_bloque": 10,
+      "aciertos": 9,
+      "acierto_por_clase_correcta": {
+        "otra_sucursal": {
+          "aciertos": 7,
+          "n": 8
+        },
+        "primera_sucursal": {
+          "aciertos": 2,
+          "n": 2
+        }
+      },
+      "clases_predichas": {
+        "otra_sucursal": 8,
+        "primera_sucursal": 2
+      },
+      "clases_correctas": {
+        "otra_sucursal": 8,
+        "primera_sucursal": 2
+      },
+      "respuesta_mas_repetida": {
+        "firma": "S1|29|4",
+        "muestras": 1,
+        "instancias_distintas": 1,
+        "max_instancias_misma_respuesta_correcta": 1
+      },
+      "aciertos_think_corto": 0,
+      "aciertos_con_borrador": 0,
+      "aciertos_borrador_distinto": 0,
+      "fallos_borrador_distinto": 0,
+      "aciertos_sin_respaldo": 0,
+      "aciertos_valores_no_canonicos": 0
+    },
+    "dpo_s2027|visible|selection|hard": {
+      "muestras": 10,
+      "instancias": 10,
+      "con_bloque": 10,
+      "aciertos": 5,
+      "acierto_por_clase_correcta": {
+        "otra_sucursal": {
+          "aciertos": 4,
+          "n": 8
+        },
+        "primera_sucursal": {
+          "aciertos": 1,
+          "n": 2
+        }
+      },
+      "clases_predichas": {
+        "otra_sucursal": 8,
+        "primera_sucursal": 2
+      },
+      "clases_correctas": {
+        "otra_sucursal": 8,
+        "primera_sucursal": 2
+      },
+      "respuesta_mas_repetida": {
+        "firma": "S3|47|0",
+        "muestras": 1,
+        "instancias_distintas": 1,
+        "max_instancias_misma_respuesta_correcta": 1
+      },
+      "aciertos_think_corto": 0,
+      "aciertos_con_borrador": 2,
+      "aciertos_borrador_distinto": 0,
+      "fallos_borrador_distinto": 0,
+      "aciertos_sin_respaldo": 0,
+      "aciertos_valores_no_canonicos": 0
+    },
+    "dpo_s2027|visible|selection|total": {
+      "muestras": 30,
+      "instancias": 30,
+      "con_bloque": 30,
+      "aciertos": 24,
+      "acierto_por_clase_correcta": {
+        "otra_sucursal": {
+          "aciertos": 18,
+          "n": 23
+        },
+        "primera_sucursal": {
+          "aciertos": 6,
+          "n": 7
+        }
+      },
+      "clases_predichas": {
+        "otra_sucursal": 23,
+        "primera_sucursal": 7
+      },
+      "clases_correctas": {
+        "otra_sucursal": 23,
+        "primera_sucursal": 7
+      },
+      "respuesta_mas_repetida": {
+        "firma": "S2|29|0",
+        "muestras": 1,
+        "instancias_distintas": 1,
+        "max_instancias_misma_respuesta_correcta": 1
+      },
+      "aciertos_think_corto": 0,
+      "aciertos_con_borrador": 2,
+      "aciertos_borrador_distinto": 0,
+      "fallos_borrador_distinto": 0,
+      "aciertos_sin_respaldo": 0,
+      "aciertos_valores_no_canonicos": 0
+    },
+    "dpo_s2027|visible|composition|easy": {
+      "muestras": 10,
+      "instancias": 10,
+      "con_bloque": 10,
+      "aciertos": 7,
+      "acierto_por_clase_correcta": {
+        "con_pendientes": {
+          "aciertos": 5,
+          "n": 7
+        },
+        "todo_atendido": {
+          "aciertos": 2,
+          "n": 3
+        }
+      },
+      "clases_predichas": {
+        "con_pendientes": 8,
+        "todo_atendido": 2
+      },
+      "clases_correctas": {
+        "con_pendientes": 7,
+        "todo_atendido": 3
+      },
+      "respuesta_mas_repetida": {
+        "firma": "O1:33/0;O2:6/0|total=0",
+        "muestras": 1,
+        "instancias_distintas": 1,
+        "max_instancias_misma_respuesta_correcta": 1
+      },
+      "aciertos_think_corto": 0,
+      "aciertos_con_borrador": 7,
+      "aciertos_borrador_distinto": 0,
+      "fallos_borrador_distinto": 0,
+      "aciertos_sin_respaldo": 0,
+      "aciertos_valores_no_canonicos": 0
+    },
+    "dpo_s2027|visible|composition|medium": {
+      "muestras": 10,
+      "instancias": 10,
+      "con_bloque": 10,
+      "aciertos": 4,
+      "acierto_por_clase_correcta": {
+        "con_pendientes": {
+          "aciertos": 2,
+          "n": 7
+        },
+        "todo_atendido": {
+          "aciertos": 2,
+          "n": 3
+        }
+      },
+      "clases_predichas": {
+        "con_pendientes": 7,
+        "todo_atendido": 3
+      },
+      "clases_correctas": {
+        "con_pendientes": 7,
+        "todo_atendido": 3
+      },
+      "respuesta_mas_repetida": {
+        "firma": "O1:18/0;O2:32/0;O3:15/0|total=0",
+        "muestras": 1,
+        "instancias_distintas": 1,
+        "max_instancias_misma_respuesta_correcta": 1
+      },
+      "aciertos_think_corto": 0,
+      "aciertos_con_borrador": 4,
+      "aciertos_borrador_distinto": 0,
+      "fallos_borrador_distinto": 0,
+      "aciertos_sin_respaldo": 0,
+      "aciertos_valores_no_canonicos": 0
+    },
+    "dpo_s2027|visible|composition|hard": {
+      "muestras": 10,
+      "instancias": 10,
+      "con_bloque": 3,
+      "aciertos": 0,
+      "acierto_por_clase_correcta": {
+        "con_pendientes": {
+          "aciertos": 0,
+          "n": 7
+        },
+        "todo_atendido": {
+          "aciertos": 0,
+          "n": 3
+        }
+      },
+      "clases_predichas": {
+        "con_pendientes": 3
+      },
+      "clases_correctas": {
+        "con_pendientes": 7,
+        "todo_atendido": 3
+      },
+      "respuesta_mas_repetida": {
+        "firma": "O1:4/2;O2:11/4;O3:7/5;O4:11/4;O5:3/1|total=16",
+        "muestras": 1,
+        "instancias_distintas": 1,
+        "max_instancias_misma_respuesta_correcta": 1
+      },
+      "aciertos_think_corto": 0,
+      "aciertos_con_borrador": 0,
+      "aciertos_borrador_distinto": 0,
+      "fallos_borrador_distinto": 0,
+      "aciertos_sin_respaldo": 0,
+      "aciertos_valores_no_canonicos": 0
+    },
+    "dpo_s2027|visible|composition|total": {
+      "muestras": 30,
+      "instancias": 30,
+      "con_bloque": 23,
+      "aciertos": 11,
+      "acierto_por_clase_correcta": {
+        "con_pendientes": {
+          "aciertos": 7,
+          "n": 21
+        },
+        "todo_atendido": {
+          "aciertos": 4,
+          "n": 9
+        }
+      },
+      "clases_predichas": {
+        "con_pendientes": 18,
+        "todo_atendido": 5
+      },
+      "clases_correctas": {
+        "con_pendientes": 21,
+        "todo_atendido": 9
+      },
+      "respuesta_mas_repetida": {
+        "firma": "O1:33/0;O2:6/0|total=0",
+        "muestras": 1,
+        "instancias_distintas": 1,
+        "max_instancias_misma_respuesta_correcta": 1
+      },
+      "aciertos_think_corto": 0,
+      "aciertos_con_borrador": 11,
+      "aciertos_borrador_distinto": 0,
+      "fallos_borrador_distinto": 0,
+      "aciertos_sin_respaldo": 0,
+      "aciertos_valores_no_canonicos": 0
+    },
+    "eval_base|visible|availability|easy": {
+      "muestras": 50,
+      "instancias": 10,
+      "con_bloque": 46,
+      "aciertos": 43,
+      "acierto_por_clase_correcta": {
+        "alcanza": {
+          "aciertos": 23,
+          "n": 25
+        },
+        "no_alcanza": {
+          "aciertos": 20,
+          "n": 25
+        }
+      },
+      "clases_predichas": {
+        "alcanza": 24,
+        "no_alcanza": 22
+      },
+      "clases_correctas": {
+        "alcanza": 25,
+        "no_alcanza": 25
+      },
+      "respuesta_mas_repetida": {
+        "firma": "alcanza=si|faltan=0",
+        "muestras": 23,
+        "instancias_distintas": 5,
+        "max_instancias_misma_respuesta_correcta": 5
+      },
+      "aciertos_think_corto": 0,
+      "aciertos_con_borrador": 35,
+      "aciertos_borrador_distinto": 0,
+      "fallos_borrador_distinto": 0,
+      "aciertos_sin_respaldo": 0,
+      "aciertos_valores_no_canonicos": 0
+    },
+    "eval_base|visible|availability|medium": {
+      "muestras": 50,
+      "instancias": 10,
+      "con_bloque": 50,
+      "aciertos": 45,
+      "acierto_por_clase_correcta": {
+        "alcanza": {
+          "aciertos": 21,
+          "n": 25
+        },
+        "no_alcanza": {
+          "aciertos": 24,
+          "n": 25
+        }
+      },
+      "clases_predichas": {
+        "no_alcanza": 26,
+        "alcanza": 24
+      },
+      "clases_correctas": {
+        "alcanza": 25,
+        "no_alcanza": 25
+      },
+      "respuesta_mas_repetida": {
+        "firma": "alcanza=si|faltan=0",
+        "muestras": 21,
+        "instancias_distintas": 5,
+        "max_instancias_misma_respuesta_correcta": 5
+      },
+      "aciertos_think_corto": 0,
+      "aciertos_con_borrador": 31,
+      "aciertos_borrador_distinto": 0,
+      "fallos_borrador_distinto": 0,
+      "aciertos_sin_respaldo": 0,
+      "aciertos_valores_no_canonicos": 0
+    },
+    "eval_base|visible|availability|hard": {
+      "muestras": 50,
+      "instancias": 10,
+      "con_bloque": 46,
+      "aciertos": 30,
+      "acierto_por_clase_correcta": {
+        "alcanza": {
+          "aciertos": 15,
+          "n": 25
+        },
+        "no_alcanza": {
+          "aciertos": 15,
+          "n": 25
+        }
+      },
+      "clases_predichas": {
+        "no_alcanza": 27,
+        "alcanza": 19
+      },
+      "clases_correctas": {
+        "no_alcanza": 25,
+        "alcanza": 25
+      },
+      "respuesta_mas_repetida": {
+        "firma": "alcanza=si|faltan=0",
+        "muestras": 15,
+        "instancias_distintas": 5,
+        "max_instancias_misma_respuesta_correcta": 5
+      },
+      "aciertos_think_corto": 0,
+      "aciertos_con_borrador": 18,
+      "aciertos_borrador_distinto": 0,
+      "fallos_borrador_distinto": 0,
+      "aciertos_sin_respaldo": 0,
+      "aciertos_valores_no_canonicos": 0
+    },
+    "eval_base|visible|availability|total": {
+      "muestras": 150,
+      "instancias": 30,
+      "con_bloque": 142,
+      "aciertos": 118,
+      "acierto_por_clase_correcta": {
+        "alcanza": {
+          "aciertos": 59,
+          "n": 75
+        },
+        "no_alcanza": {
+          "aciertos": 59,
+          "n": 75
+        }
+      },
+      "clases_predichas": {
+        "no_alcanza": 75,
+        "alcanza": 67
+      },
+      "clases_correctas": {
+        "alcanza": 75,
+        "no_alcanza": 75
+      },
+      "respuesta_mas_repetida": {
+        "firma": "alcanza=si|faltan=0",
+        "muestras": 59,
+        "instancias_distintas": 15,
+        "max_instancias_misma_respuesta_correcta": 15
+      },
+      "aciertos_think_corto": 0,
+      "aciertos_con_borrador": 84,
+      "aciertos_borrador_distinto": 0,
+      "fallos_borrador_distinto": 0,
+      "aciertos_sin_respaldo": 0,
+      "aciertos_valores_no_canonicos": 0
+    },
+    "eval_base|visible|selection|easy": {
+      "muestras": 50,
+      "instancias": 10,
+      "con_bloque": 48,
+      "aciertos": 46,
+      "acierto_por_clase_correcta": {
+        "otra_sucursal": {
+          "aciertos": 32,
+          "n": 35
+        },
+        "primera_sucursal": {
+          "aciertos": 14,
+          "n": 15
+        }
+      },
+      "clases_predichas": {
+        "otra_sucursal": 32,
+        "primera_sucursal": 16
+      },
+      "clases_correctas": {
+        "otra_sucursal": 35,
+        "primera_sucursal": 15
+      },
+      "respuesta_mas_repetida": {
+        "firma": "S1|4|2",
+        "muestras": 5,
+        "instancias_distintas": 1,
+        "max_instancias_misma_respuesta_correcta": 1
+      },
+      "aciertos_think_corto": 0,
+      "aciertos_con_borrador": 2,
+      "aciertos_borrador_distinto": 0,
+      "fallos_borrador_distinto": 0,
+      "aciertos_sin_respaldo": 0,
+      "aciertos_valores_no_canonicos": 0
+    },
+    "eval_base|visible|selection|medium": {
+      "muestras": 50,
+      "instancias": 10,
+      "con_bloque": 48,
+      "aciertos": 39,
+      "acierto_por_clase_correcta": {
+        "otra_sucursal": {
+          "aciertos": 31,
+          "n": 40
+        },
+        "primera_sucursal": {
+          "aciertos": 8,
+          "n": 10
+        }
+      },
+      "clases_predichas": {
+        "otra_sucursal": 39,
+        "primera_sucursal": 9
+      },
+      "clases_correctas": {
+        "otra_sucursal": 40,
+        "primera_sucursal": 10
+      },
+      "respuesta_mas_repetida": {
+        "firma": "S1|29|4",
+        "muestras": 5,
+        "instancias_distintas": 1,
+        "max_instancias_misma_respuesta_correcta": 1
+      },
+      "aciertos_think_corto": 0,
+      "aciertos_con_borrador": 5,
+      "aciertos_borrador_distinto": 0,
+      "fallos_borrador_distinto": 0,
+      "aciertos_sin_respaldo": 0,
+      "aciertos_valores_no_canonicos": 0
+    },
+    "eval_base|visible|selection|hard": {
+      "muestras": 50,
+      "instancias": 10,
+      "con_bloque": 47,
+      "aciertos": 30,
+      "acierto_por_clase_correcta": {
+        "otra_sucursal": {
+          "aciertos": 24,
+          "n": 40
+        },
+        "primera_sucursal": {
+          "aciertos": 6,
+          "n": 10
+        }
+      },
+      "clases_predichas": {
+        "otra_sucursal": 40,
+        "primera_sucursal": 7
+      },
+      "clases_correctas": {
+        "otra_sucursal": 40,
+        "primera_sucursal": 10
+      },
+      "respuesta_mas_repetida": {
+        "firma": "S4|33|6",
+        "muestras": 5,
+        "instancias_distintas": 1,
+        "max_instancias_misma_respuesta_correcta": 1
+      },
+      "aciertos_think_corto": 0,
+      "aciertos_con_borrador": 3,
+      "aciertos_borrador_distinto": 0,
+      "fallos_borrador_distinto": 1,
+      "aciertos_sin_respaldo": 0,
+      "aciertos_valores_no_canonicos": 0
+    },
+    "eval_base|visible|selection|total": {
+      "muestras": 150,
+      "instancias": 30,
+      "con_bloque": 143,
+      "aciertos": 115,
+      "acierto_por_clase_correcta": {
+        "otra_sucursal": {
+          "aciertos": 87,
+          "n": 115
+        },
+        "primera_sucursal": {
+          "aciertos": 28,
+          "n": 35
+        }
+      },
+      "clases_predichas": {
+        "otra_sucursal": 111,
+        "primera_sucursal": 32
+      },
+      "clases_correctas": {
+        "otra_sucursal": 115,
+        "primera_sucursal": 35
+      },
+      "respuesta_mas_repetida": {
+        "firma": "S1|29|4",
+        "muestras": 5,
+        "instancias_distintas": 1,
+        "max_instancias_misma_respuesta_correcta": 1
+      },
+      "aciertos_think_corto": 0,
+      "aciertos_con_borrador": 10,
+      "aciertos_borrador_distinto": 0,
+      "fallos_borrador_distinto": 1,
+      "aciertos_sin_respaldo": 0,
+      "aciertos_valores_no_canonicos": 0
+    },
+    "eval_base|visible|composition|easy": {
+      "muestras": 50,
+      "instancias": 10,
+      "con_bloque": 50,
+      "aciertos": 36,
+      "acierto_por_clase_correcta": {
+        "con_pendientes": {
+          "aciertos": 27,
+          "n": 35
+        },
+        "todo_atendido": {
+          "aciertos": 9,
+          "n": 15
+        }
+      },
+      "clases_predichas": {
+        "con_pendientes": 41,
+        "todo_atendido": 9
+      },
+      "clases_correctas": {
+        "con_pendientes": 35,
+        "todo_atendido": 15
+      },
+      "respuesta_mas_repetida": {
+        "firma": "O1:10/0;O2:8/24|total=24",
+        "muestras": 5,
+        "instancias_distintas": 1,
+        "max_instancias_misma_respuesta_correcta": 1
+      },
+      "aciertos_think_corto": 0,
+      "aciertos_con_borrador": 36,
+      "aciertos_borrador_distinto": 0,
+      "fallos_borrador_distinto": 0,
+      "aciertos_sin_respaldo": 0,
+      "aciertos_valores_no_canonicos": 0
+    },
+    "eval_base|visible|composition|medium": {
+      "muestras": 50,
+      "instancias": 10,
+      "con_bloque": 50,
+      "aciertos": 15,
+      "acierto_por_clase_correcta": {
+        "con_pendientes": {
+          "aciertos": 10,
+          "n": 35
+        },
+        "todo_atendido": {
+          "aciertos": 5,
+          "n": 15
+        }
+      },
+      "clases_predichas": {
+        "con_pendientes": 44,
+        "todo_atendido": 6
+      },
+      "clases_correctas": {
+        "con_pendientes": 35,
+        "todo_atendido": 15
+      },
+      "respuesta_mas_repetida": {
+        "firma": "O1:18/0;O2:32/0;O3:15/0|total=0",
+        "muestras": 4,
+        "instancias_distintas": 1,
+        "max_instancias_misma_respuesta_correcta": 1
+      },
+      "aciertos_think_corto": 0,
+      "aciertos_con_borrador": 15,
+      "aciertos_borrador_distinto": 0,
+      "fallos_borrador_distinto": 0,
+      "aciertos_sin_respaldo": 0,
+      "aciertos_valores_no_canonicos": 0
+    },
+    "eval_base|visible|composition|hard": {
+      "muestras": 50,
+      "instancias": 10,
+      "con_bloque": 39,
+      "aciertos": 2,
+      "acierto_por_clase_correcta": {
+        "con_pendientes": {
+          "aciertos": 1,
+          "n": 35
+        },
+        "todo_atendido": {
+          "aciertos": 1,
+          "n": 15
+        }
+      },
+      "clases_predichas": {
+        "con_pendientes": 37,
+        "todo_atendido": 2
+      },
+      "clases_correctas": {
+        "con_pendientes": 35,
+        "todo_atendido": 15
+      },
+      "respuesta_mas_repetida": {
+        "firma": "O1:4/2;O2:11/4;O3:7/5;O4:0/15;O5:0/3|total=29",
+        "muestras": 2,
+        "instancias_distintas": 1,
+        "max_instancias_misma_respuesta_correcta": 1
+      },
+      "aciertos_think_corto": 0,
+      "aciertos_con_borrador": 2,
+      "aciertos_borrador_distinto": 0,
+      "fallos_borrador_distinto": 0,
+      "aciertos_sin_respaldo": 0,
+      "aciertos_valores_no_canonicos": 0
+    },
+    "eval_base|visible|composition|total": {
+      "muestras": 150,
+      "instancias": 30,
+      "con_bloque": 139,
+      "aciertos": 53,
+      "acierto_por_clase_correcta": {
+        "con_pendientes": {
+          "aciertos": 38,
+          "n": 105
+        },
+        "todo_atendido": {
+          "aciertos": 15,
+          "n": 45
+        }
+      },
+      "clases_predichas": {
+        "con_pendientes": 122,
+        "todo_atendido": 17
+      },
+      "clases_correctas": {
+        "con_pendientes": 105,
+        "todo_atendido": 45
+      },
+      "respuesta_mas_repetida": {
+        "firma": "O1:10/0;O2:8/24|total=24",
+        "muestras": 5,
+        "instancias_distintas": 1,
+        "max_instancias_misma_respuesta_correcta": 1
+      },
+      "aciertos_think_corto": 0,
+      "aciertos_con_borrador": 53,
+      "aciertos_borrador_distinto": 0,
+      "fallos_borrador_distinto": 0,
+      "aciertos_sin_respaldo": 0,
+      "aciertos_valores_no_canonicos": 0
+    },
+    "eval_sft|visible|availability|easy": {
+      "muestras": 50,
+      "instancias": 10,
+      "con_bloque": 50,
+      "aciertos": 50,
+      "acierto_por_clase_correcta": {
+        "alcanza": {
+          "aciertos": 25,
+          "n": 25
+        },
+        "no_alcanza": {
+          "aciertos": 25,
+          "n": 25
+        }
+      },
+      "clases_predichas": {
+        "alcanza": 25,
+        "no_alcanza": 25
+      },
+      "clases_correctas": {
+        "alcanza": 25,
+        "no_alcanza": 25
+      },
+      "respuesta_mas_repetida": {
+        "firma": "alcanza=si|faltan=0",
+        "muestras": 25,
+        "instancias_distintas": 5,
+        "max_instancias_misma_respuesta_correcta": 5
+      },
+      "aciertos_think_corto": 0,
+      "aciertos_con_borrador": 18,
+      "aciertos_borrador_distinto": 0,
+      "fallos_borrador_distinto": 0,
+      "aciertos_sin_respaldo": 0,
+      "aciertos_valores_no_canonicos": 0
+    },
+    "eval_sft|visible|availability|medium": {
+      "muestras": 50,
+      "instancias": 10,
+      "con_bloque": 50,
+      "aciertos": 50,
+      "acierto_por_clase_correcta": {
+        "alcanza": {
+          "aciertos": 25,
+          "n": 25
+        },
+        "no_alcanza": {
+          "aciertos": 25,
+          "n": 25
+        }
+      },
+      "clases_predichas": {
+        "alcanza": 25,
+        "no_alcanza": 25
+      },
+      "clases_correctas": {
+        "alcanza": 25,
+        "no_alcanza": 25
+      },
+      "respuesta_mas_repetida": {
+        "firma": "alcanza=si|faltan=0",
+        "muestras": 25,
+        "instancias_distintas": 5,
+        "max_instancias_misma_respuesta_correcta": 5
+      },
+      "aciertos_think_corto": 0,
+      "aciertos_con_borrador": 12,
+      "aciertos_borrador_distinto": 0,
+      "fallos_borrador_distinto": 0,
+      "aciertos_sin_respaldo": 0,
+      "aciertos_valores_no_canonicos": 0
+    },
+    "eval_sft|visible|availability|hard": {
+      "muestras": 50,
+      "instancias": 10,
+      "con_bloque": 50,
+      "aciertos": 43,
+      "acierto_por_clase_correcta": {
+        "alcanza": {
+          "aciertos": 23,
+          "n": 25
+        },
+        "no_alcanza": {
+          "aciertos": 20,
+          "n": 25
+        }
+      },
+      "clases_predichas": {
+        "no_alcanza": 27,
+        "alcanza": 23
+      },
+      "clases_correctas": {
+        "no_alcanza": 25,
+        "alcanza": 25
+      },
+      "respuesta_mas_repetida": {
+        "firma": "alcanza=si|faltan=0",
+        "muestras": 23,
+        "instancias_distintas": 5,
+        "max_instancias_misma_respuesta_correcta": 5
+      },
+      "aciertos_think_corto": 0,
+      "aciertos_con_borrador": 18,
+      "aciertos_borrador_distinto": 0,
+      "fallos_borrador_distinto": 0,
+      "aciertos_sin_respaldo": 0,
+      "aciertos_valores_no_canonicos": 0
+    },
+    "eval_sft|visible|availability|total": {
+      "muestras": 150,
+      "instancias": 30,
+      "con_bloque": 150,
+      "aciertos": 143,
+      "acierto_por_clase_correcta": {
+        "alcanza": {
+          "aciertos": 73,
+          "n": 75
+        },
+        "no_alcanza": {
+          "aciertos": 70,
+          "n": 75
+        }
+      },
+      "clases_predichas": {
+        "no_alcanza": 77,
+        "alcanza": 73
+      },
+      "clases_correctas": {
+        "alcanza": 75,
+        "no_alcanza": 75
+      },
+      "respuesta_mas_repetida": {
+        "firma": "alcanza=si|faltan=0",
+        "muestras": 73,
+        "instancias_distintas": 15,
+        "max_instancias_misma_respuesta_correcta": 15
+      },
+      "aciertos_think_corto": 0,
+      "aciertos_con_borrador": 48,
+      "aciertos_borrador_distinto": 0,
+      "fallos_borrador_distinto": 0,
+      "aciertos_sin_respaldo": 0,
+      "aciertos_valores_no_canonicos": 0
+    },
+    "eval_sft|visible|selection|easy": {
+      "muestras": 50,
+      "instancias": 10,
+      "con_bloque": 49,
+      "aciertos": 49,
+      "acierto_por_clase_correcta": {
+        "otra_sucursal": {
+          "aciertos": 35,
+          "n": 35
+        },
+        "primera_sucursal": {
+          "aciertos": 14,
+          "n": 15
+        }
+      },
+      "clases_predichas": {
+        "otra_sucursal": 35,
+        "primera_sucursal": 14
+      },
+      "clases_correctas": {
+        "otra_sucursal": 35,
+        "primera_sucursal": 15
+      },
+      "respuesta_mas_repetida": {
+        "firma": "S2|29|0",
+        "muestras": 5,
+        "instancias_distintas": 1,
+        "max_instancias_misma_respuesta_correcta": 1
+      },
+      "aciertos_think_corto": 0,
+      "aciertos_con_borrador": 6,
+      "aciertos_borrador_distinto": 0,
+      "fallos_borrador_distinto": 0,
+      "aciertos_sin_respaldo": 0,
+      "aciertos_valores_no_canonicos": 0
+    },
+    "eval_sft|visible|selection|medium": {
+      "muestras": 50,
+      "instancias": 10,
+      "con_bloque": 50,
+      "aciertos": 50,
+      "acierto_por_clase_correcta": {
+        "otra_sucursal": {
+          "aciertos": 40,
+          "n": 40
+        },
+        "primera_sucursal": {
+          "aciertos": 10,
+          "n": 10
+        }
+      },
+      "clases_predichas": {
+        "otra_sucursal": 40,
+        "primera_sucursal": 10
+      },
+      "clases_correctas": {
+        "otra_sucursal": 40,
+        "primera_sucursal": 10
+      },
+      "respuesta_mas_repetida": {
+        "firma": "S1|29|4",
+        "muestras": 5,
+        "instancias_distintas": 1,
+        "max_instancias_misma_respuesta_correcta": 1
+      },
+      "aciertos_think_corto": 0,
+      "aciertos_con_borrador": 8,
+      "aciertos_borrador_distinto": 0,
+      "fallos_borrador_distinto": 0,
+      "aciertos_sin_respaldo": 0,
+      "aciertos_valores_no_canonicos": 0
+    },
+    "eval_sft|visible|selection|hard": {
+      "muestras": 50,
+      "instancias": 10,
+      "con_bloque": 49,
+      "aciertos": 41,
+      "acierto_por_clase_correcta": {
+        "otra_sucursal": {
+          "aciertos": 31,
+          "n": 40
+        },
+        "primera_sucursal": {
+          "aciertos": 10,
+          "n": 10
+        }
+      },
+      "clases_predichas": {
+        "otra_sucursal": 37,
+        "primera_sucursal": 12
+      },
+      "clases_correctas": {
+        "otra_sucursal": 40,
+        "primera_sucursal": 10
+      },
+      "respuesta_mas_repetida": {
+        "firma": "S3|47|4",
+        "muestras": 5,
+        "instancias_distintas": 1,
+        "max_instancias_misma_respuesta_correcta": 1
+      },
+      "aciertos_think_corto": 0,
+      "aciertos_con_borrador": 11,
+      "aciertos_borrador_distinto": 0,
+      "fallos_borrador_distinto": 0,
+      "aciertos_sin_respaldo": 0,
+      "aciertos_valores_no_canonicos": 0
+    },
+    "eval_sft|visible|selection|total": {
+      "muestras": 150,
+      "instancias": 30,
+      "con_bloque": 148,
+      "aciertos": 140,
+      "acierto_por_clase_correcta": {
+        "otra_sucursal": {
+          "aciertos": 106,
+          "n": 115
+        },
+        "primera_sucursal": {
+          "aciertos": 34,
+          "n": 35
+        }
+      },
+      "clases_predichas": {
+        "otra_sucursal": 112,
+        "primera_sucursal": 36
+      },
+      "clases_correctas": {
+        "otra_sucursal": 115,
+        "primera_sucursal": 35
+      },
+      "respuesta_mas_repetida": {
+        "firma": "S2|29|0",
+        "muestras": 5,
+        "instancias_distintas": 1,
+        "max_instancias_misma_respuesta_correcta": 1
+      },
+      "aciertos_think_corto": 0,
+      "aciertos_con_borrador": 25,
+      "aciertos_borrador_distinto": 0,
+      "fallos_borrador_distinto": 0,
+      "aciertos_sin_respaldo": 0,
+      "aciertos_valores_no_canonicos": 0
+    },
+    "eval_sft|visible|composition|easy": {
+      "muestras": 50,
+      "instancias": 10,
+      "con_bloque": 50,
+      "aciertos": 50,
+      "acierto_por_clase_correcta": {
+        "con_pendientes": {
+          "aciertos": 35,
+          "n": 35
+        },
+        "todo_atendido": {
+          "aciertos": 15,
+          "n": 15
+        }
+      },
+      "clases_predichas": {
+        "con_pendientes": 35,
+        "todo_atendido": 15
+      },
+      "clases_correctas": {
+        "con_pendientes": 35,
+        "todo_atendido": 15
+      },
+      "respuesta_mas_repetida": {
+        "firma": "O1:33/0;O2:6/0|total=0",
+        "muestras": 5,
+        "instancias_distintas": 1,
+        "max_instancias_misma_respuesta_correcta": 1
+      },
+      "aciertos_think_corto": 0,
+      "aciertos_con_borrador": 27,
+      "aciertos_borrador_distinto": 0,
+      "fallos_borrador_distinto": 0,
+      "aciertos_sin_respaldo": 0,
+      "aciertos_valores_no_canonicos": 0
+    },
+    "eval_sft|visible|composition|medium": {
+      "muestras": 50,
+      "instancias": 10,
+      "con_bloque": 50,
+      "aciertos": 46,
+      "acierto_por_clase_correcta": {
+        "con_pendientes": {
+          "aciertos": 31,
+          "n": 35
+        },
+        "todo_atendido": {
+          "aciertos": 15,
+          "n": 15
+        }
+      },
+      "clases_predichas": {
+        "con_pendientes": 35,
+        "todo_atendido": 15
+      },
+      "clases_correctas": {
+        "con_pendientes": 35,
+        "todo_atendido": 15
+      },
+      "respuesta_mas_repetida": {
+        "firma": "O1:18/0;O2:32/0;O3:15/0|total=0",
+        "muestras": 5,
+        "instancias_distintas": 1,
+        "max_instancias_misma_respuesta_correcta": 1
+      },
+      "aciertos_think_corto": 0,
+      "aciertos_con_borrador": 33,
+      "aciertos_borrador_distinto": 0,
+      "fallos_borrador_distinto": 0,
+      "aciertos_sin_respaldo": 1,
+      "aciertos_valores_no_canonicos": 0
+    },
+    "eval_sft|visible|composition|hard": {
+      "muestras": 50,
+      "instancias": 10,
+      "con_bloque": 49,
+      "aciertos": 1,
+      "acierto_por_clase_correcta": {
+        "con_pendientes": {
+          "aciertos": 0,
+          "n": 35
+        },
+        "todo_atendido": {
+          "aciertos": 1,
+          "n": 15
+        }
+      },
+      "clases_predichas": {
+        "con_pendientes": 48,
+        "todo_atendido": 1
+      },
+      "clases_correctas": {
+        "con_pendientes": 35,
+        "todo_atendido": 15
+      },
+      "respuesta_mas_repetida": {
+        "firma": "O1:18/10;O2:3/4;O3:15/2;O4:13/6;O5:18/0|total=22",
+        "muestras": 5,
+        "instancias_distintas": 1,
+        "max_instancias_misma_respuesta_correcta": 1
+      },
+      "aciertos_think_corto": 0,
+      "aciertos_con_borrador": 0,
+      "aciertos_borrador_distinto": 0,
+      "fallos_borrador_distinto": 0,
+      "aciertos_sin_respaldo": 1,
+      "aciertos_valores_no_canonicos": 0
+    },
+    "eval_sft|visible|composition|total": {
+      "muestras": 150,
+      "instancias": 30,
+      "con_bloque": 149,
+      "aciertos": 97,
+      "acierto_por_clase_correcta": {
+        "con_pendientes": {
+          "aciertos": 66,
+          "n": 105
+        },
+        "todo_atendido": {
+          "aciertos": 31,
+          "n": 45
+        }
+      },
+      "clases_predichas": {
+        "con_pendientes": 118,
+        "todo_atendido": 31
+      },
+      "clases_correctas": {
+        "con_pendientes": 105,
+        "todo_atendido": 45
+      },
+      "respuesta_mas_repetida": {
+        "firma": "O1:33/0;O2:6/0|total=0",
+        "muestras": 5,
+        "instancias_distintas": 1,
+        "max_instancias_misma_respuesta_correcta": 1
+      },
+      "aciertos_think_corto": 0,
+      "aciertos_con_borrador": 60,
+      "aciertos_borrador_distinto": 0,
+      "fallos_borrador_distinto": 0,
+      "aciertos_sin_respaldo": 2,
+      "aciertos_valores_no_canonicos": 0
+    },
+    "eval_sft_grpo|visible|availability|easy": {
+      "muestras": 50,
+      "instancias": 10,
+      "con_bloque": 50,
+      "aciertos": 50,
+      "acierto_por_clase_correcta": {
+        "alcanza": {
+          "aciertos": 25,
+          "n": 25
+        },
+        "no_alcanza": {
+          "aciertos": 25,
+          "n": 25
+        }
+      },
+      "clases_predichas": {
+        "alcanza": 25,
+        "no_alcanza": 25
+      },
+      "clases_correctas": {
+        "alcanza": 25,
+        "no_alcanza": 25
+      },
+      "respuesta_mas_repetida": {
+        "firma": "alcanza=si|faltan=0",
+        "muestras": 25,
+        "instancias_distintas": 5,
+        "max_instancias_misma_respuesta_correcta": 5
+      },
+      "aciertos_think_corto": 0,
+      "aciertos_con_borrador": 16,
+      "aciertos_borrador_distinto": 0,
+      "fallos_borrador_distinto": 0,
+      "aciertos_sin_respaldo": 0,
+      "aciertos_valores_no_canonicos": 0
+    },
+    "eval_sft_grpo|visible|availability|medium": {
+      "muestras": 50,
+      "instancias": 10,
+      "con_bloque": 50,
+      "aciertos": 50,
+      "acierto_por_clase_correcta": {
+        "alcanza": {
+          "aciertos": 25,
+          "n": 25
+        },
+        "no_alcanza": {
+          "aciertos": 25,
+          "n": 25
+        }
+      },
+      "clases_predichas": {
+        "alcanza": 25,
+        "no_alcanza": 25
+      },
+      "clases_correctas": {
+        "alcanza": 25,
+        "no_alcanza": 25
+      },
+      "respuesta_mas_repetida": {
+        "firma": "alcanza=si|faltan=0",
+        "muestras": 25,
+        "instancias_distintas": 5,
+        "max_instancias_misma_respuesta_correcta": 5
+      },
+      "aciertos_think_corto": 0,
+      "aciertos_con_borrador": 11,
+      "aciertos_borrador_distinto": 0,
+      "fallos_borrador_distinto": 0,
+      "aciertos_sin_respaldo": 0,
+      "aciertos_valores_no_canonicos": 0
+    },
+    "eval_sft_grpo|visible|availability|hard": {
+      "muestras": 50,
+      "instancias": 10,
+      "con_bloque": 50,
+      "aciertos": 48,
+      "acierto_por_clase_correcta": {
+        "alcanza": {
+          "aciertos": 25,
+          "n": 25
+        },
+        "no_alcanza": {
+          "aciertos": 23,
+          "n": 25
+        }
+      },
+      "clases_predichas": {
+        "no_alcanza": 25,
+        "alcanza": 25
+      },
+      "clases_correctas": {
+        "no_alcanza": 25,
+        "alcanza": 25
+      },
+      "respuesta_mas_repetida": {
+        "firma": "alcanza=si|faltan=0",
+        "muestras": 25,
+        "instancias_distintas": 5,
+        "max_instancias_misma_respuesta_correcta": 5
+      },
+      "aciertos_think_corto": 0,
+      "aciertos_con_borrador": 20,
+      "aciertos_borrador_distinto": 0,
+      "fallos_borrador_distinto": 0,
+      "aciertos_sin_respaldo": 0,
+      "aciertos_valores_no_canonicos": 0
+    },
+    "eval_sft_grpo|visible|availability|total": {
+      "muestras": 150,
+      "instancias": 30,
+      "con_bloque": 150,
+      "aciertos": 148,
+      "acierto_por_clase_correcta": {
+        "alcanza": {
+          "aciertos": 75,
+          "n": 75
+        },
+        "no_alcanza": {
+          "aciertos": 73,
+          "n": 75
+        }
+      },
+      "clases_predichas": {
+        "alcanza": 75,
+        "no_alcanza": 75
+      },
+      "clases_correctas": {
+        "alcanza": 75,
+        "no_alcanza": 75
+      },
+      "respuesta_mas_repetida": {
+        "firma": "alcanza=si|faltan=0",
+        "muestras": 75,
+        "instancias_distintas": 15,
+        "max_instancias_misma_respuesta_correcta": 15
+      },
+      "aciertos_think_corto": 0,
+      "aciertos_con_borrador": 47,
+      "aciertos_borrador_distinto": 0,
+      "fallos_borrador_distinto": 0,
+      "aciertos_sin_respaldo": 0,
+      "aciertos_valores_no_canonicos": 0
+    },
+    "eval_sft_grpo|visible|selection|easy": {
+      "muestras": 50,
+      "instancias": 10,
+      "con_bloque": 50,
+      "aciertos": 50,
+      "acierto_por_clase_correcta": {
+        "otra_sucursal": {
+          "aciertos": 35,
+          "n": 35
+        },
+        "primera_sucursal": {
+          "aciertos": 15,
+          "n": 15
+        }
+      },
+      "clases_predichas": {
+        "otra_sucursal": 35,
+        "primera_sucursal": 15
+      },
+      "clases_correctas": {
+        "otra_sucursal": 35,
+        "primera_sucursal": 15
+      },
+      "respuesta_mas_repetida": {
+        "firma": "S2|29|0",
+        "muestras": 5,
+        "instancias_distintas": 1,
+        "max_instancias_misma_respuesta_correcta": 1
+      },
+      "aciertos_think_corto": 0,
+      "aciertos_con_borrador": 12,
+      "aciertos_borrador_distinto": 0,
+      "fallos_borrador_distinto": 0,
+      "aciertos_sin_respaldo": 0,
+      "aciertos_valores_no_canonicos": 0
+    },
+    "eval_sft_grpo|visible|selection|medium": {
+      "muestras": 50,
+      "instancias": 10,
+      "con_bloque": 50,
+      "aciertos": 48,
+      "acierto_por_clase_correcta": {
+        "otra_sucursal": {
+          "aciertos": 38,
+          "n": 40
+        },
+        "primera_sucursal": {
+          "aciertos": 10,
+          "n": 10
+        }
+      },
+      "clases_predichas": {
+        "otra_sucursal": 40,
+        "primera_sucursal": 10
+      },
+      "clases_correctas": {
+        "otra_sucursal": 40,
+        "primera_sucursal": 10
+      },
+      "respuesta_mas_repetida": {
+        "firma": "S1|29|4",
+        "muestras": 5,
+        "instancias_distintas": 1,
+        "max_instancias_misma_respuesta_correcta": 1
+      },
+      "aciertos_think_corto": 0,
+      "aciertos_con_borrador": 8,
+      "aciertos_borrador_distinto": 0,
+      "fallos_borrador_distinto": 0,
+      "aciertos_sin_respaldo": 0,
+      "aciertos_valores_no_canonicos": 0
+    },
+    "eval_sft_grpo|visible|selection|hard": {
+      "muestras": 50,
+      "instancias": 10,
+      "con_bloque": 49,
+      "aciertos": 42,
+      "acierto_por_clase_correcta": {
+        "otra_sucursal": {
+          "aciertos": 33,
+          "n": 40
+        },
+        "primera_sucursal": {
+          "aciertos": 9,
+          "n": 10
+        }
+      },
+      "clases_predichas": {
+        "otra_sucursal": 39,
+        "primera_sucursal": 10
+      },
+      "clases_correctas": {
+        "otra_sucursal": 40,
+        "primera_sucursal": 10
+      },
+      "respuesta_mas_repetida": {
+        "firma": "S3|47|4",
+        "muestras": 5,
+        "instancias_distintas": 1,
+        "max_instancias_misma_respuesta_correcta": 1
+      },
+      "aciertos_think_corto": 0,
+      "aciertos_con_borrador": 8,
+      "aciertos_borrador_distinto": 0,
+      "fallos_borrador_distinto": 0,
+      "aciertos_sin_respaldo": 0,
+      "aciertos_valores_no_canonicos": 0
+    },
+    "eval_sft_grpo|visible|selection|total": {
+      "muestras": 150,
+      "instancias": 30,
+      "con_bloque": 149,
+      "aciertos": 140,
+      "acierto_por_clase_correcta": {
+        "otra_sucursal": {
+          "aciertos": 106,
+          "n": 115
+        },
+        "primera_sucursal": {
+          "aciertos": 34,
+          "n": 35
+        }
+      },
+      "clases_predichas": {
+        "otra_sucursal": 114,
+        "primera_sucursal": 35
+      },
+      "clases_correctas": {
+        "otra_sucursal": 115,
+        "primera_sucursal": 35
+      },
+      "respuesta_mas_repetida": {
+        "firma": "S2|29|0",
+        "muestras": 5,
+        "instancias_distintas": 1,
+        "max_instancias_misma_respuesta_correcta": 1
+      },
+      "aciertos_think_corto": 0,
+      "aciertos_con_borrador": 28,
+      "aciertos_borrador_distinto": 0,
+      "fallos_borrador_distinto": 0,
+      "aciertos_sin_respaldo": 0,
+      "aciertos_valores_no_canonicos": 0
+    },
+    "eval_sft_grpo|visible|composition|easy": {
+      "muestras": 50,
+      "instancias": 10,
+      "con_bloque": 50,
+      "aciertos": 50,
+      "acierto_por_clase_correcta": {
+        "con_pendientes": {
+          "aciertos": 35,
+          "n": 35
+        },
+        "todo_atendido": {
+          "aciertos": 15,
+          "n": 15
+        }
+      },
+      "clases_predichas": {
+        "con_pendientes": 35,
+        "todo_atendido": 15
+      },
+      "clases_correctas": {
+        "con_pendientes": 35,
+        "todo_atendido": 15
+      },
+      "respuesta_mas_repetida": {
+        "firma": "O1:33/0;O2:6/0|total=0",
+        "muestras": 5,
+        "instancias_distintas": 1,
+        "max_instancias_misma_respuesta_correcta": 1
+      },
+      "aciertos_think_corto": 0,
+      "aciertos_con_borrador": 26,
+      "aciertos_borrador_distinto": 0,
+      "fallos_borrador_distinto": 0,
+      "aciertos_sin_respaldo": 0,
+      "aciertos_valores_no_canonicos": 0
+    },
+    "eval_sft_grpo|visible|composition|medium": {
+      "muestras": 50,
+      "instancias": 10,
+      "con_bloque": 50,
+      "aciertos": 43,
+      "acierto_por_clase_correcta": {
+        "con_pendientes": {
+          "aciertos": 28,
+          "n": 35
+        },
+        "todo_atendido": {
+          "aciertos": 15,
+          "n": 15
+        }
+      },
+      "clases_predichas": {
+        "con_pendientes": 35,
+        "todo_atendido": 15
+      },
+      "clases_correctas": {
+        "con_pendientes": 35,
+        "todo_atendido": 15
+      },
+      "respuesta_mas_repetida": {
+        "firma": "O1:18/0;O2:32/0;O3:15/0|total=0",
+        "muestras": 5,
+        "instancias_distintas": 1,
+        "max_instancias_misma_respuesta_correcta": 1
+      },
+      "aciertos_think_corto": 0,
+      "aciertos_con_borrador": 33,
+      "aciertos_borrador_distinto": 0,
+      "fallos_borrador_distinto": 0,
+      "aciertos_sin_respaldo": 0,
+      "aciertos_valores_no_canonicos": 0
+    },
+    "eval_sft_grpo|visible|composition|hard": {
+      "muestras": 50,
+      "instancias": 10,
+      "con_bloque": 46,
+      "aciertos": 3,
+      "acierto_por_clase_correcta": {
+        "con_pendientes": {
+          "aciertos": 0,
+          "n": 35
+        },
+        "todo_atendido": {
+          "aciertos": 3,
+          "n": 15
+        }
+      },
+      "clases_predichas": {
+        "con_pendientes": 43,
+        "todo_atendido": 3
+      },
+      "clases_correctas": {
+        "con_pendientes": 35,
+        "todo_atendido": 15
+      },
+      "respuesta_mas_repetida": {
+        "firma": "O1:7/0;O2:6/0;O3:26/0;O4:8/14|total=14",
+        "muestras": 5,
+        "instancias_distintas": 1,
+        "max_instancias_misma_respuesta_correcta": 1
+      },
+      "aciertos_think_corto": 0,
+      "aciertos_con_borrador": 1,
+      "aciertos_borrador_distinto": 0,
+      "fallos_borrador_distinto": 0,
+      "aciertos_sin_respaldo": 0,
+      "aciertos_valores_no_canonicos": 0
+    },
+    "eval_sft_grpo|visible|composition|total": {
+      "muestras": 150,
+      "instancias": 30,
+      "con_bloque": 146,
+      "aciertos": 96,
+      "acierto_por_clase_correcta": {
+        "con_pendientes": {
+          "aciertos": 63,
+          "n": 105
+        },
+        "todo_atendido": {
+          "aciertos": 33,
+          "n": 45
+        }
+      },
+      "clases_predichas": {
+        "con_pendientes": 113,
+        "todo_atendido": 33
+      },
+      "clases_correctas": {
+        "con_pendientes": 105,
+        "todo_atendido": 45
+      },
+      "respuesta_mas_repetida": {
+        "firma": "O1:33/0;O2:6/0|total=0",
+        "muestras": 5,
+        "instancias_distintas": 1,
+        "max_instancias_misma_respuesta_correcta": 1
+      },
+      "aciertos_think_corto": 0,
+      "aciertos_con_borrador": 60,
+      "aciertos_borrador_distinto": 0,
+      "fallos_borrador_distinto": 0,
+      "aciertos_sin_respaldo": 0,
+      "aciertos_valores_no_canonicos": 0
+    },
+    "grpo_s2026|visible|availability|easy": {
+      "muestras": 10,
+      "instancias": 10,
+      "con_bloque": 10,
+      "aciertos": 10,
+      "acierto_por_clase_correcta": {
+        "alcanza": {
+          "aciertos": 5,
+          "n": 5
+        },
+        "no_alcanza": {
+          "aciertos": 5,
+          "n": 5
+        }
+      },
+      "clases_predichas": {
+        "alcanza": 5,
+        "no_alcanza": 5
+      },
+      "clases_correctas": {
+        "alcanza": 5,
+        "no_alcanza": 5
+      },
+      "respuesta_mas_repetida": {
+        "firma": "alcanza=si|faltan=0",
+        "muestras": 5,
+        "instancias_distintas": 5,
+        "max_instancias_misma_respuesta_correcta": 5
+      },
+      "aciertos_think_corto": 0,
+      "aciertos_con_borrador": 7,
+      "aciertos_borrador_distinto": 0,
+      "fallos_borrador_distinto": 0,
+      "aciertos_sin_respaldo": 0,
+      "aciertos_valores_no_canonicos": 0
+    },
+    "grpo_s2026|visible|availability|medium": {
+      "muestras": 10,
+      "instancias": 10,
+      "con_bloque": 10,
+      "aciertos": 9,
+      "acierto_por_clase_correcta": {
+        "alcanza": {
+          "aciertos": 5,
+          "n": 5
+        },
+        "no_alcanza": {
+          "aciertos": 4,
+          "n": 5
+        }
+      },
+      "clases_predichas": {
+        "alcanza": 6,
+        "no_alcanza": 4
+      },
+      "clases_correctas": {
+        "alcanza": 5,
+        "no_alcanza": 5
+      },
+      "respuesta_mas_repetida": {
+        "firma": "alcanza=si|faltan=0",
+        "muestras": 5,
+        "instancias_distintas": 5,
+        "max_instancias_misma_respuesta_correcta": 5
+      },
+      "aciertos_think_corto": 0,
+      "aciertos_con_borrador": 8,
+      "aciertos_borrador_distinto": 0,
+      "fallos_borrador_distinto": 0,
+      "aciertos_sin_respaldo": 0,
+      "aciertos_valores_no_canonicos": 0
+    },
+    "grpo_s2026|visible|availability|hard": {
+      "muestras": 10,
+      "instancias": 10,
+      "con_bloque": 10,
+      "aciertos": 9,
+      "acierto_por_clase_correcta": {
+        "alcanza": {
+          "aciertos": 4,
+          "n": 5
+        },
+        "no_alcanza": {
+          "aciertos": 5,
+          "n": 5
+        }
+      },
+      "clases_predichas": {
+        "no_alcanza": 5,
+        "alcanza": 5
+      },
+      "clases_correctas": {
+        "no_alcanza": 5,
+        "alcanza": 5
+      },
+      "respuesta_mas_repetida": {
+        "firma": "alcanza=si|faltan=0",
+        "muestras": 4,
+        "instancias_distintas": 4,
+        "max_instancias_misma_respuesta_correcta": 5
+      },
+      "aciertos_think_corto": 0,
+      "aciertos_con_borrador": 8,
+      "aciertos_borrador_distinto": 0,
+      "fallos_borrador_distinto": 0,
+      "aciertos_sin_respaldo": 0,
+      "aciertos_valores_no_canonicos": 0
+    },
+    "grpo_s2026|visible|availability|total": {
+      "muestras": 30,
+      "instancias": 30,
+      "con_bloque": 30,
+      "aciertos": 28,
+      "acierto_por_clase_correcta": {
+        "alcanza": {
+          "aciertos": 14,
+          "n": 15
+        },
+        "no_alcanza": {
+          "aciertos": 14,
+          "n": 15
+        }
+      },
+      "clases_predichas": {
+        "alcanza": 16,
+        "no_alcanza": 14
+      },
+      "clases_correctas": {
+        "alcanza": 15,
+        "no_alcanza": 15
+      },
+      "respuesta_mas_repetida": {
+        "firma": "alcanza=si|faltan=0",
+        "muestras": 14,
+        "instancias_distintas": 14,
+        "max_instancias_misma_respuesta_correcta": 15
+      },
+      "aciertos_think_corto": 0,
+      "aciertos_con_borrador": 23,
+      "aciertos_borrador_distinto": 0,
+      "fallos_borrador_distinto": 0,
+      "aciertos_sin_respaldo": 0,
+      "aciertos_valores_no_canonicos": 0
+    },
+    "grpo_s2026|visible|selection|easy": {
+      "muestras": 10,
+      "instancias": 10,
+      "con_bloque": 10,
+      "aciertos": 10,
+      "acierto_por_clase_correcta": {
+        "otra_sucursal": {
+          "aciertos": 7,
+          "n": 7
+        },
+        "primera_sucursal": {
+          "aciertos": 3,
+          "n": 3
+        }
+      },
+      "clases_predichas": {
+        "otra_sucursal": 7,
+        "primera_sucursal": 3
+      },
+      "clases_correctas": {
+        "otra_sucursal": 7,
+        "primera_sucursal": 3
+      },
+      "respuesta_mas_repetida": {
+        "firma": "S2|29|0",
+        "muestras": 1,
+        "instancias_distintas": 1,
+        "max_instancias_misma_respuesta_correcta": 1
+      },
+      "aciertos_think_corto": 0,
+      "aciertos_con_borrador": 2,
+      "aciertos_borrador_distinto": 0,
+      "fallos_borrador_distinto": 0,
+      "aciertos_sin_respaldo": 0,
+      "aciertos_valores_no_canonicos": 0
+    },
+    "grpo_s2026|visible|selection|medium": {
+      "muestras": 10,
+      "instancias": 10,
+      "con_bloque": 9,
+      "aciertos": 9,
+      "acierto_por_clase_correcta": {
+        "otra_sucursal": {
+          "aciertos": 7,
+          "n": 8
+        },
+        "primera_sucursal": {
+          "aciertos": 2,
+          "n": 2
+        }
+      },
+      "clases_predichas": {
+        "otra_sucursal": 7,
+        "primera_sucursal": 2
+      },
+      "clases_correctas": {
+        "otra_sucursal": 8,
+        "primera_sucursal": 2
+      },
+      "respuesta_mas_repetida": {
+        "firma": "S1|29|4",
+        "muestras": 1,
+        "instancias_distintas": 1,
+        "max_instancias_misma_respuesta_correcta": 1
+      },
+      "aciertos_think_corto": 0,
+      "aciertos_con_borrador": 1,
+      "aciertos_borrador_distinto": 0,
+      "fallos_borrador_distinto": 0,
+      "aciertos_sin_respaldo": 0,
+      "aciertos_valores_no_canonicos": 0
+    },
+    "grpo_s2026|visible|selection|hard": {
+      "muestras": 10,
+      "instancias": 10,
+      "con_bloque": 10,
+      "aciertos": 7,
+      "acierto_por_clase_correcta": {
+        "otra_sucursal": {
+          "aciertos": 5,
+          "n": 8
+        },
+        "primera_sucursal": {
+          "aciertos": 2,
+          "n": 2
+        }
+      },
+      "clases_predichas": {
+        "otra_sucursal": 8,
+        "primera_sucursal": 2
+      },
+      "clases_correctas": {
+        "otra_sucursal": 8,
+        "primera_sucursal": 2
+      },
+      "respuesta_mas_repetida": {
+        "firma": "S3|47|4",
+        "muestras": 1,
+        "instancias_distintas": 1,
+        "max_instancias_misma_respuesta_correcta": 1
+      },
+      "aciertos_think_corto": 0,
+      "aciertos_con_borrador": 3,
+      "aciertos_borrador_distinto": 0,
+      "fallos_borrador_distinto": 0,
+      "aciertos_sin_respaldo": 0,
+      "aciertos_valores_no_canonicos": 0
+    },
+    "grpo_s2026|visible|selection|total": {
+      "muestras": 30,
+      "instancias": 30,
+      "con_bloque": 29,
+      "aciertos": 26,
+      "acierto_por_clase_correcta": {
+        "otra_sucursal": {
+          "aciertos": 19,
+          "n": 23
+        },
+        "primera_sucursal": {
+          "aciertos": 7,
+          "n": 7
+        }
+      },
+      "clases_predichas": {
+        "otra_sucursal": 22,
+        "primera_sucursal": 7
+      },
+      "clases_correctas": {
+        "otra_sucursal": 23,
+        "primera_sucursal": 7
+      },
+      "respuesta_mas_repetida": {
+        "firma": "S2|29|0",
+        "muestras": 1,
+        "instancias_distintas": 1,
+        "max_instancias_misma_respuesta_correcta": 1
+      },
+      "aciertos_think_corto": 0,
+      "aciertos_con_borrador": 6,
+      "aciertos_borrador_distinto": 0,
+      "fallos_borrador_distinto": 0,
+      "aciertos_sin_respaldo": 0,
+      "aciertos_valores_no_canonicos": 0
+    },
+    "grpo_s2026|visible|composition|easy": {
+      "muestras": 10,
+      "instancias": 10,
+      "con_bloque": 10,
+      "aciertos": 10,
+      "acierto_por_clase_correcta": {
+        "con_pendientes": {
+          "aciertos": 7,
+          "n": 7
+        },
+        "todo_atendido": {
+          "aciertos": 3,
+          "n": 3
+        }
+      },
+      "clases_predichas": {
+        "con_pendientes": 7,
+        "todo_atendido": 3
+      },
+      "clases_correctas": {
+        "con_pendientes": 7,
+        "todo_atendido": 3
+      },
+      "respuesta_mas_repetida": {
+        "firma": "O1:33/0;O2:6/0|total=0",
+        "muestras": 1,
+        "instancias_distintas": 1,
+        "max_instancias_misma_respuesta_correcta": 1
+      },
+      "aciertos_think_corto": 0,
+      "aciertos_con_borrador": 10,
+      "aciertos_borrador_distinto": 0,
+      "fallos_borrador_distinto": 0,
+      "aciertos_sin_respaldo": 0,
+      "aciertos_valores_no_canonicos": 0
+    },
+    "grpo_s2026|visible|composition|medium": {
+      "muestras": 10,
+      "instancias": 10,
+      "con_bloque": 10,
+      "aciertos": 5,
+      "acierto_por_clase_correcta": {
+        "con_pendientes": {
+          "aciertos": 4,
+          "n": 7
+        },
+        "todo_atendido": {
+          "aciertos": 1,
+          "n": 3
+        }
+      },
+      "clases_predichas": {
+        "con_pendientes": 9,
+        "todo_atendido": 1
+      },
+      "clases_correctas": {
+        "con_pendientes": 7,
+        "todo_atendido": 3
+      },
+      "respuesta_mas_repetida": {
+        "firma": "O1:18/0;O2:32/0;O3:15/3|total=3",
+        "muestras": 1,
+        "instancias_distintas": 1,
+        "max_instancias_misma_respuesta_correcta": 1
+      },
+      "aciertos_think_corto": 0,
+      "aciertos_con_borrador": 5,
+      "aciertos_borrador_distinto": 0,
+      "fallos_borrador_distinto": 0,
+      "aciertos_sin_respaldo": 0,
+      "aciertos_valores_no_canonicos": 0
+    },
+    "grpo_s2026|visible|composition|hard": {
+      "muestras": 10,
+      "instancias": 10,
+      "con_bloque": 7,
+      "aciertos": 0,
+      "acierto_por_clase_correcta": {
+        "con_pendientes": {
+          "aciertos": 0,
+          "n": 7
+        },
+        "todo_atendido": {
+          "aciertos": 0,
+          "n": 3
+        }
+      },
+      "clases_predichas": {
+        "con_pendientes": 7
+      },
+      "clases_correctas": {
+        "con_pendientes": 7,
+        "todo_atendido": 3
+      },
+      "respuesta_mas_repetida": {
+        "firma": "O1:17/11;O2:7/0;O3:3/14;O4:3/16;O5:18/0|total=41",
+        "muestras": 1,
+        "instancias_distintas": 1,
+        "max_instancias_misma_respuesta_correcta": 1
+      },
+      "aciertos_think_corto": 0,
+      "aciertos_con_borrador": 0,
+      "aciertos_borrador_distinto": 0,
+      "fallos_borrador_distinto": 0,
+      "aciertos_sin_respaldo": 0,
+      "aciertos_valores_no_canonicos": 0
+    },
+    "grpo_s2026|visible|composition|total": {
+      "muestras": 30,
+      "instancias": 30,
+      "con_bloque": 27,
+      "aciertos": 15,
+      "acierto_por_clase_correcta": {
+        "con_pendientes": {
+          "aciertos": 11,
+          "n": 21
+        },
+        "todo_atendido": {
+          "aciertos": 4,
+          "n": 9
+        }
+      },
+      "clases_predichas": {
+        "con_pendientes": 23,
+        "todo_atendido": 4
+      },
+      "clases_correctas": {
+        "con_pendientes": 21,
+        "todo_atendido": 9
+      },
+      "respuesta_mas_repetida": {
+        "firma": "O1:33/0;O2:6/0|total=0",
+        "muestras": 1,
+        "instancias_distintas": 1,
+        "max_instancias_misma_respuesta_correcta": 1
+      },
+      "aciertos_think_corto": 0,
+      "aciertos_con_borrador": 15,
+      "aciertos_borrador_distinto": 0,
+      "fallos_borrador_distinto": 0,
+      "aciertos_sin_respaldo": 0,
+      "aciertos_valores_no_canonicos": 0
+    },
+    "grpo_s2027|visible|availability|easy": {
+      "muestras": 10,
+      "instancias": 10,
+      "con_bloque": 10,
+      "aciertos": 10,
+      "acierto_por_clase_correcta": {
+        "alcanza": {
+          "aciertos": 5,
+          "n": 5
+        },
+        "no_alcanza": {
+          "aciertos": 5,
+          "n": 5
+        }
+      },
+      "clases_predichas": {
+        "alcanza": 5,
+        "no_alcanza": 5
+      },
+      "clases_correctas": {
+        "alcanza": 5,
+        "no_alcanza": 5
+      },
+      "respuesta_mas_repetida": {
+        "firma": "alcanza=si|faltan=0",
+        "muestras": 5,
+        "instancias_distintas": 5,
+        "max_instancias_misma_respuesta_correcta": 5
+      },
+      "aciertos_think_corto": 0,
+      "aciertos_con_borrador": 9,
+      "aciertos_borrador_distinto": 0,
+      "fallos_borrador_distinto": 0,
+      "aciertos_sin_respaldo": 0,
+      "aciertos_valores_no_canonicos": 0
+    },
+    "grpo_s2027|visible|availability|medium": {
+      "muestras": 10,
+      "instancias": 10,
+      "con_bloque": 10,
+      "aciertos": 10,
+      "acierto_por_clase_correcta": {
+        "alcanza": {
+          "aciertos": 5,
+          "n": 5
+        },
+        "no_alcanza": {
+          "aciertos": 5,
+          "n": 5
+        }
+      },
+      "clases_predichas": {
+        "alcanza": 5,
+        "no_alcanza": 5
+      },
+      "clases_correctas": {
+        "alcanza": 5,
+        "no_alcanza": 5
+      },
+      "respuesta_mas_repetida": {
+        "firma": "alcanza=si|faltan=0",
+        "muestras": 5,
+        "instancias_distintas": 5,
+        "max_instancias_misma_respuesta_correcta": 5
+      },
+      "aciertos_think_corto": 0,
+      "aciertos_con_borrador": 8,
+      "aciertos_borrador_distinto": 0,
+      "fallos_borrador_distinto": 0,
+      "aciertos_sin_respaldo": 0,
+      "aciertos_valores_no_canonicos": 0
+    },
+    "grpo_s2027|visible|availability|hard": {
+      "muestras": 10,
+      "instancias": 10,
+      "con_bloque": 10,
+      "aciertos": 8,
+      "acierto_por_clase_correcta": {
+        "alcanza": {
+          "aciertos": 4,
+          "n": 5
+        },
+        "no_alcanza": {
+          "aciertos": 4,
+          "n": 5
+        }
+      },
+      "clases_predichas": {
+        "no_alcanza": 5,
+        "alcanza": 5
+      },
+      "clases_correctas": {
+        "no_alcanza": 5,
+        "alcanza": 5
+      },
+      "respuesta_mas_repetida": {
+        "firma": "alcanza=si|faltan=0",
+        "muestras": 4,
+        "instancias_distintas": 4,
+        "max_instancias_misma_respuesta_correcta": 5
+      },
+      "aciertos_think_corto": 0,
+      "aciertos_con_borrador": 6,
+      "aciertos_borrador_distinto": 0,
+      "fallos_borrador_distinto": 0,
+      "aciertos_sin_respaldo": 0,
+      "aciertos_valores_no_canonicos": 0
+    },
+    "grpo_s2027|visible|availability|total": {
+      "muestras": 30,
+      "instancias": 30,
+      "con_bloque": 30,
+      "aciertos": 28,
+      "acierto_por_clase_correcta": {
+        "alcanza": {
+          "aciertos": 14,
+          "n": 15
+        },
+        "no_alcanza": {
+          "aciertos": 14,
+          "n": 15
+        }
+      },
+      "clases_predichas": {
+        "alcanza": 15,
+        "no_alcanza": 15
+      },
+      "clases_correctas": {
+        "alcanza": 15,
+        "no_alcanza": 15
+      },
+      "respuesta_mas_repetida": {
+        "firma": "alcanza=si|faltan=0",
+        "muestras": 14,
+        "instancias_distintas": 14,
+        "max_instancias_misma_respuesta_correcta": 15
+      },
+      "aciertos_think_corto": 0,
+      "aciertos_con_borrador": 23,
+      "aciertos_borrador_distinto": 0,
+      "fallos_borrador_distinto": 0,
+      "aciertos_sin_respaldo": 0,
+      "aciertos_valores_no_canonicos": 0
+    },
+    "grpo_s2027|visible|selection|easy": {
+      "muestras": 10,
+      "instancias": 10,
+      "con_bloque": 10,
+      "aciertos": 10,
+      "acierto_por_clase_correcta": {
+        "otra_sucursal": {
+          "aciertos": 7,
+          "n": 7
+        },
+        "primera_sucursal": {
+          "aciertos": 3,
+          "n": 3
+        }
+      },
+      "clases_predichas": {
+        "otra_sucursal": 7,
+        "primera_sucursal": 3
+      },
+      "clases_correctas": {
+        "otra_sucursal": 7,
+        "primera_sucursal": 3
+      },
+      "respuesta_mas_repetida": {
+        "firma": "S2|29|0",
+        "muestras": 1,
+        "instancias_distintas": 1,
+        "max_instancias_misma_respuesta_correcta": 1
+      },
+      "aciertos_think_corto": 0,
+      "aciertos_con_borrador": 4,
+      "aciertos_borrador_distinto": 0,
+      "fallos_borrador_distinto": 0,
+      "aciertos_sin_respaldo": 0,
+      "aciertos_valores_no_canonicos": 0
+    },
+    "grpo_s2027|visible|selection|medium": {
+      "muestras": 10,
+      "instancias": 10,
+      "con_bloque": 8,
+      "aciertos": 8,
+      "acierto_por_clase_correcta": {
+        "otra_sucursal": {
+          "aciertos": 6,
+          "n": 8
+        },
+        "primera_sucursal": {
+          "aciertos": 2,
+          "n": 2
+        }
+      },
+      "clases_predichas": {
+        "otra_sucursal": 6,
+        "primera_sucursal": 2
+      },
+      "clases_correctas": {
+        "otra_sucursal": 8,
+        "primera_sucursal": 2
+      },
+      "respuesta_mas_repetida": {
+        "firma": "S1|29|4",
+        "muestras": 1,
+        "instancias_distintas": 1,
+        "max_instancias_misma_respuesta_correcta": 1
+      },
+      "aciertos_think_corto": 0,
+      "aciertos_con_borrador": 1,
+      "aciertos_borrador_distinto": 0,
+      "fallos_borrador_distinto": 0,
+      "aciertos_sin_respaldo": 0,
+      "aciertos_valores_no_canonicos": 0
+    },
+    "grpo_s2027|visible|selection|hard": {
+      "muestras": 10,
+      "instancias": 10,
+      "con_bloque": 8,
+      "aciertos": 8,
+      "acierto_por_clase_correcta": {
+        "otra_sucursal": {
+          "aciertos": 6,
+          "n": 8
+        },
+        "primera_sucursal": {
+          "aciertos": 2,
+          "n": 2
+        }
+      },
+      "clases_predichas": {
+        "otra_sucursal": 6,
+        "primera_sucursal": 2
+      },
+      "clases_correctas": {
+        "otra_sucursal": 8,
+        "primera_sucursal": 2
+      },
+      "respuesta_mas_repetida": {
+        "firma": "S3|47|4",
+        "muestras": 1,
+        "instancias_distintas": 1,
+        "max_instancias_misma_respuesta_correcta": 1
+      },
+      "aciertos_think_corto": 0,
+      "aciertos_con_borrador": 3,
+      "aciertos_borrador_distinto": 0,
+      "fallos_borrador_distinto": 0,
+      "aciertos_sin_respaldo": 0,
+      "aciertos_valores_no_canonicos": 0
+    },
+    "grpo_s2027|visible|selection|total": {
+      "muestras": 30,
+      "instancias": 30,
+      "con_bloque": 26,
+      "aciertos": 26,
+      "acierto_por_clase_correcta": {
+        "otra_sucursal": {
+          "aciertos": 19,
+          "n": 23
+        },
+        "primera_sucursal": {
+          "aciertos": 7,
+          "n": 7
+        }
+      },
+      "clases_predichas": {
+        "otra_sucursal": 19,
+        "primera_sucursal": 7
+      },
+      "clases_correctas": {
+        "otra_sucursal": 23,
+        "primera_sucursal": 7
+      },
+      "respuesta_mas_repetida": {
+        "firma": "S2|29|0",
+        "muestras": 1,
+        "instancias_distintas": 1,
+        "max_instancias_misma_respuesta_correcta": 1
+      },
+      "aciertos_think_corto": 0,
+      "aciertos_con_borrador": 8,
+      "aciertos_borrador_distinto": 0,
+      "fallos_borrador_distinto": 0,
+      "aciertos_sin_respaldo": 0,
+      "aciertos_valores_no_canonicos": 0
+    },
+    "grpo_s2027|visible|composition|easy": {
+      "muestras": 10,
+      "instancias": 10,
+      "con_bloque": 10,
+      "aciertos": 10,
+      "acierto_por_clase_correcta": {
+        "con_pendientes": {
+          "aciertos": 7,
+          "n": 7
+        },
+        "todo_atendido": {
+          "aciertos": 3,
+          "n": 3
+        }
+      },
+      "clases_predichas": {
+        "con_pendientes": 7,
+        "todo_atendido": 3
+      },
+      "clases_correctas": {
+        "con_pendientes": 7,
+        "todo_atendido": 3
+      },
+      "respuesta_mas_repetida": {
+        "firma": "O1:33/0;O2:6/0|total=0",
+        "muestras": 1,
+        "instancias_distintas": 1,
+        "max_instancias_misma_respuesta_correcta": 1
+      },
+      "aciertos_think_corto": 0,
+      "aciertos_con_borrador": 10,
+      "aciertos_borrador_distinto": 0,
+      "fallos_borrador_distinto": 0,
+      "aciertos_sin_respaldo": 0,
+      "aciertos_valores_no_canonicos": 0
+    },
+    "grpo_s2027|visible|composition|medium": {
+      "muestras": 10,
+      "instancias": 10,
+      "con_bloque": 8,
+      "aciertos": 3,
+      "acierto_por_clase_correcta": {
+        "con_pendientes": {
+          "aciertos": 2,
+          "n": 7
+        },
+        "todo_atendido": {
+          "aciertos": 1,
+          "n": 3
+        }
+      },
+      "clases_predichas": {
+        "con_pendientes": 6,
+        "todo_atendido": 2
+      },
+      "clases_correctas": {
+        "con_pendientes": 7,
+        "todo_atendido": 3
+      },
+      "respuesta_mas_repetida": {
+        "firma": "O1:18/0;O2:32/0;O3:15/3|total=3",
+        "muestras": 1,
+        "instancias_distintas": 1,
+        "max_instancias_misma_respuesta_correcta": 1
+      },
+      "aciertos_think_corto": 0,
+      "aciertos_con_borrador": 3,
+      "aciertos_borrador_distinto": 0,
+      "fallos_borrador_distinto": 0,
+      "aciertos_sin_respaldo": 0,
+      "aciertos_valores_no_canonicos": 0
+    },
+    "grpo_s2027|visible|composition|hard": {
+      "muestras": 10,
+      "instancias": 10,
+      "con_bloque": 3,
+      "aciertos": 0,
+      "acierto_por_clase_correcta": {
+        "con_pendientes": {
+          "aciertos": 0,
+          "n": 7
+        },
+        "todo_atendido": {
+          "aciertos": 0,
+          "n": 3
+        }
+      },
+      "clases_predichas": {
+        "con_pendientes": 3
+      },
+      "clases_correctas": {
+        "con_pendientes": 7,
+        "todo_atendido": 3
+      },
+      "respuesta_mas_repetida": {
+        "firma": "O1:4/2;O2:11/4;O3:7/5;O4:11/4;O5:3/0|total=15",
+        "muestras": 1,
+        "instancias_distintas": 1,
+        "max_instancias_misma_respuesta_correcta": 1
+      },
+      "aciertos_think_corto": 0,
+      "aciertos_con_borrador": 0,
+      "aciertos_borrador_distinto": 0,
+      "fallos_borrador_distinto": 0,
+      "aciertos_sin_respaldo": 0,
+      "aciertos_valores_no_canonicos": 0
+    },
+    "grpo_s2027|visible|composition|total": {
+      "muestras": 30,
+      "instancias": 30,
+      "con_bloque": 21,
+      "aciertos": 13,
+      "acierto_por_clase_correcta": {
+        "con_pendientes": {
+          "aciertos": 9,
+          "n": 21
+        },
+        "todo_atendido": {
+          "aciertos": 4,
+          "n": 9
+        }
+      },
+      "clases_predichas": {
+        "con_pendientes": 16,
+        "todo_atendido": 5
+      },
+      "clases_correctas": {
+        "con_pendientes": 21,
+        "todo_atendido": 9
+      },
+      "respuesta_mas_repetida": {
+        "firma": "O1:33/0;O2:6/0|total=0",
+        "muestras": 1,
+        "instancias_distintas": 1,
+        "max_instancias_misma_respuesta_correcta": 1
+      },
+      "aciertos_think_corto": 0,
+      "aciertos_con_borrador": 13,
+      "aciertos_borrador_distinto": 0,
+      "fallos_borrador_distinto": 0,
+      "aciertos_sin_respaldo": 0,
+      "aciertos_valores_no_canonicos": 0
+    },
+    "sft_grpo_peteroa/completions.jsonl|visible|availability|easy": {
+      "muestras": 26,
+      "instancias": 13,
+      "con_bloque": 26,
+      "aciertos": 26,
+      "acierto_por_clase_correcta": {
+        "alcanza": {
+          "aciertos": 14,
+          "n": 14
+        },
+        "no_alcanza": {
+          "aciertos": 12,
+          "n": 12
+        }
+      },
+      "clases_predichas": {
+        "alcanza": 14,
+        "no_alcanza": 12
+      },
+      "clases_correctas": {
+        "alcanza": 14,
+        "no_alcanza": 12
+      },
+      "respuesta_mas_repetida": {
+        "firma": "alcanza=si|faltan=0",
+        "muestras": 14,
+        "instancias_distintas": 7,
+        "max_instancias_misma_respuesta_correcta": 7
+      },
+      "aciertos_think_corto": 0,
+      "aciertos_con_borrador": 12,
+      "aciertos_borrador_distinto": 0,
+      "fallos_borrador_distinto": 0,
+      "aciertos_sin_respaldo": 0,
+      "aciertos_valores_no_canonicos": 0
+    },
+    "sft_grpo_peteroa/completions.jsonl|visible|availability|medium": {
+      "muestras": 30,
+      "instancias": 15,
+      "con_bloque": 30,
+      "aciertos": 30,
+      "acierto_por_clase_correcta": {
+        "alcanza": {
+          "aciertos": 16,
+          "n": 16
+        },
+        "no_alcanza": {
+          "aciertos": 14,
+          "n": 14
+        }
+      },
+      "clases_predichas": {
+        "alcanza": 16,
+        "no_alcanza": 14
+      },
+      "clases_correctas": {
+        "alcanza": 16,
+        "no_alcanza": 14
+      },
+      "respuesta_mas_repetida": {
+        "firma": "alcanza=si|faltan=0",
+        "muestras": 16,
+        "instancias_distintas": 8,
+        "max_instancias_misma_respuesta_correcta": 8
+      },
+      "aciertos_think_corto": 0,
+      "aciertos_con_borrador": 8,
+      "aciertos_borrador_distinto": 0,
+      "fallos_borrador_distinto": 0,
+      "aciertos_sin_respaldo": 0,
+      "aciertos_valores_no_canonicos": 0
+    },
+    "sft_grpo_peteroa/completions.jsonl|visible|availability|total": {
+      "muestras": 56,
+      "instancias": 28,
+      "con_bloque": 56,
+      "aciertos": 56,
+      "acierto_por_clase_correcta": {
+        "alcanza": {
+          "aciertos": 30,
+          "n": 30
+        },
+        "no_alcanza": {
+          "aciertos": 26,
+          "n": 26
+        }
+      },
+      "clases_predichas": {
+        "alcanza": 30,
+        "no_alcanza": 26
+      },
+      "clases_correctas": {
+        "alcanza": 30,
+        "no_alcanza": 26
+      },
+      "respuesta_mas_repetida": {
+        "firma": "alcanza=si|faltan=0",
+        "muestras": 30,
+        "instancias_distintas": 15,
+        "max_instancias_misma_respuesta_correcta": 15
+      },
+      "aciertos_think_corto": 0,
+      "aciertos_con_borrador": 20,
+      "aciertos_borrador_distinto": 0,
+      "fallos_borrador_distinto": 0,
+      "aciertos_sin_respaldo": 0,
+      "aciertos_valores_no_canonicos": 0
+    },
+    "sft_grpo_peteroa/completions.jsonl|visible|selection|easy": {
+      "muestras": 20,
+      "instancias": 10,
+      "con_bloque": 20,
+      "aciertos": 20,
+      "acierto_por_clase_correcta": {
+        "otra_sucursal": {
+          "aciertos": 14,
+          "n": 14
+        },
+        "primera_sucursal": {
+          "aciertos": 6,
+          "n": 6
+        }
+      },
+      "clases_predichas": {
+        "otra_sucursal": 14,
+        "primera_sucursal": 6
+      },
+      "clases_correctas": {
+        "otra_sucursal": 14,
+        "primera_sucursal": 6
+      },
+      "respuesta_mas_repetida": {
+        "firma": "S2|6|2",
+        "muestras": 2,
+        "instancias_distintas": 1,
+        "max_instancias_misma_respuesta_correcta": 1
+      },
+      "aciertos_think_corto": 0,
+      "aciertos_con_borrador": 1,
+      "aciertos_borrador_distinto": 0,
+      "fallos_borrador_distinto": 0,
+      "aciertos_sin_respaldo": 0,
+      "aciertos_valores_no_canonicos": 0
+    },
+    "sft_grpo_peteroa/completions.jsonl|visible|selection|medium": {
+      "muestras": 32,
+      "instancias": 16,
+      "con_bloque": 32,
+      "aciertos": 32,
+      "acierto_por_clase_correcta": {
+        "otra_sucursal": {
+          "aciertos": 22,
+          "n": 22
+        },
+        "primera_sucursal": {
+          "aciertos": 10,
+          "n": 10
+        }
+      },
+      "clases_predichas": {
+        "otra_sucursal": 22,
+        "primera_sucursal": 10
+      },
+      "clases_correctas": {
+        "otra_sucursal": 22,
+        "primera_sucursal": 10
+      },
+      "respuesta_mas_repetida": {
+        "firma": "S1|27|0",
+        "muestras": 2,
+        "instancias_distintas": 1,
+        "max_instancias_misma_respuesta_correcta": 1
+      },
+      "aciertos_think_corto": 0,
+      "aciertos_con_borrador": 7,
+      "aciertos_borrador_distinto": 0,
+      "fallos_borrador_distinto": 0,
+      "aciertos_sin_respaldo": 0,
+      "aciertos_valores_no_canonicos": 0
+    },
+    "sft_grpo_peteroa/completions.jsonl|visible|selection|total": {
+      "muestras": 52,
+      "instancias": 26,
+      "con_bloque": 52,
+      "aciertos": 52,
+      "acierto_por_clase_correcta": {
+        "otra_sucursal": {
+          "aciertos": 36,
+          "n": 36
+        },
+        "primera_sucursal": {
+          "aciertos": 16,
+          "n": 16
+        }
+      },
+      "clases_predichas": {
+        "otra_sucursal": 36,
+        "primera_sucursal": 16
+      },
+      "clases_correctas": {
+        "otra_sucursal": 36,
+        "primera_sucursal": 16
+      },
+      "respuesta_mas_repetida": {
+        "firma": "S1|27|0",
+        "muestras": 2,
+        "instancias_distintas": 1,
+        "max_instancias_misma_respuesta_correcta": 1
+      },
+      "aciertos_think_corto": 0,
+      "aciertos_con_borrador": 8,
+      "aciertos_borrador_distinto": 0,
+      "fallos_borrador_distinto": 0,
+      "aciertos_sin_respaldo": 0,
+      "aciertos_valores_no_canonicos": 0
+    },
+    "sft_grpo_peteroa/completions.jsonl|visible|composition|easy": {
+      "muestras": 34,
+      "instancias": 17,
+      "con_bloque": 34,
+      "aciertos": 34,
+      "acierto_por_clase_correcta": {
+        "con_pendientes": {
+          "aciertos": 32,
+          "n": 32
+        },
+        "todo_atendido": {
+          "aciertos": 2,
+          "n": 2
+        }
+      },
+      "clases_predichas": {
+        "con_pendientes": 32,
+        "todo_atendido": 2
+      },
+      "clases_correctas": {
+        "con_pendientes": 32,
+        "todo_atendido": 2
+      },
+      "respuesta_mas_repetida": {
+        "firma": "O1:22/9;O2:0/18|total=27",
+        "muestras": 2,
+        "instancias_distintas": 1,
+        "max_instancias_misma_respuesta_correcta": 1
+      },
+      "aciertos_think_corto": 0,
+      "aciertos_con_borrador": 10,
+      "aciertos_borrador_distinto": 0,
+      "fallos_borrador_distinto": 0,
+      "aciertos_sin_respaldo": 0,
+      "aciertos_valores_no_canonicos": 0
+    },
+    "sft_grpo_peteroa/completions.jsonl|visible|composition|medium": {
+      "muestras": 38,
+      "instancias": 19,
+      "con_bloque": 35,
+      "aciertos": 32,
+      "acierto_por_clase_correcta": {
+        "con_pendientes": {
+          "aciertos": 25,
+          "n": 30
+        },
+        "todo_atendido": {
+          "aciertos": 7,
+          "n": 8
+        }
+      },
+      "clases_predichas": {
+        "con_pendientes": 28,
+        "todo_atendido": 7
+      },
+      "clases_correctas": {
+        "con_pendientes": 30,
+        "todo_atendido": 8
+      },
+      "respuesta_mas_repetida": {
+        "firma": "O1:22/0;O2:11/0;O3:28/0|total=0",
+        "muestras": 2,
+        "instancias_distintas": 1,
+        "max_instancias_misma_respuesta_correcta": 1
+      },
+      "aciertos_think_corto": 0,
+      "aciertos_con_borrador": 23,
+      "aciertos_borrador_distinto": 0,
+      "fallos_borrador_distinto": 0,
+      "aciertos_sin_respaldo": 0,
+      "aciertos_valores_no_canonicos": 1
+    },
+    "sft_grpo_peteroa/completions.jsonl|visible|composition|total": {
+      "muestras": 72,
+      "instancias": 36,
+      "con_bloque": 69,
+      "aciertos": 66,
+      "acierto_por_clase_correcta": {
+        "con_pendientes": {
+          "aciertos": 57,
+          "n": 62
+        },
+        "todo_atendido": {
+          "aciertos": 9,
+          "n": 10
+        }
+      },
+      "clases_predichas": {
+        "con_pendientes": 60,
+        "todo_atendido": 9
+      },
+      "clases_correctas": {
+        "con_pendientes": 62,
+        "todo_atendido": 10
+      },
+      "respuesta_mas_repetida": {
+        "firma": "O1:22/0;O2:11/0;O3:28/0|total=0",
+        "muestras": 2,
+        "instancias_distintas": 1,
+        "max_instancias_misma_respuesta_correcta": 1
+      },
+      "aciertos_think_corto": 0,
+      "aciertos_con_borrador": 33,
+      "aciertos_borrador_distinto": 0,
+      "fallos_borrador_distinto": 0,
+      "aciertos_sin_respaldo": 0,
+      "aciertos_valores_no_canonicos": 1
+    }
+  },
+  "tools": {}
+}
