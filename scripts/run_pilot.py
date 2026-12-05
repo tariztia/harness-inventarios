@@ -288,6 +288,12 @@ def build_gen_config(args: argparse.Namespace, variant: dict[str, Any], batch_si
         # Solo si no es HF: las carpetas anteriores no traen la clave y se siguen
         # reanudando. Asi una carpeta hecha con HF rechaza reanudarse con vLLM.
         config["backend"] = args.backend
+    if variant.get("adapter") and args.backend != "hf":
+        # Con vLLM el adaptador se funde aparte: su huella evita reanudar una carpeta con
+        # otro adaptador que lleve el mismo nombre.
+        from inventory_harness.backends import adapter_digest
+
+        config["adapter_sha256"] = adapter_digest(variant["adapter"])
     if "tools" in args.conditions:
         # Con la misma logica: una carpeta con trazas `tools` del formato anterior no trae
         # la clave y rechaza reanudarse con el formato nativo (no se mezclan formatos). Una
@@ -374,6 +380,14 @@ def vllm_dtype(model: str) -> str:
     return {torch.float16: "float16", torch.float32: "float32"}.get(dtype, "auto")
 
 
+def merged_dir(adapter: str | Path) -> Path:
+    """Carpeta del modelo fundido con `adapter`, una por adaptador. MERGED_DIR la cambia."""
+    from inventory_harness.backends import adapter_digest
+
+    root = Path(os.environ.get("MERGED_DIR", "/tmp/inventory_harness_fundidos"))
+    return root / adapter_digest(adapter)[:16]
+
+
 def make_backend(
     variant: dict[str, Any],
     dry_run: bool,
@@ -381,11 +395,20 @@ def make_backend(
     backend: str = "hf",
     vllm_options: dict[str, Any] | None = None,
 ) -> Any:
-    from inventory_harness.backends import HFBackend, ScriptedBackend, VLLMBackend
+    from inventory_harness.backends import HFBackend, ScriptedBackend, VLLMBackend, merge_adapter
 
     if dry_run:
         return ScriptedBackend(scripted_policy(instances), name=variant["label"])
     if backend == "vllm":
+        model_path = variant["model"]
+        if variant.get("adapter"):
+            # vLLM no aplica el adaptador: se funde con el base y se carga esa carpeta. Sin
+            # esto se mediria el modelo base con la etiqueta del adaptador.
+            model_path = merge_adapter(
+                variant["model"], variant["adapter"], merged_dir(variant["adapter"]),
+                torch_dtype=choose_dtype(variant["model"]),
+            )
+            print(f"[{variant['label']}] adaptador fundido en {model_path}", flush=True)
         options = dict(vllm_options or {})
         if not options.get("tensor_parallel_size"):
             import torch
@@ -394,7 +417,7 @@ def make_backend(
             big = variant["model"] in QUANTIZE_BELOW_GIB
             options["tensor_parallel_size"] = torch.cuda.device_count() if big else 1
         return VLLMBackend(
-            variant["model"], name=variant["label"], dtype=vllm_dtype(variant["model"]), **options
+            model_path, name=variant["label"], dtype=vllm_dtype(variant["model"]), **options
         )
     return HFBackend(
         variant["model"],
