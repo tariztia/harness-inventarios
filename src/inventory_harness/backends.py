@@ -20,9 +20,11 @@ from __future__ import annotations
 
 import gc
 import hashlib
+import json
 import time
 from abc import ABC, abstractmethod
 from dataclasses import dataclass
+from pathlib import Path
 from typing import Any, Callable, Sequence
 
 from .tools import visible_start
@@ -50,6 +52,53 @@ def chat_template_options(tokenizer: Any, gen_config: dict[str, Any]) -> dict[st
     if gen_config.get("tools"):
         options["tools"] = gen_config["tools"]
     return options
+
+
+ADAPTER_FILES = ("adapter_config.json", "adapter_model.safetensors")
+
+
+def adapter_digest(adapter: str | Path) -> str:
+    """Huella de un adaptador LoRA: su configuracion y sus pesos."""
+    folder = Path(adapter)
+    digest = hashlib.sha256()
+    for name in ADAPTER_FILES:
+        path = folder / name
+        if not path.is_file():
+            raise FileNotFoundError(f"falta {path}: no parece un adaptador de scripts/train_*.py")
+        digest.update(name.encode("utf-8"))
+        digest.update(path.read_bytes())
+    return digest.hexdigest()
+
+
+def merge_adapter(model_id: str, adapter: str | Path, out_dir: str | Path, torch_dtype: Any = "auto") -> str:
+    """Funde un adaptador LoRA con su modelo base y guarda el resultado para vLLM.
+
+    vLLM carga un modelo desde una carpeta y no aplica el adaptador por su cuenta (sin
+    `enable_lora`). Se funde igual que en HFBackend (`merge_and_unload`), en CPU y en float32,
+    y se guarda en `torch_dtype` con el tokenizer del modelo base. `merged_from.json` registra
+    de donde salio: si coincide, la carpeta se reutiliza sin volver a fundir.
+    """
+    out = Path(out_dir)
+    origin = {"model_id": model_id, "adapter_sha256": adapter_digest(adapter)}
+    marker = out / "merged_from.json"
+    if marker.is_file() and json.loads(marker.read_text(encoding="utf-8")) == origin:
+        return str(out)
+    import torch
+    from peft import PeftModel
+    from transformers import AutoModelForCausalLM, AutoTokenizer
+
+    model = AutoModelForCausalLM.from_pretrained(model_id, torch_dtype=torch.float32)
+    model = PeftModel.from_pretrained(model, str(adapter)).merge_and_unload()
+    if torch_dtype not in (None, "auto"):
+        model = model.to(torch_dtype)
+    out.mkdir(parents=True, exist_ok=True)
+    marker.unlink(missing_ok=True)  # una fusion a medias no se reutiliza
+    model.save_pretrained(str(out), safe_serialization=True)
+    AutoTokenizer.from_pretrained(model_id).save_pretrained(str(out))
+    marker.write_text(json.dumps(origin, indent=2), encoding="utf-8")
+    del model
+    gc.collect()
+    return str(out)
 
 
 def derive_seed(*parts: Any) -> int:
