@@ -1,0 +1,158 @@
+{
+  "created_at": "2026-12-05T16:26:57+00:00",
+  "code_hash": "54653974271346ff",
+  "avisos": [],
+  "corridas": [
+    {
+      "carpeta": "trazas_qwen8b_tools_nativo",
+      "stage": "trazas",
+      "dry_run": false,
+      "dataset": {
+        "split": "train",
+        "n_per_cell": 130,
+        "base_seed": 2026,
+        "fingerprint": "5be72de806206ef549d4fb5cbb1d471ed30334319129d81ed50132a538eafb2c"
+      },
+      "gen_configs": {
+        "Qwen/Qwen3-8B+think": {
+          "model": "Qwen/Qwen3-8B+think",
+          "model_id": "Qwen/Qwen3-8B",
+          "enable_thinking": true,
+          "max_new_tokens": 4096,
+          "do_sample": true,
+          "temperature": 0.7,
+          "top_p": 0.95,
+          "top_k": 50,
+          "repetition_penalty": 1.0,
+          "seed": 2026,
+          "batch_size": 64,
+          "backend": "vllm",
+          "tool_format": "qwen3_nativo"
+        }
+      }
+    },
+    {
+      "carpeta": "trazas_qwen17b_tools_nativo",
+      "stage": "trazas",
+      "dry_run": false,
+      "dataset": {
+        "split": "train",
+        "n_per_cell": 130,
+        "base_seed": 2026,
+        "fingerprint": "5be72de806206ef549d4fb5cbb1d471ed30334319129d81ed50132a538eafb2c"
+      },
+      "gen_configs": {
+        "Qwen/Qwen3-1.7B+think": {
+          "model": "Qwen/Qwen3-1.7B+think",
+          "model_id": "Qwen/Qwen3-1.7B",
+          "enable_thinking": true,
+          "max_new_tokens": 4096,
+          "do_sample": true,
+          "temperature": 0.7,
+          "top_p": 0.95,
+          "top_k": 50,
+          "repetition_penalty": 1.0,
+          "seed": 2026,
+          "batch_size": 64,
+          "backend": "vllm",
+          "tool_format": "qwen3_nativo"
+        }
+      }
+    }
+  ],
+  "profesor": "Qwen/Qwen3-8B+think",
+  "max_sft_por_prompt": 1,
+  "procedimiento": [
+    "Cada modelo resuelve instancias de train con run_pilot (etapa trazas).",
+    "Cada rollout se normaliza: las llamadas pasan a <tool_call>{json}</tool_call> y se descarta el texto que las acompana; el razonamiento <think> se conserva.",
+    "El verificador vuelve a evaluar cada rollout normalizado contra la instancia protegida.",
+    "Se excluye toda instancia de train igual (misma huella) a una de eval o test.",
+    "Las respuestas se agrupan por prompt: corridas con otra semilla reutilizan los IDs.",
+    "SFT: rollouts con recompensa 1 y llamadas validas, priorizando al profesor.",
+    "DPO: por prompt, una respuesta correcta (priorizando al profesor) y una incorrecta (priorizando otros modelos y errores de valor). Se excluyen las respuestas cortadas por el tope de tokens."
+  ],
+  "rollouts_leidos": 4680,
+  "descartados": {
+    "igual_a_eval_o_test": 4
+  },
+  "prompts": 1169,
+  "sft": 1076,
+  "dpo": 704,
+  "sft_por_modelo": {
+    "Qwen/Qwen3-8B+think": 1070,
+    "Qwen/Qwen3-1.7B+think": 6
+  },
+  "dpo_rechazada_por_error": {
+    "tool_limit_exceeded": 99,
+    "wrong_value": 568,
+    "invalid_value": 2,
+    "ambiguous_value": 3,
+    "missing_evidence": 6,
+    "no_answer_block": 26
+  },
+  "por_celda": {
+    "availability|easy|tools": {
+      "prompts": 129,
+      "con_correcta": 129,
+      "con_incorrecta": 26,
+      "sft": 129,
+      "dpo": 26
+    },
+    "availability|hard|tools": {
+      "prompts": 130,
+      "con_correcta": 130,
+      "con_incorrecta": 94,
+      "sft": 130,
+      "dpo": 94
+    },
+    "availability|medium|tools": {
+      "prompts": 130,
+      "con_correcta": 130,
+      "con_incorrecta": 62,
+      "sft": 130,
+      "dpo": 62
+    },
+    "composition|easy|tools": {
+      "prompts": 130,
+      "con_correcta": 129,
+      "con_incorrecta": 108,
+      "sft": 129,
+      "dpo": 107
+    },
+    "composition|hard|tools": {
+      "prompts": 130,
+      "con_correcta": 50,
+      "con_incorrecta": 129,
+      "sft": 50,
+      "dpo": 49
+    },
+    "composition|medium|tools": {
+      "prompts": 130,
+      "con_correcta": 127,
+      "con_incorrecta": 129,
+      "sft": 127,
+      "dpo": 126
+    },
+    "selection|easy|tools": {
+      "prompts": 130,
+      "con_correcta": 130,
+      "con_incorrecta": 27,
+      "sft": 130,
+      "dpo": 27
+    },
+    "selection|hard|tools": {
+      "prompts": 130,
+      "con_correcta": 122,
+      "con_incorrecta": 130,
+      "sft": 122,
+      "dpo": 122
+    },
+    "selection|medium|tools": {
+      "prompts": 130,
+      "con_correcta": 129,
+      "con_incorrecta": 92,
+      "sft": 129,
+      "dpo": 91
+    }
+  }
+}
