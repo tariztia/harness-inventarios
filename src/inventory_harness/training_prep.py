@@ -10,6 +10,10 @@ con el esquema de la herramienta (`tools=`), y la perdida cae solo en ese mensaj
 (`conversation_examples`). Con el formato nativo la plantilla conserva el `<think>` de la
 ronda anterior, igual que al generar; los mensajes `tool` nunca se aprenden.
 
+DPO. Los pares sin herramienta van en el formato conversacional de TRL (`dpo_example`). Los
+pares `tools` se tokenizan aqui (`dpo_tokenize`) con una mascara que deja fuera de la perdida
+los resultados de la herramienta; `scripts/train_dpo.py` la aplica con un collator propio.
+
 GRPO. La recompensa es la del harness, sobre un solo mensaje del asistente (condicion
 `visible`). `make_grpo_reward` ademas cuenta los tipos de error y puede guardar las
 respuestas, que sirven para auditar trazas exitosas y para detectar reward hacking.
@@ -146,25 +150,97 @@ def tokenize_example(
 
 
 TOOL_DPO_PENDING = (
-    "par DPO con mensajes `tool`: el DPOTrainer de TRL calcularia la perdida tambien sobre "
-    "los resultados de la herramienta, que no escribe el modelo. Falta excluirlos (ver "
-    "docs/estado_entrega3.md). Mientras tanto, usa --condition visible."
+    "par DPO con mensajes `tool` en el formato conversacional de TRL: el DPOTrainer calcularia "
+    "la perdida tambien sobre los resultados de la herramienta, que no escribe el modelo. "
+    "Tokenizalo con `dpo_tokenize`, que los deja fuera de la perdida."
 )
 
 
-def dpo_example(row: dict[str, Any]) -> dict[str, Any]:
-    """Fila de dpo.jsonl en el formato conversacional de TRL.
+def has_tool_messages(row: dict[str, Any]) -> bool:
+    return any(m.get("role") == "tool" for side in ("chosen", "rejected") for m in row[side])
 
-    Rechaza los pares con mensajes `tool` (`TOOL_DPO_PENDING`): es mejor detenerse que
-    entrenar en silencio sobre texto que no genero el modelo.
+
+def dpo_example(row: dict[str, Any]) -> dict[str, Any]:
+    """Fila de dpo.jsonl en el formato conversacional de TRL (pares sin herramienta).
+
+    Rechaza los pares con mensajes `tool` (`TOOL_DPO_PENDING`): con este formato TRL los
+    aprenderia. Esos pares van por `dpo_tokenize`.
     """
-    if any(m.get("role") == "tool" for side in ("chosen", "rejected") for m in row[side]):
+    if has_tool_messages(row):
         raise ValueError(TOOL_DPO_PENDING)
     return {
         "prompt": [{"role": "user", "content": row["prompt"]}],
         "chosen": [dict(m) for m in row["chosen"]],
         "rejected": [dict(m) for m in row["rejected"]],
     }
+
+
+def dpo_tokenize(tokenizer: Any, row: dict[str, Any]) -> dict[str, list[int]]:
+    """Par DPO ya tokenizado, con la mascara de los tokens que entran en la perdida.
+
+    Devuelve `prompt_ids`, `chosen_ids` y `rejected_ids`, que es lo que espera el collator de
+    TRL, mas `chosen_loss_mask` y `rejected_loss_mask`: 1 en los tokens que escribio el
+    modelo (cada mensaje del asistente con su <|im_end|>, como en el SFT) y 0 en los
+    resultados de la herramienta y en las cabeceras de rol. El render es el de la generacion:
+    con el esquema de la herramienta en `tools` (`chat_tools`), y sin mensaje `user` entre
+    rondas, asi que la plantilla conserva el <think> de la primera ronda.
+
+    El prompt termina donde empieza el contenido del primer mensaje del asistente, despues
+    de "<|im_start|>assistant\\n", igual que el prompt con `add_generation_prompt`. Requiere
+    un tokenizer rapido (usa `return_offsets_mapping`).
+    """
+    tools = chat_tools(row["condition"])
+    options = {"tools": tools} if tools else {}
+    prompt = [{"role": "user", "content": row["prompt"]}]
+    output: dict[str, list[int]] = {}
+    for side in ("chosen", "rejected"):
+        if not row[side] or row[side][0].get("role") != "assistant":
+            raise ValueError(f"{side} debe empezar con un mensaje del asistente")
+        rendered = tokenizer.apply_chat_template(prompt + row[side], tokenize=False, **options)
+        spans = assistant_spans(rendered)
+        if not spans:
+            raise ValueError("la plantilla no produjo un mensaje del asistente")
+        encoded = tokenizer(rendered, add_special_tokens=False, return_offsets_mapping=True)
+        ids = list(encoded["input_ids"])
+        offsets = encoded["offset_mapping"]
+        boundary = spans[0][0]
+        cut = sum(1 for start, _ in offsets if start < boundary)
+        if cut >= len(ids) or offsets[cut][0] != boundary:
+            raise ValueError("un token cruza el limite entre el prompt y la respuesta")
+        flags = [False] * len(ids)
+        for span in spans:
+            flags = [old or new for old, new in zip(flags, label_flags(offsets, span))]
+        if "prompt_ids" in output and output["prompt_ids"] != ids[:cut]:
+            raise ValueError("chosen y rejected no comparten el prompt tokenizado")
+        output["prompt_ids"] = ids[:cut]
+        output[f"{side}_ids"] = ids[cut:]
+        output[f"{side}_loss_mask"] = [int(flag) for flag in flags[cut:]]
+        if not any(flags[cut:]):
+            raise ValueError("ningun token de la respuesta entra en la perdida")
+    return output
+
+
+def loss_mask_rows(
+    examples: Sequence[dict[str, list[int]]], max_length: int | None, truncation_mode: str = "keep_start"
+) -> list[list[int]]:
+    """Mascara de perdida de cada secuencia del lote, en el orden del collator de TRL.
+
+    Primero todas las `chosen` y luego todas las `rejected`, con ceros en el prompt y el mismo
+    corte por `max_length` que aplica `DataCollatorForPreference`. El collator la multiplica
+    por su `completion_mask` (que marca toda la respuesta), sin rellenar.
+    """
+    rows = [
+        [0] * len(example["prompt_ids"]) + list(example[f"{side}_loss_mask"])
+        for side in ("chosen", "rejected")
+        for example in examples
+    ]
+    if max_length is None:
+        return rows
+    if truncation_mode == "keep_start":
+        return [row[:max_length] for row in rows]
+    if truncation_mode == "keep_end":
+        return [row[-max_length:] for row in rows]
+    raise ValueError(f"truncation_mode desconocido: {truncation_mode!r}")
 
 
 # --- Instancias de entrenamiento extra --------------------------------------

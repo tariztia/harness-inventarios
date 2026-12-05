@@ -182,12 +182,80 @@ def test_dpo_en_formato_conversacional():
 
 
 def test_dpo_rechaza_pares_con_mensajes_tool():
-    """TRL calcularia la perdida sobre los resultados de la herramienta: mejor detenerse."""
+    """En el formato conversacional TRL aprenderia los resultados: van por dpo_tokenize."""
     side = [{"role": "assistant", "content": "<tool_call>{}</tool_call>"},
             {"role": "tool", "content": "{}"}, {"role": "assistant", "content": "fin"}]
     row = {"prompt": "pedido", "chosen": side, "rejected": [{"role": "assistant", "content": "mal"}]}
-    with pytest.raises(ValueError, match="tool"):
+    with pytest.raises(ValueError, match="dpo_tokenize"):
         prep.dpo_example(row)
+
+
+class FakeToolTokenizer(FakeTokenizer):
+    """Como FakeTokenizer, pero con un bloque de sistema cuando llega el esquema."""
+
+    def apply_chat_template(self, messages, tokenize=False, add_generation_prompt=False, tools=None):
+        system = f"<|im_start|>system\nesquema {len(tools)}<|im_end|>\n" if tools else ""
+        return system + super().apply_chat_template(messages, tokenize, add_generation_prompt)
+
+
+def tool_pair(final_chosen="bien siete", final_rejected="mal ocho"):
+    def side(final):
+        return [{"role": "assistant", "content": "llama uno"},
+                {"role": "tool", "content": "resultado secreto"},
+                {"role": "assistant", "content": final}]
+    return {"prompt": "pedido de prueba", "condition": "tools",
+            "chosen": side(final_chosen), "rejected": side(final_rejected)}
+
+
+def masked_text(tokenizer, row, side, example):
+    text = tokenizer.apply_chat_template(
+        [{"role": "user", "content": row["prompt"]}] + row[side], tools=prep.chat_tools(row["condition"]))
+    tokens = [m.group() for m in re.finditer(r"\S+|\s+", text)][len(example["prompt_ids"]):]
+    assert len(tokens) == len(example[f"{side}_ids"]) == len(example[f"{side}_loss_mask"])
+    return "".join(t for t, flag in zip(tokens, example[f"{side}_loss_mask"]) if flag)
+
+
+def test_dpo_tokenize_deja_los_resultados_fuera_de_la_perdida():
+    tokenizer, row = FakeToolTokenizer(), tool_pair()
+    example = prep.dpo_tokenize(tokenizer, row)
+    assert masked_text(tokenizer, row, "chosen", example) == "llama uno<|im_end|>bien siete<|im_end|>"
+    assert masked_text(tokenizer, row, "rejected", example) == "llama uno<|im_end|>mal ocho<|im_end|>"
+    # El prompt lleva el esquema y termina en la cabecera del asistente, como al generar.
+    prompt_text = "".join(m.group() for m in re.finditer(
+        r"\S+|\s+", tokenizer.apply_chat_template([{"role": "user", "content": row["prompt"]}],
+                                                    tools=prep.TOOL_SCHEMA)))
+    assert prompt_text.startswith("<|im_start|>system")
+    assert len(example["prompt_ids"]) == len(re.findall(r"\S+|\s+", prompt_text + "<|im_start|>assistant\n"))
+
+
+def test_dpo_tokenize_sin_herramienta_aprende_toda_la_respuesta():
+    tokenizer = FakeToolTokenizer()
+    row = {"prompt": "pedido", "condition": "visible",
+           "chosen": [{"role": "assistant", "content": "bien"}],
+           "rejected": [{"role": "assistant", "content": "mal"}]}
+    example = prep.dpo_tokenize(tokenizer, row)
+    assert masked_text(tokenizer, row, "chosen", example) == "bien<|im_end|>"
+    assert example["chosen_loss_mask"][-1] == 0  # el salto de linea tras <|im_end|>
+
+
+def test_dpo_tokenize_exige_que_la_respuesta_empiece_por_el_asistente():
+    row = tool_pair()
+    row["rejected"] = row["rejected"][1:]
+    with pytest.raises(ValueError, match="rejected"):
+        prep.dpo_tokenize(FakeToolTokenizer(), row)
+
+
+def test_loss_mask_rows_sigue_el_orden_y_el_corte_del_collator():
+    examples = [
+        {"prompt_ids": [1, 2], "chosen_loss_mask": [1, 0, 1], "rejected_loss_mask": [0, 1]},
+        {"prompt_ids": [3], "chosen_loss_mask": [1], "rejected_loss_mask": [1, 1, 0]},
+    ]
+    assert prep.loss_mask_rows(examples, None) == [
+        [0, 0, 1, 0, 1], [0, 1], [0, 0, 0, 1], [0, 1, 1, 0]]
+    assert prep.loss_mask_rows(examples, 3) == [[0, 0, 1], [0, 1], [0, 0, 0], [0, 1, 1]]
+    assert prep.loss_mask_rows(examples, 2, "keep_end") == [[0, 1], [0, 1], [0, 1], [1, 0]]
+    with pytest.raises(ValueError):
+        prep.loss_mask_rows(examples, 2, "otro")
 
 
 # --- Instancias extra --------------------------------------------------------

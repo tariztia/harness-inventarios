@@ -6,14 +6,20 @@ DPO completo sobre los 106 pares:
     python scripts/train_dpo.py --out runs/dpo
 Solo con pares sin herramientas (una sola ronda por respuesta):
     python scripts/train_dpo.py --out runs/dpo_visible --condition visible
+Solo con pares con herramienta (los resultados quedan fuera de la perdida):
+    python scripts/train_dpo.py --out runs/dpo_tools --condition tools --data <dpo.jsonl de K3 + K4>
 
 Usa el DPOTrainer de TRL. El modelo de referencia es el mismo modelo sin el adaptador, asi
 que no hace falta cargar una segunda copia.
 
-Limite conocido: en los pares con herramientas, `chosen` y `rejected` tienen tres mensajes
-(llamadas, resultados, respuesta) y la perdida cubre todos los tokens que siguen al prompt,
-incluido el mensaje con los resultados. Con `--condition visible` cada respuesta es un solo
-mensaje y ese problema no existe, a costa de quedarse con 41 de los 106 pares.
+Pares con herramientas. `chosen` y `rejected` alternan mensajes del asistente con resultados
+de la herramienta (mensajes `tool`). El DPOTrainer de TRL 1.18.2 calcula la perdida sobre todo
+lo que sigue al prompt, resultados incluidos, y no tiene como excluir partes. Si hay pares
+`tools`, este script los tokeniza el mismo (`training_prep.dpo_tokenize`, con el esquema de la
+herramienta como al generar) y usa un collator que multiplica la `completion_mask` de TRL por
+una mascara con 1 solo en los mensajes del asistente. Los resultados quedan en el contexto
+pero no suman log-probabilidad, ni en el modelo ni en la referencia. Sin pares `tools` el
+camino es el de siempre: el formato conversacional de TRL, sin cambios.
 
 Los pares que no caben en --max-length se descartan con --drop-longer en vez de truncarse:
 truncar puede cortar justo el `<answer>` de ambas respuestas y dejar un par sin senal.
@@ -63,6 +69,40 @@ def longest_side(tokenizer, example: dict) -> int:
     return max(sizes)
 
 
+def pair_length(example: dict) -> int:
+    """Tokens de prompt mas respuesta del lado mas largo de un par ya tokenizado."""
+    return len(example["prompt_ids"]) + max(len(example["chosen_ids"]), len(example["rejected_ids"]))
+
+
+def masked_classes():
+    """Collator y trainer que dejan los mensajes `tool` fuera de la perdida (ver el docstring)."""
+    import torch
+    from trl import DPOTrainer
+    from trl.trainer.dpo_trainer import DataCollatorForPreference
+
+    class ToolMaskedCollator(DataCollatorForPreference):
+        def torch_call(self, examples):
+            output = super().torch_call(examples)
+            rows = prep.loss_mask_rows(examples, self.max_length, self.truncation_mode)
+            mask = torch.zeros_like(output["completion_mask"])
+            for index, row in enumerate(rows):
+                mask[index, : len(row)] = torch.tensor(row, dtype=mask.dtype)
+            output["completion_mask"] = output["completion_mask"] * mask
+            return output
+
+    class ToolMaskedDPOTrainer(DPOTrainer):
+        def _prepare_dataset(self, dataset, processing_class, args, dataset_name):
+            return dataset  # ya viene tokenizado por dpo_tokenize
+
+        def _set_signature_columns_if_needed(self):
+            super()._set_signature_columns_if_needed()
+            for column in ("chosen_loss_mask", "rejected_loss_mask"):
+                if column not in self._signature_columns:
+                    self._signature_columns.append(column)
+
+    return ToolMaskedCollator, ToolMaskedDPOTrainer
+
+
 def main(argv: list[str] | None = None) -> int:
     args = parse_args(argv)
     from datasets import Dataset
@@ -76,11 +116,19 @@ def main(argv: list[str] | None = None) -> int:
         rows = rows[: args.limit]
     if not rows:
         raise SystemExit("No quedaron pares. Revisa --data, --condition y --difficulties.")
-    examples = [prep.dpo_example(row) for row in rows]
     tokenizer = common.load_tokenizer(args.model)
-    stats = {"pares": len(examples)}
+    # Con un solo par `tools`, todos van por el camino con mascara (en uno visible la mascara
+    # cubre toda la respuesta, igual que TRL).
+    masked = any(prep.has_tool_messages(row) for row in rows)
+    if masked:
+        examples = [prep.dpo_tokenize(tokenizer, row) for row in rows]
+        length = pair_length
+    else:
+        examples = [prep.dpo_example(row) for row in rows]
+        length = lambda example: longest_side(tokenizer, example)  # noqa: E731
+    stats = {"pares": len(examples), "mascara_tool": masked}
     if args.drop_longer:
-        kept = [ex for ex in examples if longest_side(tokenizer, ex) <= args.max_length]
+        kept = [ex for ex in examples if length(ex) <= args.max_length]
         stats["descartados_por_largo"] = len(examples) - len(kept)
         examples = kept
         stats["pares"] = len(examples)
@@ -129,13 +177,26 @@ def main(argv: list[str] | None = None) -> int:
                 control.should_training_stop = True
                 print(f"Se cumplieron {args.max_minutes} minutos: se detiene en el paso {state.global_step}.", flush=True)
 
-    trainer = DPOTrainer(
+    extra = {}
+    trainer_class = DPOTrainer
+    if masked:
+        collator_class, trainer_class = masked_classes()
+        if tokenizer.pad_token_id is None:
+            tokenizer.pad_token = tokenizer.eos_token
+        extra["data_collator"] = collator_class(
+            pad_token_id=tokenizer.pad_token_id,
+            max_length=config.max_length,
+            truncation_mode=config.truncation_mode,
+            pad_to_multiple_of=config.pad_to_multiple_of,
+        )
+    trainer = trainer_class(
         model=model,
         args=config,
         train_dataset=dataset,
         processing_class=tokenizer,
         peft_config=common.lora_config(args),
         callbacks=[StepLog(), TimeLimit()],
+        **extra,
     )
     started = time.time()  # el tiempo cuenta desde aqui, sin la carga del modelo ni la tokenizacion
     trainer.train()
