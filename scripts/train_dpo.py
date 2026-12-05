@@ -6,6 +6,10 @@ DPO completo sobre los 106 pares:
     python scripts/train_dpo.py --out runs/dpo
 Solo con pares sin herramientas (una sola ronda por respuesta):
     python scripts/train_dpo.py --out runs/dpo_visible --condition visible
+DPO despues del SFT (la receta del plan): el adaptador del SFT se funde con el base y el DPO
+entrena un LoRA nuevo sobre ese modelo, que tambien es la referencia:
+    python scripts/train_dpo.py --out runs/dpo_sobre_sft --init-adapter runs/sft/adapter
+Para evaluarlo: run_pilot.py --init-adapter runs/sft/adapter --adapter runs/dpo_sobre_sft/adapter.
 Solo con pares con herramienta (los resultados quedan fuera de la perdida):
     python scripts/train_dpo.py --out runs/dpo_tools --condition tools --data <dpo.jsonl de K3 + K4>
 
@@ -53,6 +57,9 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
     parser.add_argument("--max-length", type=int, default=4096, help="tokens de prompt mas respuesta")
     parser.add_argument("--drop-longer", action="store_true",
                         help="descarta los pares con algun lado mas largo que --max-length en vez de truncarlos")
+    parser.add_argument("--init-adapter", type=Path,
+                        help="adaptador de partida (por ejemplo el del SFT): se funde con --model y el DPO "
+                        "entrena un LoRA nuevo encima; la referencia es ese modelo fundido")
     parser.add_argument("--max-minutes", type=float,
                         help="detiene el entrenamiento tras N minutos de entrenar (sin contar la carga del modelo) y guarda lo hecho")
     return parser.parse_args(argv)
@@ -116,7 +123,18 @@ def main(argv: list[str] | None = None) -> int:
         rows = rows[: args.limit]
     if not rows:
         raise SystemExit("No quedaron pares. Revisa --data, --condition y --difficulties.")
-    tokenizer = common.load_tokenizer(args.model)
+    model_path = args.model
+    if args.init_adapter:
+        # Con el SFT fundido, la referencia del DPO (el modelo sin el LoRA nuevo) es el SFT y
+        # no el base. Si se cargara el adaptador del SFT como entrenable, la referencia
+        # quedaria en el base y el DPO ademas moveria los pesos del SFT.
+        from inventory_harness.backends import adapter_digest, merge_adapter, merged_model_dir
+
+        dtype = common.model_dtype()
+        model_path = merge_adapter(args.model, args.init_adapter, merged_model_dir(args.init_adapter, dtype=dtype),
+                                   torch_dtype=dtype)
+        print(f"Adaptador inicial fundido en {model_path}", flush=True)
+    tokenizer = common.load_tokenizer(model_path)
     # Con un solo par `tools`, todos van por el camino con mascara (en uno visible la mascara
     # cubre toda la respuesta, igual que TRL).
     masked = any(prep.has_tool_messages(row) for row in rows)
@@ -137,7 +155,7 @@ def main(argv: list[str] | None = None) -> int:
     dataset = Dataset.from_list(examples)
     print(f"DPO: {stats}", flush=True)
 
-    model = common.load_model(args.model)
+    model = common.load_model(model_path)
     config = DPOConfig(
         output_dir=str(args.out / "trainer"),
         num_train_epochs=args.epochs,
@@ -206,6 +224,10 @@ def main(argv: list[str] | None = None) -> int:
     common.save_log_history(args.out, trainer.state.log_history)
     common.write_manifest(args.out, "dpo", args, {
         "datos": {"archivo": str(args.data), "sha256": common.file_sha256(args.data), **stats},
+        "adaptador_inicial": None if not args.init_adapter else {
+            "ruta": str(args.init_adapter), "sha256": adapter_digest(args.init_adapter),
+            "fundido_en": model_path,
+        },
         "pasos": trainer.state.global_step,
         "detenido_por_tiempo": bool(stopped_by_time),
     })

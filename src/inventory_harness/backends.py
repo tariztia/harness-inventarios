@@ -70,16 +70,35 @@ def adapter_digest(adapter: str | Path) -> str:
     return digest.hexdigest()
 
 
+def merged_model_dir(adapter: str | Path, on: str | Path | None = None, dtype: Any = "auto") -> Path:
+    """Carpeta del modelo fundido con `adapter` (y antes con `on`, si lo hay), en `dtype`.
+
+    Una por adaptador, o por par de adaptadores: un DPO entrenado sobre un SFT se funde sobre
+    ese SFT ya fundido. La precision va en el nombre para que un entrenamiento y una
+    evaluacion que corren a la vez no escriban la misma carpeta. MERGED_DIR cambia la raiz.
+    """
+    import os
+
+    root = Path(os.environ.get("MERGED_DIR", "/tmp/inventory_harness_fundidos"))
+    name = adapter_digest(adapter)[:16]
+    if on is not None:
+        name += f"_sobre_{adapter_digest(on)[:16]}"
+    if dtype not in (None, "auto"):
+        name += "_" + str(dtype).removeprefix("torch.")
+    return root / name
+
+
 def merge_adapter(model_id: str, adapter: str | Path, out_dir: str | Path, torch_dtype: Any = "auto") -> str:
     """Funde un adaptador LoRA con su modelo base y guarda el resultado para vLLM.
 
     vLLM carga un modelo desde una carpeta y no aplica el adaptador por su cuenta (sin
     `enable_lora`). Se funde igual que en HFBackend (`merge_and_unload`), en CPU y en float32,
     y se guarda en `torch_dtype` con el tokenizer del modelo base. `merged_from.json` registra
-    de donde salio: si coincide, la carpeta se reutiliza sin volver a fundir.
+    de donde salio y en que precision: si coincide, la carpeta se reutiliza sin volver a fundir.
+    `model_id` puede ser otra carpeta fundida (un DPO entrenado sobre el SFT).
     """
     out = Path(out_dir)
-    origin = {"model_id": model_id, "adapter_sha256": adapter_digest(adapter)}
+    origin = {"model_id": str(model_id), "adapter_sha256": adapter_digest(adapter), "dtype": str(torch_dtype)}
     marker = out / "merged_from.json"
     if marker.is_file() and json.loads(marker.read_text(encoding="utf-8")) == origin:
         return str(out)

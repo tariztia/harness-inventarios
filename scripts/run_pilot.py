@@ -59,6 +59,9 @@ STAGES: dict[str, dict[str, Any]] = {
     # Medicion de un modelo entrenado: las mismas 90 instancias de eval y las 5 muestras de la
     # linea base de Qwen3-1.7B, para comparar. (`piloto` usa 40 por celda salvo --n-per-cell 10.)
     "eval_final": {"base_seed": 2026, "split": "eval", "n_per_cell": 10, "n_samples": 5},
+    # Lo mismo sobre `test`, la particion reservada: se mide una sola vez, con todo congelado.
+    # Trae las plantillas de pedido reservadas, que train y eval nunca vieron.
+    "test_final": {"base_seed": 2026, "split": "test", "n_per_cell": 10, "n_samples": 5},
 }
 DEFAULT_BATCH_SIZE = {TARGET_MODEL: 16, LLAMA_MODEL: 16, LARGE_MODEL: 8}
 FALLBACK_BATCH_SIZE = 16
@@ -136,13 +139,17 @@ def supports_thinking(model: str) -> bool:
 
 
 def expand_variants(
-    models: list[str], thinking: str, adapter: str | None = None, adapter_name: str | None = None
+    models: list[str], thinking: str, adapter: str | None = None, adapter_name: str | None = None,
+    init_adapter: str | None = None,
 ) -> tuple[list[dict[str, Any]], list[str]]:
     """Una variante por modelo y modo. Cada una tiene su etiqueta, y por tanto sus claves.
 
     Con `adapter` (un adaptador LoRA) la etiqueta lleva `+lora:<adapter_name>`, para que sus
-    rollouts no se confundan con los del modelo base.
+    rollouts no se confundan con los del modelo base. Con `init_adapter` (el adaptador sobre
+    el que se entreno `adapter`, por ejemplo el SFT de un DPO) va antes `+lora:<su carpeta>`.
     """
+    if init_adapter and not adapter:
+        raise ValueError("init_adapter va con adapter: es el adaptador sobre el que se entreno")
     variants: list[dict[str, Any]] = []
     notes: list[str] = []
     for model in models:
@@ -152,9 +159,12 @@ def expand_variants(
             modes = [False]
         for enabled in modes:
             label = f"{model}+think" if enabled else model
+            if init_adapter:
+                label += f"+lora:{Path(init_adapter).parent.name}"
             if adapter:
                 label += f"+lora:{adapter_name or Path(adapter).parent.name}"
-            variants.append({"model": model, "thinking": enabled, "label": label, "adapter": adapter})
+            variants.append({"model": model, "thinking": enabled, "label": label, "adapter": adapter,
+                             "init_adapter": init_adapter})
     return variants, notes
 
 
@@ -288,6 +298,11 @@ def build_gen_config(args: argparse.Namespace, variant: dict[str, Any], batch_si
         # Solo si no es HF: las carpetas anteriores no traen la clave y se siguen
         # reanudando. Asi una carpeta hecha con HF rechaza reanudarse con vLLM.
         config["backend"] = args.backend
+    if variant.get("init_adapter"):
+        # Clave nueva solo cuando se usa: las carpetas anteriores no cambian.
+        from inventory_harness.backends import adapter_digest
+
+        config["init_adapter_sha256"] = adapter_digest(variant["init_adapter"])
     if variant.get("adapter") and args.backend != "hf":
         # Con vLLM el adaptador se funde aparte: su huella evita reanudar una carpeta con
         # otro adaptador que lleve el mismo nombre.
@@ -380,14 +395,6 @@ def vllm_dtype(model: str) -> str:
     return {torch.float16: "float16", torch.float32: "float32"}.get(dtype, "auto")
 
 
-def merged_dir(adapter: str | Path) -> Path:
-    """Carpeta del modelo fundido con `adapter`, una por adaptador. MERGED_DIR la cambia."""
-    from inventory_harness.backends import adapter_digest
-
-    root = Path(os.environ.get("MERGED_DIR", "/tmp/inventory_harness_fundidos"))
-    return root / adapter_digest(adapter)[:16]
-
-
 def make_backend(
     variant: dict[str, Any],
     dry_run: bool,
@@ -395,18 +402,33 @@ def make_backend(
     backend: str = "hf",
     vllm_options: dict[str, Any] | None = None,
 ) -> Any:
-    from inventory_harness.backends import HFBackend, ScriptedBackend, VLLMBackend, merge_adapter
+    from inventory_harness.backends import (
+        HFBackend,
+        ScriptedBackend,
+        VLLMBackend,
+        merge_adapter,
+        merged_model_dir,
+    )
 
     if dry_run:
         return ScriptedBackend(scripted_policy(instances), name=variant["label"])
+    base_path = variant["model"]
+    init = variant.get("init_adapter")
+    if init:
+        # El adaptador se entreno sobre `init` ya fundido (train_dpo.py --init-adapter): se
+        # evalua sobre el mismo modelo, con cualquier backend.
+        dtype = choose_dtype(variant["model"])
+        base_path = merge_adapter(variant["model"], init, merged_model_dir(init, dtype=dtype), torch_dtype=dtype)
+        print(f"[{variant['label']}] adaptador inicial fundido en {base_path}", flush=True)
     if backend == "vllm":
-        model_path = variant["model"]
+        model_path = base_path
         if variant.get("adapter"):
             # vLLM no aplica el adaptador: se funde con el base y se carga esa carpeta. Sin
             # esto se mediria el modelo base con la etiqueta del adaptador.
+            dtype = choose_dtype(variant["model"])
             model_path = merge_adapter(
-                variant["model"], variant["adapter"], merged_dir(variant["adapter"]),
-                torch_dtype=choose_dtype(variant["model"]),
+                base_path, variant["adapter"], merged_model_dir(variant["adapter"], on=init, dtype=dtype),
+                torch_dtype=dtype,
             )
             print(f"[{variant['label']}] adaptador fundido en {model_path}", flush=True)
         options = dict(vllm_options or {})
@@ -420,7 +442,7 @@ def make_backend(
             model_path, name=variant["label"], dtype=vllm_dtype(variant["model"]), **options
         )
     return HFBackend(
-        variant["model"],
+        base_path,
         name=variant["label"],
         torch_dtype=choose_dtype(variant["model"]),
         model_kwargs=quantization_kwargs(variant["model"]),
@@ -545,6 +567,9 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
                         help="JSON de scripts/pending_prompts.py: solo esos pares (instancia, condicion)")
     parser.add_argument("--adapter", type=Path,
                         help="adaptador LoRA de scripts/train_*.py; se mide el modelo base mas ese adaptador")
+    parser.add_argument("--init-adapter", type=Path,
+                        help="adaptador sobre el que se entreno --adapter (train_dpo.py --init-adapter, "
+                        "por ejemplo el SFT): se funde con el base antes de aplicar --adapter")
     parser.add_argument("--adapter-name",
                         help="nombre del adaptador en la etiqueta (por omision, el de la carpeta que lo contiene)")
     return parser.parse_args(argv)
@@ -586,9 +611,12 @@ def main(argv: list[str] | None = None) -> int:
     allowed = load_only(args.only, instances) if args.only else None
     if args.adapter and len(args.models) != 1:
         raise SystemExit("--adapter se aplica a un solo modelo: usa --models <modelo base>.")
+    if args.init_adapter and not args.adapter:
+        raise SystemExit("--init-adapter va con --adapter: es el adaptador sobre el que se entreno.")
     variants, notes = expand_variants(
         list(args.models), args.thinking,
         adapter=str(args.adapter) if args.adapter else None, adapter_name=args.adapter_name,
+        init_adapter=str(args.init_adapter) if args.init_adapter else None,
     )
     for note in notes:
         print(note, flush=True)
