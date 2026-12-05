@@ -421,7 +421,8 @@ def test_stages_use_distinct_data():
     assert run_pilot.STAGES["exploracion"]["base_seed"] == 11
     assert run_pilot.STAGES["piloto"]["base_seed"] == 2026
     assert run_pilot.STAGES["piloto"]["split"] == "eval"
-    assert "test" not in {stage["split"] for stage in run_pilot.STAGES.values()}
+    # `test` es la particion reservada: solo la toca la medicion final, nunca la calibracion.
+    assert {name for name, stage in run_pilot.STAGES.items() if stage["split"] == "test"} == {"test_final"}
     explore = run_pilot.build_dataset("train", 5, 11)
     pilot = run_pilot.build_dataset("eval", 40, 2026)
     assert (len(explore), len(pilot)) == (45, 360)
