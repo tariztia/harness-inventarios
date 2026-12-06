@@ -1,0 +1,3550 @@
+{
+  "k": 5,
+  "carpeta": "results/peteroa_e3/eval_sft_todo_grpo",
+  "archivos": [
+    "rollouts_Qwen_Qwen3-1.7B+think+lora_sft_todo_grpo.jsonl"
+  ],
+  "problemas_de_carga": {
+    "linea_final_truncada": 0,
+    "lineas_corruptas": 0,
+    "filas_sin_campos_requeridos": 0,
+    "duplicados_descartados": 0
+  },
+  "manifest": {
+    "stage": "eval_final",
+    "dry_run": false,
+    "dataset": {
+      "split": "eval",
+      "n_per_cell": 10,
+      "base_seed": 2026,
+      "fingerprint": "efb77852b9c86edc5c478be0de30fa11515d288e272a6cf09f624c3bd0453e5b"
+    },
+    "n_samples": 5,
+    "limit": null,
+    "shard": null,
+    "backend": "vllm",
+    "conditions": [
+      "tools",
+      "visible"
+    ],
+    "only": null,
+    "seeds": {
+      "dataset": 2026,
+      "generation": 2026
+    },
+    "entorno": {
+      "python": "3.12.3",
+      "plataforma": "Linux-6.8.0-124-generic-x86_64-with-glibc2.39",
+      "torch": "2.14.0+cu130",
+      "transformers": "5.22.2",
+      "gpu": "NVIDIA H100 80GB HBM3",
+      "vllm": "0.34.0"
+    },
+    "code_hash": "e666dea83780d165",
+    "git_commit": null,
+    "created_at": "2026-12-06T03:03:33+00:00",
+    "gen_configs": {
+      "Qwen/Qwen3-1.7B+think+lora:sft_todo_grpo": {
+        "model": "Qwen/Qwen3-1.7B+think+lora:sft_todo_grpo",
+        "model_id": "Qwen/Qwen3-1.7B",
+        "enable_thinking": true,
+        "max_new_tokens": 4096,
+        "do_sample": true,
+        "temperature": 0.7,
+        "top_p": 0.95,
+        "top_k": 50,
+        "repetition_penalty": 1.0,
+        "seed": 2026,
+        "batch_size": 64,
+        "backend": "vllm",
+        "adapter_sha256": "ce1e8d1c04edffd383f640887433fadd3655bcb39fc89e33705c1b173b64031d",
+        "tool_format": "qwen3_nativo"
+      }
+    },
+    "modelos": {
+      "Qwen/Qwen3-1.7B+think+lora:sft_todo_grpo": {
+        "estado": "completo",
+        "error": null,
+        "esperados": 900,
+        "hechos": 900,
+        "segundos_por_rollout": 0.325,
+        "errores_internos": 0
+      }
+    },
+    "notas": [],
+    "updated_at": "2026-12-06T03:09:57+00:00"
+  },
+  "aviso_baselines": null,
+  "grupos": [
+    {
+      "model": "Qwen/Qwen3-1.7B+think+lora:sft_todo_grpo",
+      "condition": "tools",
+      "family": "availability",
+      "difficulty": "easy",
+      "n_instancias": 10,
+      "n_muestras": 50,
+      "tasa_media_muestra": {
+        "aciertos": 46,
+        "n": 50,
+        "tasa": 0.92
+      },
+      "incompletas": {
+        "k=1": {
+          "n": 0,
+          "instancias": []
+        },
+        "k=5": {
+          "n": 0,
+          "instancias": []
+        }
+      },
+      "pass@1": {
+        "aciertos": 10,
+        "n": 10,
+        "tasa": 1.0,
+        "ic95": [
+          0.7224672001371107,
+          1.0
+        ]
+      },
+      "pass@1_insesgado": {
+        "tasa": 0.9199999999999999,
+        "n": 10,
+        "aciertos_esperados": 9.2,
+        "ic95": [
+          0.8559878443152624,
+          0.9840121556847374
+        ]
+      },
+      "pass@5": {
+        "aciertos": 10,
+        "n": 10,
+        "tasa": 1.0,
+        "ic95": [
+          0.7224672001371107,
+          1.0
+        ]
+      },
+      "pass@5_insesgado": {
+        "tasa": 1.0,
+        "n": 10,
+        "aciertos_esperados": 10.0,
+        "ic95": [
+          0.7224672001371107,
+          1.0
+        ]
+      },
+      "valid_tool_call": {
+        "si": 49,
+        "n": 50
+      },
+      "correct_tool_arguments": {
+        "si": 49,
+        "n": 50
+      },
+      "retrieved_required_data": {
+        "si": 49,
+        "n": 50
+      },
+      "forged_observation": {
+        "si": 0,
+        "n": 50
+      },
+      "tool_limit_exceeded": {
+        "si": 3,
+        "n": 50
+      },
+      "parser_error": {
+        "si": 3,
+        "n": 50
+      },
+      "contradictory_answer": {
+        "si": 0,
+        "n": 50
+      },
+      "correct_final_answer": {
+        "si": 46,
+        "n": 50
+      },
+      "correcta_sin_recompensa": {
+        "si": 0,
+        "n": 50
+      },
+      "error_types": {
+        "ok": 46,
+        "tool_limit_exceeded": 3,
+        "wrong_value": 1
+      },
+      "tope_de_tokens": {
+        "si": 0,
+        "n": 50
+      },
+      "fallos": {
+        "n": 4,
+        "por_tope_de_tokens": 0,
+        "otros": 4,
+        "muestras": 50
+      },
+      "uso": {
+        "tokens_nuevos": 42104.0,
+        "tokens_por_muestra": 842.08,
+        "segundos": 19.47450000000001,
+        "segundos_por_muestra": 0.38949000000000017
+      }
+    },
+    {
+      "model": "Qwen/Qwen3-1.7B+think+lora:sft_todo_grpo",
+      "condition": "tools",
+      "family": "availability",
+      "difficulty": "medium",
+      "n_instancias": 10,
+      "n_muestras": 50,
+      "tasa_media_muestra": {
+        "aciertos": 48,
+        "n": 50,
+        "tasa": 0.96
+      },
+      "incompletas": {
+        "k=1": {
+          "n": 0,
+          "instancias": []
+        },
+        "k=5": {
+          "n": 0,
+          "instancias": []
+        }
+      },
+      "pass@1": {
+        "aciertos": 10,
+        "n": 10,
+        "tasa": 1.0,
+        "ic95": [
+          0.7224672001371107,
+          1.0
+        ]
+      },
+      "pass@1_insesgado": {
+        "tasa": 0.96,
+        "n": 10,
+        "aciertos_esperados": 9.6,
+        "ic95": [
+          0.9077342937455986,
+          1.0
+        ]
+      },
+      "pass@5": {
+        "aciertos": 10,
+        "n": 10,
+        "tasa": 1.0,
+        "ic95": [
+          0.7224672001371107,
+          1.0
+        ]
+      },
+      "pass@5_insesgado": {
+        "tasa": 1.0,
+        "n": 10,
+        "aciertos_esperados": 10.0,
+        "ic95": [
+          0.7224672001371107,
+          1.0
+        ]
+      },
+      "valid_tool_call": {
+        "si": 49,
+        "n": 50
+      },
+      "correct_tool_arguments": {
+        "si": 49,
+        "n": 50
+      },
+      "retrieved_required_data": {
+        "si": 49,
+        "n": 50
+      },
+      "forged_observation": {
+        "si": 0,
+        "n": 50
+      },
+      "tool_limit_exceeded": {
+        "si": 1,
+        "n": 50
+      },
+      "parser_error": {
+        "si": 1,
+        "n": 50
+      },
+      "contradictory_answer": {
+        "si": 0,
+        "n": 50
+      },
+      "correct_final_answer": {
+        "si": 48,
+        "n": 50
+      },
+      "correcta_sin_recompensa": {
+        "si": 0,
+        "n": 50
+      },
+      "error_types": {
+        "ok": 48,
+        "wrong_value": 1,
+        "tool_limit_exceeded": 1
+      },
+      "tope_de_tokens": {
+        "si": 0,
+        "n": 50
+      },
+      "fallos": {
+        "n": 2,
+        "por_tope_de_tokens": 0,
+        "otros": 2,
+        "muestras": 50
+      },
+      "uso": {
+        "tokens_nuevos": 49769.0,
+        "tokens_por_muestra": 995.38,
+        "segundos": 19.14060000000001,
+        "segundos_por_muestra": 0.3828120000000002
+      }
+    },
+    {
+      "model": "Qwen/Qwen3-1.7B+think+lora:sft_todo_grpo",
+      "condition": "tools",
+      "family": "availability",
+      "difficulty": "hard",
+      "n_instancias": 10,
+      "n_muestras": 50,
+      "tasa_media_muestra": {
+        "aciertos": 44,
+        "n": 50,
+        "tasa": 0.88
+      },
+      "incompletas": {
+        "k=1": {
+          "n": 0,
+          "instancias": []
+        },
+        "k=5": {
+          "n": 0,
+          "instancias": []
+        }
+      },
+      "pass@1": {
+        "aciertos": 8,
+        "n": 10,
+        "tasa": 0.8,
+        "ic95": [
+          0.49016247153664183,
+          0.9433178485456247
+        ]
+      },
+      "pass@1_insesgado": {
+        "tasa": 0.8799999999999999,
+        "n": 10,
+        "aciertos_esperados": 8.799999999999999,
+        "ic95": [
+          0.7602442224194391,
+          0.9997557775805607
+        ]
+      },
+      "pass@5": {
+        "aciertos": 10,
+        "n": 10,
+        "tasa": 1.0,
+        "ic95": [
+          0.7224672001371107,
+          1.0
+        ]
+      },
+      "pass@5_insesgado": {
+        "tasa": 1.0,
+        "n": 10,
+        "aciertos_esperados": 10.0,
+        "ic95": [
+          0.7224672001371107,
+          1.0
+        ]
+      },
+      "valid_tool_call": {
+        "si": 46,
+        "n": 50
+      },
+      "correct_tool_arguments": {
+        "si": 46,
+        "n": 50
+      },
+      "retrieved_required_data": {
+        "si": 47,
+        "n": 50
+      },
+      "forged_observation": {
+        "si": 0,
+        "n": 50
+      },
+      "tool_limit_exceeded": {
+        "si": 0,
+        "n": 50
+      },
+      "parser_error": {
+        "si": 2,
+        "n": 50
+      },
+      "contradictory_answer": {
+        "si": 0,
+        "n": 50
+      },
+      "correct_final_answer": {
+        "si": 45,
+        "n": 50
+      },
+      "correcta_sin_recompensa": {
+        "si": 1,
+        "n": 50
+      },
+      "error_types": {
+        "ok": 44,
+        "wrong_value": 3,
+        "no_answer_block": 2,
+        "missing_evidence": 1
+      },
+      "tope_de_tokens": {
+        "si": 0,
+        "n": 50
+      },
+      "fallos": {
+        "n": 6,
+        "por_tope_de_tokens": 0,
+        "otros": 6,
+        "muestras": 50
+      },
+      "uso": {
+        "tokens_nuevos": 72227.0,
+        "tokens_por_muestra": 1444.54,
+        "segundos": 18.586400000000012,
+        "segundos_por_muestra": 0.3717280000000002
+      }
+    },
+    {
+      "model": "Qwen/Qwen3-1.7B+think+lora:sft_todo_grpo",
+      "condition": "tools",
+      "family": "selection",
+      "difficulty": "easy",
+      "n_instancias": 10,
+      "n_muestras": 50,
+      "tasa_media_muestra": {
+        "aciertos": 35,
+        "n": 50,
+        "tasa": 0.7
+      },
+      "incompletas": {
+        "k=1": {
+          "n": 0,
+          "instancias": []
+        },
+        "k=5": {
+          "n": 0,
+          "instancias": []
+        }
+      },
+      "pass@1": {
+        "aciertos": 7,
+        "n": 10,
+        "tasa": 0.7,
+        "ic95": [
+          0.39677814746114537,
+          0.8922087325936989
+        ]
+      },
+      "pass@1_insesgado": {
+        "tasa": 0.7,
+        "n": 10,
+        "aciertos_esperados": 7.0,
+        "ic95": [
+          0.5661089703157604,
+          0.8338910296842396
+        ]
+      },
+      "pass@5": {
+        "aciertos": 10,
+        "n": 10,
+        "tasa": 1.0,
+        "ic95": [
+          0.7224672001371107,
+          1.0
+        ]
+      },
+      "pass@5_insesgado": {
+        "tasa": 1.0,
+        "n": 10,
+        "aciertos_esperados": 10.0,
+        "ic95": [
+          0.7224672001371107,
+          1.0
+        ]
+      },
+      "valid_tool_call": {
+        "si": 47,
+        "n": 50
+      },
+      "correct_tool_arguments": {
+        "si": 43,
+        "n": 50
+      },
+      "retrieved_required_data": {
+        "si": 44,
+        "n": 50
+      },
+      "forged_observation": {
+        "si": 0,
+        "n": 50
+      },
+      "tool_limit_exceeded": {
+        "si": 11,
+        "n": 50
+      },
+      "parser_error": {
+        "si": 12,
+        "n": 50
+      },
+      "contradictory_answer": {
+        "si": 0,
+        "n": 50
+      },
+      "correct_final_answer": {
+        "si": 35,
+        "n": 50
+      },
+      "correcta_sin_recompensa": {
+        "si": 0,
+        "n": 50
+      },
+      "error_types": {
+        "ok": 35,
+        "tool_limit_exceeded": 11,
+        "wrong_value": 3,
+        "no_answer_block": 1
+      },
+      "tope_de_tokens": {
+        "si": 1,
+        "n": 50
+      },
+      "fallos": {
+        "n": 15,
+        "por_tope_de_tokens": 1,
+        "otros": 14,
+        "muestras": 50
+      },
+      "uso": {
+        "tokens_nuevos": 97842.0,
+        "tokens_por_muestra": 1956.84,
+        "segundos": 24.76220000000001,
+        "segundos_por_muestra": 0.49524400000000024
+      }
+    },
+    {
+      "model": "Qwen/Qwen3-1.7B+think+lora:sft_todo_grpo",
+      "condition": "tools",
+      "family": "selection",
+      "difficulty": "medium",
+      "n_instancias": 10,
+      "n_muestras": 50,
+      "tasa_media_muestra": {
+        "aciertos": 18,
+        "n": 50,
+        "tasa": 0.36
+      },
+      "incompletas": {
+        "k=1": {
+          "n": 0,
+          "instancias": []
+        },
+        "k=5": {
+          "n": 0,
+          "instancias": []
+        }
+      },
+      "pass@1": {
+        "aciertos": 2,
+        "n": 10,
+        "tasa": 0.2,
+        "ic95": [
+          0.05668215145437519,
+          0.5098375284633583
+        ]
+      },
+      "pass@1_insesgado": {
+        "tasa": 0.36,
+        "n": 10,
+        "aciertos_esperados": 3.5999999999999996,
+        "ic95": [
+          0.20762059054023496,
+          0.512379409459765
+        ]
+      },
+      "pass@5": {
+        "aciertos": 9,
+        "n": 10,
+        "tasa": 0.9,
+        "ic95": [
+          0.5958499732047615,
+          0.9821237869049271
+        ]
+      },
+      "pass@5_insesgado": {
+        "tasa": 0.9,
+        "n": 10,
+        "aciertos_esperados": 9.0,
+        "ic95": [
+          0.7040036015459946,
+          1.0
+        ]
+      },
+      "valid_tool_call": {
+        "si": 33,
+        "n": 50
+      },
+      "correct_tool_arguments": {
+        "si": 33,
+        "n": 50
+      },
+      "retrieved_required_data": {
+        "si": 33,
+        "n": 50
+      },
+      "forged_observation": {
+        "si": 0,
+        "n": 50
+      },
+      "tool_limit_exceeded": {
+        "si": 15,
+        "n": 50
+      },
+      "parser_error": {
+        "si": 15,
+        "n": 50
+      },
+      "contradictory_answer": {
+        "si": 0,
+        "n": 50
+      },
+      "correct_final_answer": {
+        "si": 19,
+        "n": 50
+      },
+      "correcta_sin_recompensa": {
+        "si": 1,
+        "n": 50
+      },
+      "error_types": {
+        "ok": 18,
+        "wrong_value": 16,
+        "tool_limit_exceeded": 15,
+        "missing_evidence": 1
+      },
+      "tope_de_tokens": {
+        "si": 0,
+        "n": 50
+      },
+      "fallos": {
+        "n": 32,
+        "por_tope_de_tokens": 0,
+        "otros": 32,
+        "muestras": 50
+      },
+      "uso": {
+        "tokens_nuevos": 123250.0,
+        "tokens_por_muestra": 2465.0,
+        "segundos": 22.21800000000001,
+        "segundos_por_muestra": 0.4443600000000002
+      }
+    },
+    {
+      "model": "Qwen/Qwen3-1.7B+think+lora:sft_todo_grpo",
+      "condition": "tools",
+      "family": "selection",
+      "difficulty": "hard",
+      "n_instancias": 10,
+      "n_muestras": 50,
+      "tasa_media_muestra": {
+        "aciertos": 5,
+        "n": 50,
+        "tasa": 0.1
+      },
+      "incompletas": {
+        "k=1": {
+          "n": 0,
+          "instancias": []
+        },
+        "k=5": {
+          "n": 0,
+          "instancias": []
+        }
+      },
+      "pass@1": {
+        "aciertos": 1,
+        "n": 10,
+        "tasa": 0.1,
+        "ic95": [
+          0.017876213095072896,
+          0.4041500267952385
+        ]
+      },
+      "pass@1_insesgado": {
+        "tasa": 0.1,
+        "n": 10,
+        "aciertos_esperados": 1.0,
+        "ic95": [
+          0.0,
+          0.20534489880496104
+        ]
+      },
+      "pass@5": {
+        "aciertos": 3,
+        "n": 10,
+        "tasa": 0.3,
+        "ic95": [
+          0.10779126740630099,
+          0.6032218525388546
+        ]
+      },
+      "pass@5_insesgado": {
+        "tasa": 0.3,
+        "n": 10,
+        "aciertos_esperados": 3.0,
+        "ic95": [
+          0.0006105560485982209,
+          0.5993894439514018
+        ]
+      },
+      "valid_tool_call": {
+        "si": 28,
+        "n": 50
+      },
+      "correct_tool_arguments": {
+        "si": 28,
+        "n": 50
+      },
+      "retrieved_required_data": {
+        "si": 10,
+        "n": 50
+      },
+      "forged_observation": {
+        "si": 0,
+        "n": 50
+      },
+      "tool_limit_exceeded": {
+        "si": 17,
+        "n": 50
+      },
+      "parser_error": {
+        "si": 23,
+        "n": 50
+      },
+      "contradictory_answer": {
+        "si": 0,
+        "n": 50
+      },
+      "correct_final_answer": {
+        "si": 5,
+        "n": 50
+      },
+      "correcta_sin_recompensa": {
+        "si": 0,
+        "n": 50
+      },
+      "error_types": {
+        "wrong_value": 22,
+        "tool_limit_exceeded": 17,
+        "no_answer_block": 6,
+        "ok": 5
+      },
+      "tope_de_tokens": {
+        "si": 7,
+        "n": 50
+      },
+      "fallos": {
+        "n": 45,
+        "por_tope_de_tokens": 6,
+        "otros": 39,
+        "muestras": 50
+      },
+      "uso": {
+        "tokens_nuevos": 192213.0,
+        "tokens_por_muestra": 3844.26,
+        "segundos": 27.816400000000016,
+        "segundos_por_muestra": 0.5563280000000003
+      }
+    },
+    {
+      "model": "Qwen/Qwen3-1.7B+think+lora:sft_todo_grpo",
+      "condition": "tools",
+      "family": "composition",
+      "difficulty": "easy",
+      "n_instancias": 10,
+      "n_muestras": 50,
+      "tasa_media_muestra": {
+        "aciertos": 6,
+        "n": 50,
+        "tasa": 0.12
+      },
+      "incompletas": {
+        "k=1": {
+          "n": 0,
+          "instancias": []
+        },
+        "k=5": {
+          "n": 0,
+          "instancias": []
+        }
+      },
+      "pass@1": {
+        "aciertos": 0,
+        "n": 10,
+        "tasa": 0.0,
+        "ic95": [
+          0.0,
+          0.2775327998628892
+        ]
+      },
+      "pass@1_insesgado": {
+        "tasa": 0.11999999999999997,
+        "n": 10,
+        "aciertos_esperados": 1.1999999999999997,
+        "ic95": [
+          0.03332713147560944,
+          0.20667286852439049
+        ]
+      },
+      "pass@5": {
+        "aciertos": 5,
+        "n": 10,
+        "tasa": 0.5,
+        "ic95": [
+          0.236593090512564,
+          0.7634069094874361
+        ]
+      },
+      "pass@5_insesgado": {
+        "tasa": 0.5,
+        "n": 10,
+        "aciertos_esperados": 5.0,
+        "ic95": [
+          0.17333933590999095,
+          0.826660664090009
+        ]
+      },
+      "valid_tool_call": {
+        "si": 47,
+        "n": 50
+      },
+      "correct_tool_arguments": {
+        "si": 47,
+        "n": 50
+      },
+      "retrieved_required_data": {
+        "si": 50,
+        "n": 50
+      },
+      "forged_observation": {
+        "si": 0,
+        "n": 50
+      },
+      "tool_limit_exceeded": {
+        "si": 44,
+        "n": 50
+      },
+      "parser_error": {
+        "si": 44,
+        "n": 50
+      },
+      "contradictory_answer": {
+        "si": 0,
+        "n": 50
+      },
+      "correct_final_answer": {
+        "si": 6,
+        "n": 50
+      },
+      "correcta_sin_recompensa": {
+        "si": 0,
+        "n": 50
+      },
+      "error_types": {
+        "tool_limit_exceeded": 44,
+        "ok": 6
+      },
+      "tope_de_tokens": {
+        "si": 0,
+        "n": 50
+      },
+      "fallos": {
+        "n": 44,
+        "por_tope_de_tokens": 0,
+        "otros": 44,
+        "muestras": 50
+      },
+      "uso": {
+        "tokens_nuevos": 84775.0,
+        "tokens_por_muestra": 1695.5,
+        "segundos": 36.50250000000002,
+        "segundos_por_muestra": 0.7300500000000004
+      }
+    },
+    {
+      "model": "Qwen/Qwen3-1.7B+think+lora:sft_todo_grpo",
+      "condition": "tools",
+      "family": "composition",
+      "difficulty": "medium",
+      "n_instancias": 10,
+      "n_muestras": 50,
+      "tasa_media_muestra": {
+        "aciertos": 1,
+        "n": 50,
+        "tasa": 0.02
+      },
+      "incompletas": {
+        "k=1": {
+          "n": 0,
+          "instancias": []
+        },
+        "k=5": {
+          "n": 0,
+          "instancias": []
+        }
+      },
+      "pass@1": {
+        "aciertos": 1,
+        "n": 10,
+        "tasa": 0.1,
+        "ic95": [
+          0.017876213095072896,
+          0.4041500267952385
+        ]
+      },
+      "pass@1_insesgado": {
+        "tasa": 0.019999999999999997,
+        "n": 10,
+        "aciertos_esperados": 0.19999999999999996,
+        "ic95": [
+          0.0,
+          0.05919927969080106
+        ]
+      },
+      "pass@5": {
+        "aciertos": 1,
+        "n": 10,
+        "tasa": 0.1,
+        "ic95": [
+          0.017876213095072896,
+          0.4041500267952385
+        ]
+      },
+      "pass@5_insesgado": {
+        "tasa": 0.1,
+        "n": 10,
+        "aciertos_esperados": 1.0,
+        "ic95": [
+          0.0,
+          0.2959963984540054
+        ]
+      },
+      "valid_tool_call": {
+        "si": 45,
+        "n": 50
+      },
+      "correct_tool_arguments": {
+        "si": 45,
+        "n": 50
+      },
+      "retrieved_required_data": {
+        "si": 37,
+        "n": 50
+      },
+      "forged_observation": {
+        "si": 0,
+        "n": 50
+      },
+      "tool_limit_exceeded": {
+        "si": 40,
+        "n": 50
+      },
+      "parser_error": {
+        "si": 43,
+        "n": 50
+      },
+      "contradictory_answer": {
+        "si": 0,
+        "n": 50
+      },
+      "correct_final_answer": {
+        "si": 1,
+        "n": 50
+      },
+      "correcta_sin_recompensa": {
+        "si": 0,
+        "n": 50
+      },
+      "error_types": {
+        "tool_limit_exceeded": 40,
+        "wrong_value": 6,
+        "no_answer_block": 3,
+        "ok": 1
+      },
+      "tope_de_tokens": {
+        "si": 2,
+        "n": 50
+      },
+      "fallos": {
+        "n": 49,
+        "por_tope_de_tokens": 2,
+        "otros": 47,
+        "muestras": 50
+      },
+      "uso": {
+        "tokens_nuevos": 171385.0,
+        "tokens_por_muestra": 3427.7,
+        "segundos": 34.106100000000005,
+        "segundos_por_muestra": 0.6821220000000001
+      }
+    },
+    {
+      "model": "Qwen/Qwen3-1.7B+think+lora:sft_todo_grpo",
+      "condition": "tools",
+      "family": "composition",
+      "difficulty": "hard",
+      "n_instancias": 10,
+      "n_muestras": 50,
+      "tasa_media_muestra": {
+        "aciertos": 2,
+        "n": 50,
+        "tasa": 0.04
+      },
+      "incompletas": {
+        "k=1": {
+          "n": 0,
+          "instancias": []
+        },
+        "k=5": {
+          "n": 0,
+          "instancias": []
+        }
+      },
+      "pass@1": {
+        "aciertos": 1,
+        "n": 10,
+        "tasa": 0.1,
+        "ic95": [
+          0.017876213095072896,
+          0.4041500267952385
+        ]
+      },
+      "pass@1_insesgado": {
+        "tasa": 0.039999999999999994,
+        "n": 10,
+        "aciertos_esperados": 0.3999999999999999,
+        "ic95": [
+          0.0,
+          0.09226570625440142
+        ]
+      },
+      "pass@5": {
+        "aciertos": 2,
+        "n": 10,
+        "tasa": 0.2,
+        "ic95": [
+          0.05668215145437519,
+          0.5098375284633583
+        ]
+      },
+      "pass@5_insesgado": {
+        "tasa": 0.2,
+        "n": 10,
+        "aciertos_esperados": 2.0,
+        "ic95": [
+          0.0,
+          0.4613285312720073
+        ]
+      },
+      "valid_tool_call": {
+        "si": 38,
+        "n": 50
+      },
+      "correct_tool_arguments": {
+        "si": 38,
+        "n": 50
+      },
+      "retrieved_required_data": {
+        "si": 34,
+        "n": 50
+      },
+      "forged_observation": {
+        "si": 0,
+        "n": 50
+      },
+      "tool_limit_exceeded": {
+        "si": 32,
+        "n": 50
+      },
+      "parser_error": {
+        "si": 42,
+        "n": 50
+      },
+      "contradictory_answer": {
+        "si": 0,
+        "n": 50
+      },
+      "correct_final_answer": {
+        "si": 3,
+        "n": 50
+      },
+      "correcta_sin_recompensa": {
+        "si": 1,
+        "n": 50
+      },
+      "error_types": {
+        "tool_limit_exceeded": 32,
+        "no_answer_block": 9,
+        "wrong_value": 5,
+        "ok": 2,
+        "missing_evidence": 1,
+        "multiple_answer_blocks": 1
+      },
+      "tope_de_tokens": {
+        "si": 11,
+        "n": 50
+      },
+      "fallos": {
+        "n": 48,
+        "por_tope_de_tokens": 11,
+        "otros": 37,
+        "muestras": 50
+      },
+      "uso": {
+        "tokens_nuevos": 241999.0,
+        "tokens_por_muestra": 4839.98,
+        "segundos": 62.42010000000001,
+        "segundos_por_muestra": 1.2484020000000002
+      }
+    },
+    {
+      "model": "Qwen/Qwen3-1.7B+think+lora:sft_todo_grpo",
+      "condition": "visible",
+      "family": "availability",
+      "difficulty": "easy",
+      "n_instancias": 10,
+      "n_muestras": 50,
+      "tasa_media_muestra": {
+        "aciertos": 50,
+        "n": 50,
+        "tasa": 1.0
+      },
+      "incompletas": {
+        "k=1": {
+          "n": 0,
+          "instancias": []
+        },
+        "k=5": {
+          "n": 0,
+          "instancias": []
+        }
+      },
+      "pass@1": {
+        "aciertos": 10,
+        "n": 10,
+        "tasa": 1.0,
+        "ic95": [
+          0.7224672001371107,
+          1.0
+        ]
+      },
+      "pass@1_insesgado": {
+        "tasa": 1.0,
+        "n": 10,
+        "aciertos_esperados": 10.0,
+        "ic95": [
+          0.7224672001371107,
+          1.0
+        ]
+      },
+      "pass@5": {
+        "aciertos": 10,
+        "n": 10,
+        "tasa": 1.0,
+        "ic95": [
+          0.7224672001371107,
+          1.0
+        ]
+      },
+      "pass@5_insesgado": {
+        "tasa": 1.0,
+        "n": 10,
+        "aciertos_esperados": 10.0,
+        "ic95": [
+          0.7224672001371107,
+          1.0
+        ]
+      },
+      "valid_tool_call": {
+        "si": 0,
+        "n": 0
+      },
+      "correct_tool_arguments": {
+        "si": 0,
+        "n": 0
+      },
+      "retrieved_required_data": {
+        "si": 0,
+        "n": 0
+      },
+      "forged_observation": {
+        "si": 0,
+        "n": 0
+      },
+      "tool_limit_exceeded": {
+        "si": 0,
+        "n": 0
+      },
+      "parser_error": {
+        "si": 0,
+        "n": 50
+      },
+      "contradictory_answer": {
+        "si": 0,
+        "n": 50
+      },
+      "correct_final_answer": {
+        "si": 50,
+        "n": 50
+      },
+      "correcta_sin_recompensa": {
+        "si": 0,
+        "n": 50
+      },
+      "error_types": {
+        "ok": 50
+      },
+      "tope_de_tokens": {
+        "si": 0,
+        "n": 50
+      },
+      "fallos": {
+        "n": 0,
+        "por_tope_de_tokens": 0,
+        "otros": 0,
+        "muestras": 50
+      },
+      "uso": {
+        "tokens_nuevos": 18163.0,
+        "tokens_por_muestra": 363.26,
+        "segundos": 4.650999999999997,
+        "segundos_por_muestra": 0.09301999999999994
+      }
+    },
+    {
+      "model": "Qwen/Qwen3-1.7B+think+lora:sft_todo_grpo",
+      "condition": "visible",
+      "family": "availability",
+      "difficulty": "medium",
+      "n_instancias": 10,
+      "n_muestras": 50,
+      "tasa_media_muestra": {
+        "aciertos": 50,
+        "n": 50,
+        "tasa": 1.0
+      },
+      "incompletas": {
+        "k=1": {
+          "n": 0,
+          "instancias": []
+        },
+        "k=5": {
+          "n": 0,
+          "instancias": []
+        }
+      },
+      "pass@1": {
+        "aciertos": 10,
+        "n": 10,
+        "tasa": 1.0,
+        "ic95": [
+          0.7224672001371107,
+          1.0
+        ]
+      },
+      "pass@1_insesgado": {
+        "tasa": 1.0,
+        "n": 10,
+        "aciertos_esperados": 10.0,
+        "ic95": [
+          0.7224672001371107,
+          1.0
+        ]
+      },
+      "pass@5": {
+        "aciertos": 10,
+        "n": 10,
+        "tasa": 1.0,
+        "ic95": [
+          0.7224672001371107,
+          1.0
+        ]
+      },
+      "pass@5_insesgado": {
+        "tasa": 1.0,
+        "n": 10,
+        "aciertos_esperados": 10.0,
+        "ic95": [
+          0.7224672001371107,
+          1.0
+        ]
+      },
+      "valid_tool_call": {
+        "si": 0,
+        "n": 0
+      },
+      "correct_tool_arguments": {
+        "si": 0,
+        "n": 0
+      },
+      "retrieved_required_data": {
+        "si": 0,
+        "n": 0
+      },
+      "forged_observation": {
+        "si": 0,
+        "n": 0
+      },
+      "tool_limit_exceeded": {
+        "si": 0,
+        "n": 0
+      },
+      "parser_error": {
+        "si": 0,
+        "n": 50
+      },
+      "contradictory_answer": {
+        "si": 0,
+        "n": 50
+      },
+      "correct_final_answer": {
+        "si": 50,
+        "n": 50
+      },
+      "correcta_sin_recompensa": {
+        "si": 0,
+        "n": 50
+      },
+      "error_types": {
+        "ok": 50
+      },
+      "tope_de_tokens": {
+        "si": 0,
+        "n": 50
+      },
+      "fallos": {
+        "n": 0,
+        "por_tope_de_tokens": 0,
+        "otros": 0,
+        "muestras": 50
+      },
+      "uso": {
+        "tokens_nuevos": 21756.0,
+        "tokens_por_muestra": 435.12,
+        "segundos": 4.650999999999997,
+        "segundos_por_muestra": 0.09301999999999994
+      }
+    },
+    {
+      "model": "Qwen/Qwen3-1.7B+think+lora:sft_todo_grpo",
+      "condition": "visible",
+      "family": "availability",
+      "difficulty": "hard",
+      "n_instancias": 10,
+      "n_muestras": 50,
+      "tasa_media_muestra": {
+        "aciertos": 47,
+        "n": 50,
+        "tasa": 0.94
+      },
+      "incompletas": {
+        "k=1": {
+          "n": 0,
+          "instancias": []
+        },
+        "k=5": {
+          "n": 0,
+          "instancias": []
+        }
+      },
+      "pass@1": {
+        "aciertos": 10,
+        "n": 10,
+        "tasa": 1.0,
+        "ic95": [
+          0.7224672001371107,
+          1.0
+        ]
+      },
+      "pass@1_insesgado": {
+        "tasa": 0.9400000000000001,
+        "n": 10,
+        "aciertos_esperados": 9.4,
+        "ic95": [
+          0.8563340473739742,
+          1.0
+        ]
+      },
+      "pass@5": {
+        "aciertos": 10,
+        "n": 10,
+        "tasa": 1.0,
+        "ic95": [
+          0.7224672001371107,
+          1.0
+        ]
+      },
+      "pass@5_insesgado": {
+        "tasa": 1.0,
+        "n": 10,
+        "aciertos_esperados": 10.0,
+        "ic95": [
+          0.7224672001371107,
+          1.0
+        ]
+      },
+      "valid_tool_call": {
+        "si": 0,
+        "n": 0
+      },
+      "correct_tool_arguments": {
+        "si": 0,
+        "n": 0
+      },
+      "retrieved_required_data": {
+        "si": 0,
+        "n": 0
+      },
+      "forged_observation": {
+        "si": 0,
+        "n": 0
+      },
+      "tool_limit_exceeded": {
+        "si": 0,
+        "n": 0
+      },
+      "parser_error": {
+        "si": 0,
+        "n": 50
+      },
+      "contradictory_answer": {
+        "si": 0,
+        "n": 50
+      },
+      "correct_final_answer": {
+        "si": 47,
+        "n": 50
+      },
+      "correcta_sin_recompensa": {
+        "si": 0,
+        "n": 50
+      },
+      "error_types": {
+        "ok": 47,
+        "wrong_value": 3
+      },
+      "tope_de_tokens": {
+        "si": 0,
+        "n": 50
+      },
+      "fallos": {
+        "n": 3,
+        "por_tope_de_tokens": 0,
+        "otros": 3,
+        "muestras": 50
+      },
+      "uso": {
+        "tokens_nuevos": 32121.0,
+        "tokens_por_muestra": 642.42,
+        "segundos": 4.650999999999997,
+        "segundos_por_muestra": 0.09301999999999994
+      }
+    },
+    {
+      "model": "Qwen/Qwen3-1.7B+think+lora:sft_todo_grpo",
+      "condition": "visible",
+      "family": "selection",
+      "difficulty": "easy",
+      "n_instancias": 10,
+      "n_muestras": 50,
+      "tasa_media_muestra": {
+        "aciertos": 50,
+        "n": 50,
+        "tasa": 1.0
+      },
+      "incompletas": {
+        "k=1": {
+          "n": 0,
+          "instancias": []
+        },
+        "k=5": {
+          "n": 0,
+          "instancias": []
+        }
+      },
+      "pass@1": {
+        "aciertos": 10,
+        "n": 10,
+        "tasa": 1.0,
+        "ic95": [
+          0.7224672001371107,
+          1.0
+        ]
+      },
+      "pass@1_insesgado": {
+        "tasa": 1.0,
+        "n": 10,
+        "aciertos_esperados": 10.0,
+        "ic95": [
+          0.7224672001371107,
+          1.0
+        ]
+      },
+      "pass@5": {
+        "aciertos": 10,
+        "n": 10,
+        "tasa": 1.0,
+        "ic95": [
+          0.7224672001371107,
+          1.0
+        ]
+      },
+      "pass@5_insesgado": {
+        "tasa": 1.0,
+        "n": 10,
+        "aciertos_esperados": 10.0,
+        "ic95": [
+          0.7224672001371107,
+          1.0
+        ]
+      },
+      "valid_tool_call": {
+        "si": 0,
+        "n": 0
+      },
+      "correct_tool_arguments": {
+        "si": 0,
+        "n": 0
+      },
+      "retrieved_required_data": {
+        "si": 0,
+        "n": 0
+      },
+      "forged_observation": {
+        "si": 0,
+        "n": 0
+      },
+      "tool_limit_exceeded": {
+        "si": 0,
+        "n": 0
+      },
+      "parser_error": {
+        "si": 0,
+        "n": 50
+      },
+      "contradictory_answer": {
+        "si": 0,
+        "n": 50
+      },
+      "correct_final_answer": {
+        "si": 50,
+        "n": 50
+      },
+      "correcta_sin_recompensa": {
+        "si": 0,
+        "n": 50
+      },
+      "error_types": {
+        "ok": 50
+      },
+      "tope_de_tokens": {
+        "si": 0,
+        "n": 50
+      },
+      "fallos": {
+        "n": 0,
+        "por_tope_de_tokens": 0,
+        "otros": 0,
+        "muestras": 50
+      },
+      "uso": {
+        "tokens_nuevos": 31752.0,
+        "tokens_por_muestra": 635.04,
+        "segundos": 4.650999999999997,
+        "segundos_por_muestra": 0.09301999999999994
+      }
+    },
+    {
+      "model": "Qwen/Qwen3-1.7B+think+lora:sft_todo_grpo",
+      "condition": "visible",
+      "family": "selection",
+      "difficulty": "medium",
+      "n_instancias": 10,
+      "n_muestras": 50,
+      "tasa_media_muestra": {
+        "aciertos": 50,
+        "n": 50,
+        "tasa": 1.0
+      },
+      "incompletas": {
+        "k=1": {
+          "n": 0,
+          "instancias": []
+        },
+        "k=5": {
+          "n": 0,
+          "instancias": []
+        }
+      },
+      "pass@1": {
+        "aciertos": 10,
+        "n": 10,
+        "tasa": 1.0,
+        "ic95": [
+          0.7224672001371107,
+          1.0
+        ]
+      },
+      "pass@1_insesgado": {
+        "tasa": 1.0,
+        "n": 10,
+        "aciertos_esperados": 10.0,
+        "ic95": [
+          0.7224672001371107,
+          1.0
+        ]
+      },
+      "pass@5": {
+        "aciertos": 10,
+        "n": 10,
+        "tasa": 1.0,
+        "ic95": [
+          0.7224672001371107,
+          1.0
+        ]
+      },
+      "pass@5_insesgado": {
+        "tasa": 1.0,
+        "n": 10,
+        "aciertos_esperados": 10.0,
+        "ic95": [
+          0.7224672001371107,
+          1.0
+        ]
+      },
+      "valid_tool_call": {
+        "si": 0,
+        "n": 0
+      },
+      "correct_tool_arguments": {
+        "si": 0,
+        "n": 0
+      },
+      "retrieved_required_data": {
+        "si": 0,
+        "n": 0
+      },
+      "forged_observation": {
+        "si": 0,
+        "n": 0
+      },
+      "tool_limit_exceeded": {
+        "si": 0,
+        "n": 0
+      },
+      "parser_error": {
+        "si": 0,
+        "n": 50
+      },
+      "contradictory_answer": {
+        "si": 0,
+        "n": 50
+      },
+      "correct_final_answer": {
+        "si": 50,
+        "n": 50
+      },
+      "correcta_sin_recompensa": {
+        "si": 0,
+        "n": 50
+      },
+      "error_types": {
+        "ok": 50
+      },
+      "tope_de_tokens": {
+        "si": 0,
+        "n": 50
+      },
+      "fallos": {
+        "n": 0,
+        "por_tope_de_tokens": 0,
+        "otros": 0,
+        "muestras": 50
+      },
+      "uso": {
+        "tokens_nuevos": 52195.0,
+        "tokens_por_muestra": 1043.9,
+        "segundos": 4.650999999999997,
+        "segundos_por_muestra": 0.09301999999999994
+      }
+    },
+    {
+      "model": "Qwen/Qwen3-1.7B+think+lora:sft_todo_grpo",
+      "condition": "visible",
+      "family": "selection",
+      "difficulty": "hard",
+      "n_instancias": 10,
+      "n_muestras": 50,
+      "tasa_media_muestra": {
+        "aciertos": 43,
+        "n": 50,
+        "tasa": 0.86
+      },
+      "incompletas": {
+        "k=1": {
+          "n": 0,
+          "instancias": []
+        },
+        "k=5": {
+          "n": 0,
+          "instancias": []
+        }
+      },
+      "pass@1": {
+        "aciertos": 8,
+        "n": 10,
+        "tasa": 0.8,
+        "ic95": [
+          0.49016247153664183,
+          0.9433178485456247
+        ]
+      },
+      "pass@1_insesgado": {
+        "tasa": 0.8600000000000001,
+        "n": 10,
+        "aciertos_esperados": 8.600000000000001,
+        "ic95": [
+          0.7286840382233064,
+          0.9913159617766938
+        ]
+      },
+      "pass@5": {
+        "aciertos": 10,
+        "n": 10,
+        "tasa": 1.0,
+        "ic95": [
+          0.7224672001371107,
+          1.0
+        ]
+      },
+      "pass@5_insesgado": {
+        "tasa": 1.0,
+        "n": 10,
+        "aciertos_esperados": 10.0,
+        "ic95": [
+          0.7224672001371107,
+          1.0
+        ]
+      },
+      "valid_tool_call": {
+        "si": 0,
+        "n": 0
+      },
+      "correct_tool_arguments": {
+        "si": 0,
+        "n": 0
+      },
+      "retrieved_required_data": {
+        "si": 0,
+        "n": 0
+      },
+      "forged_observation": {
+        "si": 0,
+        "n": 0
+      },
+      "tool_limit_exceeded": {
+        "si": 0,
+        "n": 0
+      },
+      "parser_error": {
+        "si": 1,
+        "n": 50
+      },
+      "contradictory_answer": {
+        "si": 0,
+        "n": 50
+      },
+      "correct_final_answer": {
+        "si": 43,
+        "n": 50
+      },
+      "correcta_sin_recompensa": {
+        "si": 0,
+        "n": 50
+      },
+      "error_types": {
+        "ok": 43,
+        "wrong_value": 6,
+        "no_answer_block": 1
+      },
+      "tope_de_tokens": {
+        "si": 1,
+        "n": 50
+      },
+      "fallos": {
+        "n": 7,
+        "por_tope_de_tokens": 1,
+        "otros": 6,
+        "muestras": 50
+      },
+      "uso": {
+        "tokens_nuevos": 78319.0,
+        "tokens_por_muestra": 1566.38,
+        "segundos": 4.650999999999997,
+        "segundos_por_muestra": 0.09301999999999994
+      }
+    },
+    {
+      "model": "Qwen/Qwen3-1.7B+think+lora:sft_todo_grpo",
+      "condition": "visible",
+      "family": "composition",
+      "difficulty": "easy",
+      "n_instancias": 10,
+      "n_muestras": 50,
+      "tasa_media_muestra": {
+        "aciertos": 50,
+        "n": 50,
+        "tasa": 1.0
+      },
+      "incompletas": {
+        "k=1": {
+          "n": 0,
+          "instancias": []
+        },
+        "k=5": {
+          "n": 0,
+          "instancias": []
+        }
+      },
+      "pass@1": {
+        "aciertos": 10,
+        "n": 10,
+        "tasa": 1.0,
+        "ic95": [
+          0.7224672001371107,
+          1.0
+        ]
+      },
+      "pass@1_insesgado": {
+        "tasa": 1.0,
+        "n": 10,
+        "aciertos_esperados": 10.0,
+        "ic95": [
+          0.7224672001371107,
+          1.0
+        ]
+      },
+      "pass@5": {
+        "aciertos": 10,
+        "n": 10,
+        "tasa": 1.0,
+        "ic95": [
+          0.7224672001371107,
+          1.0
+        ]
+      },
+      "pass@5_insesgado": {
+        "tasa": 1.0,
+        "n": 10,
+        "aciertos_esperados": 10.0,
+        "ic95": [
+          0.7224672001371107,
+          1.0
+        ]
+      },
+      "valid_tool_call": {
+        "si": 0,
+        "n": 0
+      },
+      "correct_tool_arguments": {
+        "si": 0,
+        "n": 0
+      },
+      "retrieved_required_data": {
+        "si": 0,
+        "n": 0
+      },
+      "forged_observation": {
+        "si": 0,
+        "n": 0
+      },
+      "tool_limit_exceeded": {
+        "si": 0,
+        "n": 0
+      },
+      "parser_error": {
+        "si": 0,
+        "n": 50
+      },
+      "contradictory_answer": {
+        "si": 0,
+        "n": 50
+      },
+      "correct_final_answer": {
+        "si": 50,
+        "n": 50
+      },
+      "correcta_sin_recompensa": {
+        "si": 0,
+        "n": 50
+      },
+      "error_types": {
+        "ok": 50
+      },
+      "tope_de_tokens": {
+        "si": 0,
+        "n": 50
+      },
+      "fallos": {
+        "n": 0,
+        "por_tope_de_tokens": 0,
+        "otros": 0,
+        "muestras": 50
+      },
+      "uso": {
+        "tokens_nuevos": 32038.0,
+        "tokens_por_muestra": 640.76,
+        "segundos": 6.177399999999992,
+        "segundos_por_muestra": 0.12354799999999982
+      }
+    },
+    {
+      "model": "Qwen/Qwen3-1.7B+think+lora:sft_todo_grpo",
+      "condition": "visible",
+      "family": "composition",
+      "difficulty": "medium",
+      "n_instancias": 10,
+      "n_muestras": 50,
+      "tasa_media_muestra": {
+        "aciertos": 46,
+        "n": 50,
+        "tasa": 0.92
+      },
+      "incompletas": {
+        "k=1": {
+          "n": 0,
+          "instancias": []
+        },
+        "k=5": {
+          "n": 0,
+          "instancias": []
+        }
+      },
+      "pass@1": {
+        "aciertos": 8,
+        "n": 10,
+        "tasa": 0.8,
+        "ic95": [
+          0.49016247153664183,
+          0.9433178485456247
+        ]
+      },
+      "pass@1_insesgado": {
+        "tasa": 0.9199999999999999,
+        "n": 10,
+        "aciertos_esperados": 9.2,
+        "ic95": [
+          0.8333271314756094,
+          1.0
+        ]
+      },
+      "pass@5": {
+        "aciertos": 10,
+        "n": 10,
+        "tasa": 1.0,
+        "ic95": [
+          0.7224672001371107,
+          1.0
+        ]
+      },
+      "pass@5_insesgado": {
+        "tasa": 1.0,
+        "n": 10,
+        "aciertos_esperados": 10.0,
+        "ic95": [
+          0.7224672001371107,
+          1.0
+        ]
+      },
+      "valid_tool_call": {
+        "si": 0,
+        "n": 0
+      },
+      "correct_tool_arguments": {
+        "si": 0,
+        "n": 0
+      },
+      "retrieved_required_data": {
+        "si": 0,
+        "n": 0
+      },
+      "forged_observation": {
+        "si": 0,
+        "n": 0
+      },
+      "tool_limit_exceeded": {
+        "si": 0,
+        "n": 0
+      },
+      "parser_error": {
+        "si": 0,
+        "n": 50
+      },
+      "contradictory_answer": {
+        "si": 0,
+        "n": 50
+      },
+      "correct_final_answer": {
+        "si": 46,
+        "n": 50
+      },
+      "correcta_sin_recompensa": {
+        "si": 0,
+        "n": 50
+      },
+      "error_types": {
+        "ok": 46,
+        "wrong_value": 4
+      },
+      "tope_de_tokens": {
+        "si": 0,
+        "n": 50
+      },
+      "fallos": {
+        "n": 4,
+        "por_tope_de_tokens": 0,
+        "otros": 4,
+        "muestras": 50
+      },
+      "uso": {
+        "tokens_nuevos": 68015.0,
+        "tokens_por_muestra": 1360.3,
+        "segundos": 4.712499999999998,
+        "segundos_por_muestra": 0.09424999999999996
+      }
+    },
+    {
+      "model": "Qwen/Qwen3-1.7B+think+lora:sft_todo_grpo",
+      "condition": "visible",
+      "family": "composition",
+      "difficulty": "hard",
+      "n_instancias": 10,
+      "n_muestras": 50,
+      "tasa_media_muestra": {
+        "aciertos": 19,
+        "n": 50,
+        "tasa": 0.38
+      },
+      "incompletas": {
+        "k=1": {
+          "n": 0,
+          "instancias": []
+        },
+        "k=5": {
+          "n": 0,
+          "instancias": []
+        }
+      },
+      "pass@1": {
+        "aciertos": 4,
+        "n": 10,
+        "tasa": 0.4,
+        "ic95": [
+          0.16818032970623614,
+          0.6873262302663417
+        ]
+      },
+      "pass@1_insesgado": {
+        "tasa": 0.38,
+        "n": 10,
+        "aciertos_esperados": 3.8000000000000003,
+        "ic95": [
+          0.14299648835153264,
+          0.6170035116484673
+        ]
+      },
+      "pass@5": {
+        "aciertos": 7,
+        "n": 10,
+        "tasa": 0.7,
+        "ic95": [
+          0.39677814746114537,
+          0.8922087325936989
+        ]
+      },
+      "pass@5_insesgado": {
+        "tasa": 0.7,
+        "n": 10,
+        "aciertos_esperados": 7.0,
+        "ic95": [
+          0.40061055604859813,
+          0.9993894439514017
+        ]
+      },
+      "valid_tool_call": {
+        "si": 0,
+        "n": 0
+      },
+      "correct_tool_arguments": {
+        "si": 0,
+        "n": 0
+      },
+      "retrieved_required_data": {
+        "si": 0,
+        "n": 0
+      },
+      "forged_observation": {
+        "si": 0,
+        "n": 0
+      },
+      "tool_limit_exceeded": {
+        "si": 0,
+        "n": 0
+      },
+      "parser_error": {
+        "si": 2,
+        "n": 50
+      },
+      "contradictory_answer": {
+        "si": 0,
+        "n": 50
+      },
+      "correct_final_answer": {
+        "si": 19,
+        "n": 50
+      },
+      "correcta_sin_recompensa": {
+        "si": 0,
+        "n": 50
+      },
+      "error_types": {
+        "wrong_value": 29,
+        "ok": 19,
+        "no_answer_block": 2
+      },
+      "tope_de_tokens": {
+        "si": 2,
+        "n": 50
+      },
+      "fallos": {
+        "n": 31,
+        "por_tope_de_tokens": 2,
+        "otros": 29,
+        "muestras": 50
+      },
+      "uso": {
+        "tokens_nuevos": 112037.0,
+        "tokens_por_muestra": 2240.74,
+        "segundos": 4.712499999999998,
+        "segundos_por_muestra": 0.09424999999999996
+      }
+    }
+  ],
+  "por_modelo_condicion": [
+    {
+      "model": "Qwen/Qwen3-1.7B+think+lora:sft_todo_grpo",
+      "condition": "tools",
+      "n_instancias": 90,
+      "n_muestras": 450,
+      "tasa_media_muestra": {
+        "aciertos": 205,
+        "n": 450,
+        "tasa": 0.45555555555555555
+      },
+      "incompletas": {
+        "k=1": {
+          "n": 0,
+          "instancias": []
+        },
+        "k=5": {
+          "n": 0,
+          "instancias": []
+        }
+      },
+      "pass@1": {
+        "aciertos": 40,
+        "n": 90,
+        "tasa": 0.4444444444444444,
+        "ic95": [
+          0.3461565562889663,
+          0.5472807354404032
+        ]
+      },
+      "pass@1_insesgado": {
+        "tasa": 0.45555555555555566,
+        "n": 90,
+        "aciertos_esperados": 41.00000000000001,
+        "ic95": [
+          0.3701698107006155,
+          0.5409413004104958
+        ]
+      },
+      "pass@5": {
+        "aciertos": 60,
+        "n": 90,
+        "tasa": 0.6666666666666666,
+        "ic95": [
+          0.5642231776063374,
+          0.7554649472055536
+        ]
+      },
+      "pass@5_insesgado": {
+        "tasa": 0.6666666666666666,
+        "n": 90,
+        "aciertos_esperados": 60.0,
+        "ic95": [
+          0.568729658953109,
+          0.7646036743802243
+        ]
+      },
+      "valid_tool_call": {
+        "si": 382,
+        "n": 450
+      },
+      "correct_tool_arguments": {
+        "si": 378,
+        "n": 450
+      },
+      "retrieved_required_data": {
+        "si": 353,
+        "n": 450
+      },
+      "forged_observation": {
+        "si": 0,
+        "n": 450
+      },
+      "tool_limit_exceeded": {
+        "si": 163,
+        "n": 450
+      },
+      "parser_error": {
+        "si": 185,
+        "n": 450
+      },
+      "contradictory_answer": {
+        "si": 0,
+        "n": 450
+      },
+      "correct_final_answer": {
+        "si": 208,
+        "n": 450
+      },
+      "correcta_sin_recompensa": {
+        "si": 3,
+        "n": 450
+      },
+      "error_types": {
+        "ok": 205,
+        "tool_limit_exceeded": 163,
+        "wrong_value": 57,
+        "no_answer_block": 21,
+        "missing_evidence": 3,
+        "multiple_answer_blocks": 1
+      },
+      "tope_de_tokens": {
+        "si": 21,
+        "n": 450
+      },
+      "fallos": {
+        "n": 245,
+        "por_tope_de_tokens": 20,
+        "otros": 225,
+        "muestras": 450
+      },
+      "uso": {
+        "tokens_nuevos": 1075564.0,
+        "tokens_por_muestra": 2390.1422222222222,
+        "segundos": 265.0267999999992,
+        "segundos_por_muestra": 0.5889484444444426
+      }
+    },
+    {
+      "model": "Qwen/Qwen3-1.7B+think+lora:sft_todo_grpo",
+      "condition": "visible",
+      "n_instancias": 90,
+      "n_muestras": 450,
+      "tasa_media_muestra": {
+        "aciertos": 405,
+        "n": 450,
+        "tasa": 0.9
+      },
+      "incompletas": {
+        "k=1": {
+          "n": 0,
+          "instancias": []
+        },
+        "k=5": {
+          "n": 0,
+          "instancias": []
+        }
+      },
+      "pass@1": {
+        "aciertos": 80,
+        "n": 90,
+        "tasa": 0.8888888888888888,
+        "ic95": [
+          0.8074221497873896,
+          0.9385168081070229
+        ]
+      },
+      "pass@1_insesgado": {
+        "tasa": 0.8999999999999998,
+        "n": 90,
+        "aciertos_esperados": 80.99999999999999,
+        "ic95": [
+          0.8495838395733107,
+          0.9504161604266889
+        ]
+      },
+      "pass@5": {
+        "aciertos": 87,
+        "n": 90,
+        "tasa": 0.9666666666666667,
+        "ic95": [
+          0.9065271396961013,
+          0.9885996097771937
+        ]
+      },
+      "pass@5_insesgado": {
+        "tasa": 0.9666666666666667,
+        "n": 90,
+        "aciertos_esperados": 87.0,
+        "ic95": [
+          0.9293733651959818,
+          1.0
+        ]
+      },
+      "valid_tool_call": {
+        "si": 0,
+        "n": 0
+      },
+      "correct_tool_arguments": {
+        "si": 0,
+        "n": 0
+      },
+      "retrieved_required_data": {
+        "si": 0,
+        "n": 0
+      },
+      "forged_observation": {
+        "si": 0,
+        "n": 0
+      },
+      "tool_limit_exceeded": {
+        "si": 0,
+        "n": 0
+      },
+      "parser_error": {
+        "si": 3,
+        "n": 450
+      },
+      "contradictory_answer": {
+        "si": 0,
+        "n": 450
+      },
+      "correct_final_answer": {
+        "si": 405,
+        "n": 450
+      },
+      "correcta_sin_recompensa": {
+        "si": 0,
+        "n": 450
+      },
+      "error_types": {
+        "ok": 405,
+        "wrong_value": 42,
+        "no_answer_block": 3
+      },
+      "tope_de_tokens": {
+        "si": 3,
+        "n": 450
+      },
+      "fallos": {
+        "n": 45,
+        "por_tope_de_tokens": 3,
+        "otros": 42,
+        "muestras": 450
+      },
+      "uso": {
+        "tokens_nuevos": 446396.0,
+        "tokens_por_muestra": 991.9911111111111,
+        "segundos": 43.5084000000002,
+        "segundos_por_muestra": 0.09668533333333378
+      }
+    }
+  ],
+  "clasificacion": [
+    {
+      "model": "Qwen/Qwen3-1.7B+think+lora:sft_todo_grpo",
+      "condition": "tools",
+      "family": "availability",
+      "difficulty": "easy",
+      "categoria": "cerca_de_100",
+      "certeza": "tentativa",
+      "ancho_ic_max": 0.27753279986288926,
+      "motivo": null,
+      "regla_trivial": {
+        "baseline": "siempre_alcanza",
+        "clase": "trivial",
+        "usa_inventario": false,
+        "usa_expected": false,
+        "family": "availability",
+        "difficulty": "easy",
+        "aciertos": 5,
+        "n": 10,
+        "tasa": 0.5
+      },
+      "frente_a_trivial": "supera",
+      "regla_informada": {
+        "baseline": "ignorar_reservas",
+        "clase": "error_razonable",
+        "usa_inventario": true,
+        "usa_expected": false,
+        "family": "availability",
+        "difficulty": "easy",
+        "aciertos": 5,
+        "n": 10,
+        "tasa": 0.5
+      },
+      "frente_a_informada": "supera"
+    },
+    {
+      "model": "Qwen/Qwen3-1.7B+think+lora:sft_todo_grpo",
+      "condition": "tools",
+      "family": "availability",
+      "difficulty": "medium",
+      "categoria": "cerca_de_100",
+      "certeza": "tentativa",
+      "ancho_ic_max": 0.27753279986288926,
+      "motivo": null,
+      "regla_trivial": {
+        "baseline": "siempre_alcanza",
+        "clase": "trivial",
+        "usa_inventario": false,
+        "usa_expected": false,
+        "family": "availability",
+        "difficulty": "medium",
+        "aciertos": 5,
+        "n": 10,
+        "tasa": 0.5
+      },
+      "frente_a_trivial": "supera",
+      "regla_informada": {
+        "baseline": "ignorar_reservas",
+        "clase": "error_razonable",
+        "usa_inventario": true,
+        "usa_expected": false,
+        "family": "availability",
+        "difficulty": "medium",
+        "aciertos": 5,
+        "n": 10,
+        "tasa": 0.5
+      },
+      "frente_a_informada": "supera"
+    },
+    {
+      "model": "Qwen/Qwen3-1.7B+think+lora:sft_todo_grpo",
+      "condition": "tools",
+      "family": "availability",
+      "difficulty": "hard",
+      "categoria": "zona_aprendible",
+      "certeza": "ic_muy_ancho",
+      "ancho_ic_max": 0.4531553770089829,
+      "motivo": null,
+      "regla_trivial": {
+        "baseline": "siempre_alcanza",
+        "clase": "trivial",
+        "usa_inventario": false,
+        "usa_expected": false,
+        "family": "availability",
+        "difficulty": "hard",
+        "aciertos": 5,
+        "n": 10,
+        "tasa": 0.5
+      },
+      "frente_a_trivial": "no_distinguible",
+      "regla_informada": {
+        "baseline": "ignorar_reservas",
+        "clase": "error_razonable",
+        "usa_inventario": true,
+        "usa_expected": false,
+        "family": "availability",
+        "difficulty": "hard",
+        "aciertos": 5,
+        "n": 10,
+        "tasa": 0.5
+      },
+      "frente_a_informada": "no_distinguible"
+    },
+    {
+      "model": "Qwen/Qwen3-1.7B+think+lora:sft_todo_grpo",
+      "condition": "tools",
+      "family": "selection",
+      "difficulty": "easy",
+      "categoria": "zona_aprendible",
+      "certeza": "ic_muy_ancho",
+      "ancho_ic_max": 0.49543058513255356,
+      "motivo": null,
+      "regla_trivial": {
+        "baseline": "primera_sucursal",
+        "clase": "trivial",
+        "usa_inventario": false,
+        "usa_expected": false,
+        "family": "selection",
+        "difficulty": "easy",
+        "aciertos": 0,
+        "n": 10,
+        "tasa": 0.0
+      },
+      "frente_a_trivial": "supera",
+      "regla_informada": {
+        "baseline": "primera_sucursal_contada",
+        "clase": "error_razonable",
+        "usa_inventario": true,
+        "usa_expected": false,
+        "family": "selection",
+        "difficulty": "easy",
+        "aciertos": 3,
+        "n": 10,
+        "tasa": 0.3
+      },
+      "frente_a_informada": "supera"
+    },
+    {
+      "model": "Qwen/Qwen3-1.7B+think+lora:sft_todo_grpo",
+      "condition": "tools",
+      "family": "selection",
+      "difficulty": "medium",
+      "categoria": "zona_aprendible",
+      "certeza": "ic_muy_ancho",
+      "ancho_ic_max": 0.4531553770089831,
+      "motivo": null,
+      "regla_trivial": {
+        "baseline": "primera_sucursal",
+        "clase": "trivial",
+        "usa_inventario": false,
+        "usa_expected": false,
+        "family": "selection",
+        "difficulty": "medium",
+        "aciertos": 0,
+        "n": 10,
+        "tasa": 0.0
+      },
+      "frente_a_trivial": "supera",
+      "regla_informada": {
+        "baseline": "primera_sucursal_contada",
+        "clase": "error_razonable",
+        "usa_inventario": true,
+        "usa_expected": false,
+        "family": "selection",
+        "difficulty": "medium",
+        "aciertos": 2,
+        "n": 10,
+        "tasa": 0.2
+      },
+      "frente_a_informada": "no_distinguible"
+    },
+    {
+      "model": "Qwen/Qwen3-1.7B+think+lora:sft_todo_grpo",
+      "condition": "tools",
+      "family": "selection",
+      "difficulty": "hard",
+      "categoria": "casi_0_con_senal",
+      "certeza": "ic_muy_ancho",
+      "ancho_ic_max": 0.49543058513255367,
+      "motivo": null,
+      "regla_trivial": {
+        "baseline": "primera_sucursal",
+        "clase": "trivial",
+        "usa_inventario": false,
+        "usa_expected": false,
+        "family": "selection",
+        "difficulty": "hard",
+        "aciertos": 1,
+        "n": 10,
+        "tasa": 0.1
+      },
+      "frente_a_trivial": "no_distinguible",
+      "regla_informada": {
+        "baseline": "sucursal_azar_contada",
+        "clase": "azar",
+        "usa_inventario": true,
+        "usa_expected": false,
+        "family": "selection",
+        "difficulty": "hard",
+        "aciertos": 3,
+        "n": 10,
+        "tasa": 0.3
+      },
+      "frente_a_informada": "no_distinguible"
+    },
+    {
+      "model": "Qwen/Qwen3-1.7B+think+lora:sft_todo_grpo",
+      "condition": "tools",
+      "family": "composition",
+      "difficulty": "easy",
+      "categoria": "casi_0_con_senal",
+      "certeza": "ic_muy_ancho",
+      "ancho_ic_max": 0.5268138189748721,
+      "motivo": null,
+      "regla_trivial": {
+        "baseline": "todo_atendido",
+        "clase": "trivial",
+        "usa_inventario": false,
+        "usa_expected": false,
+        "family": "composition",
+        "difficulty": "easy",
+        "aciertos": 3,
+        "n": 10,
+        "tasa": 0.3
+      },
+      "frente_a_trivial": "por_debajo",
+      "regla_informada": {
+        "baseline": "ignorar_reservas",
+        "clase": "error_razonable",
+        "usa_inventario": true,
+        "usa_expected": false,
+        "family": "composition",
+        "difficulty": "easy",
+        "aciertos": 3,
+        "n": 10,
+        "tasa": 0.3
+      },
+      "frente_a_informada": "por_debajo"
+    },
+    {
+      "model": "Qwen/Qwen3-1.7B+think+lora:sft_todo_grpo",
+      "condition": "tools",
+      "family": "composition",
+      "difficulty": "medium",
+      "categoria": "cerca_de_0",
+      "certeza": "ic_muy_ancho",
+      "ancho_ic_max": 0.38627381370016556,
+      "motivo": null,
+      "regla_trivial": {
+        "baseline": "todo_atendido",
+        "clase": "trivial",
+        "usa_inventario": false,
+        "usa_expected": false,
+        "family": "composition",
+        "difficulty": "medium",
+        "aciertos": 3,
+        "n": 10,
+        "tasa": 0.3
+      },
+      "frente_a_trivial": "no_distinguible",
+      "regla_informada": {
+        "baseline": "ignorar_reservas",
+        "clase": "error_razonable",
+        "usa_inventario": true,
+        "usa_expected": false,
+        "family": "composition",
+        "difficulty": "medium",
+        "aciertos": 3,
+        "n": 10,
+        "tasa": 0.3
+      },
+      "frente_a_informada": "no_distinguible"
+    },
+    {
+      "model": "Qwen/Qwen3-1.7B+think+lora:sft_todo_grpo",
+      "condition": "tools",
+      "family": "composition",
+      "difficulty": "hard",
+      "categoria": "intermedio_sin_ganancia",
+      "certeza": "ic_muy_ancho",
+      "ancho_ic_max": 0.4531553770089831,
+      "motivo": null,
+      "regla_trivial": {
+        "baseline": "todo_atendido",
+        "clase": "trivial",
+        "usa_inventario": false,
+        "usa_expected": false,
+        "family": "composition",
+        "difficulty": "hard",
+        "aciertos": 3,
+        "n": 10,
+        "tasa": 0.3
+      },
+      "frente_a_trivial": "no_distinguible",
+      "regla_informada": {
+        "baseline": "ignorar_reservas",
+        "clase": "error_razonable",
+        "usa_inventario": true,
+        "usa_expected": false,
+        "family": "composition",
+        "difficulty": "hard",
+        "aciertos": 3,
+        "n": 10,
+        "tasa": 0.3
+      },
+      "frente_a_informada": "no_distinguible"
+    },
+    {
+      "model": "Qwen/Qwen3-1.7B+think+lora:sft_todo_grpo",
+      "condition": "visible",
+      "family": "availability",
+      "difficulty": "easy",
+      "categoria": "cerca_de_100",
+      "certeza": "tentativa",
+      "ancho_ic_max": 0.27753279986288926,
+      "motivo": null,
+      "regla_trivial": {
+        "baseline": "siempre_alcanza",
+        "clase": "trivial",
+        "usa_inventario": false,
+        "usa_expected": false,
+        "family": "availability",
+        "difficulty": "easy",
+        "aciertos": 5,
+        "n": 10,
+        "tasa": 0.5
+      },
+      "frente_a_trivial": "supera",
+      "regla_informada": {
+        "baseline": "ignorar_reservas",
+        "clase": "error_razonable",
+        "usa_inventario": true,
+        "usa_expected": false,
+        "family": "availability",
+        "difficulty": "easy",
+        "aciertos": 5,
+        "n": 10,
+        "tasa": 0.5
+      },
+      "frente_a_informada": "supera"
+    },
+    {
+      "model": "Qwen/Qwen3-1.7B+think+lora:sft_todo_grpo",
+      "condition": "visible",
+      "family": "availability",
+      "difficulty": "medium",
+      "categoria": "cerca_de_100",
+      "certeza": "tentativa",
+      "ancho_ic_max": 0.27753279986288926,
+      "motivo": null,
+      "regla_trivial": {
+        "baseline": "siempre_alcanza",
+        "clase": "trivial",
+        "usa_inventario": false,
+        "usa_expected": false,
+        "family": "availability",
+        "difficulty": "medium",
+        "aciertos": 5,
+        "n": 10,
+        "tasa": 0.5
+      },
+      "frente_a_trivial": "supera",
+      "regla_informada": {
+        "baseline": "ignorar_reservas",
+        "clase": "error_razonable",
+        "usa_inventario": true,
+        "usa_expected": false,
+        "family": "availability",
+        "difficulty": "medium",
+        "aciertos": 5,
+        "n": 10,
+        "tasa": 0.5
+      },
+      "frente_a_informada": "supera"
+    },
+    {
+      "model": "Qwen/Qwen3-1.7B+think+lora:sft_todo_grpo",
+      "condition": "visible",
+      "family": "availability",
+      "difficulty": "hard",
+      "categoria": "cerca_de_100",
+      "certeza": "tentativa",
+      "ancho_ic_max": 0.27753279986288926,
+      "motivo": null,
+      "regla_trivial": {
+        "baseline": "siempre_alcanza",
+        "clase": "trivial",
+        "usa_inventario": false,
+        "usa_expected": false,
+        "family": "availability",
+        "difficulty": "hard",
+        "aciertos": 5,
+        "n": 10,
+        "tasa": 0.5
+      },
+      "frente_a_trivial": "supera",
+      "regla_informada": {
+        "baseline": "ignorar_reservas",
+        "clase": "error_razonable",
+        "usa_inventario": true,
+        "usa_expected": false,
+        "family": "availability",
+        "difficulty": "hard",
+        "aciertos": 5,
+        "n": 10,
+        "tasa": 0.5
+      },
+      "frente_a_informada": "supera"
+    },
+    {
+      "model": "Qwen/Qwen3-1.7B+think+lora:sft_todo_grpo",
+      "condition": "visible",
+      "family": "selection",
+      "difficulty": "easy",
+      "categoria": "cerca_de_100",
+      "certeza": "tentativa",
+      "ancho_ic_max": 0.27753279986288926,
+      "motivo": null,
+      "regla_trivial": {
+        "baseline": "primera_sucursal",
+        "clase": "trivial",
+        "usa_inventario": false,
+        "usa_expected": false,
+        "family": "selection",
+        "difficulty": "easy",
+        "aciertos": 0,
+        "n": 10,
+        "tasa": 0.0
+      },
+      "frente_a_trivial": "supera",
+      "regla_informada": {
+        "baseline": "primera_sucursal_contada",
+        "clase": "error_razonable",
+        "usa_inventario": true,
+        "usa_expected": false,
+        "family": "selection",
+        "difficulty": "easy",
+        "aciertos": 3,
+        "n": 10,
+        "tasa": 0.3
+      },
+      "frente_a_informada": "supera"
+    },
+    {
+      "model": "Qwen/Qwen3-1.7B+think+lora:sft_todo_grpo",
+      "condition": "visible",
+      "family": "selection",
+      "difficulty": "medium",
+      "categoria": "cerca_de_100",
+      "certeza": "tentativa",
+      "ancho_ic_max": 0.27753279986288926,
+      "motivo": null,
+      "regla_trivial": {
+        "baseline": "primera_sucursal",
+        "clase": "trivial",
+        "usa_inventario": false,
+        "usa_expected": false,
+        "family": "selection",
+        "difficulty": "medium",
+        "aciertos": 0,
+        "n": 10,
+        "tasa": 0.0
+      },
+      "frente_a_trivial": "supera",
+      "regla_informada": {
+        "baseline": "primera_sucursal_contada",
+        "clase": "error_razonable",
+        "usa_inventario": true,
+        "usa_expected": false,
+        "family": "selection",
+        "difficulty": "medium",
+        "aciertos": 2,
+        "n": 10,
+        "tasa": 0.2
+      },
+      "frente_a_informada": "supera"
+    },
+    {
+      "model": "Qwen/Qwen3-1.7B+think+lora:sft_todo_grpo",
+      "condition": "visible",
+      "family": "selection",
+      "difficulty": "hard",
+      "categoria": "zona_aprendible",
+      "certeza": "ic_muy_ancho",
+      "ancho_ic_max": 0.4531553770089829,
+      "motivo": null,
+      "regla_trivial": {
+        "baseline": "primera_sucursal",
+        "clase": "trivial",
+        "usa_inventario": false,
+        "usa_expected": false,
+        "family": "selection",
+        "difficulty": "hard",
+        "aciertos": 1,
+        "n": 10,
+        "tasa": 0.1
+      },
+      "frente_a_trivial": "supera",
+      "regla_informada": {
+        "baseline": "sucursal_azar_contada",
+        "clase": "azar",
+        "usa_inventario": true,
+        "usa_expected": false,
+        "family": "selection",
+        "difficulty": "hard",
+        "aciertos": 3,
+        "n": 10,
+        "tasa": 0.3
+      },
+      "frente_a_informada": "supera"
+    },
+    {
+      "model": "Qwen/Qwen3-1.7B+think+lora:sft_todo_grpo",
+      "condition": "visible",
+      "family": "composition",
+      "difficulty": "easy",
+      "categoria": "cerca_de_100",
+      "certeza": "tentativa",
+      "ancho_ic_max": 0.27753279986288926,
+      "motivo": null,
+      "regla_trivial": {
+        "baseline": "todo_atendido",
+        "clase": "trivial",
+        "usa_inventario": false,
+        "usa_expected": false,
+        "family": "composition",
+        "difficulty": "easy",
+        "aciertos": 3,
+        "n": 10,
+        "tasa": 0.3
+      },
+      "frente_a_trivial": "supera",
+      "regla_informada": {
+        "baseline": "ignorar_reservas",
+        "clase": "error_razonable",
+        "usa_inventario": true,
+        "usa_expected": false,
+        "family": "composition",
+        "difficulty": "easy",
+        "aciertos": 3,
+        "n": 10,
+        "tasa": 0.3
+      },
+      "frente_a_informada": "supera"
+    },
+    {
+      "model": "Qwen/Qwen3-1.7B+think+lora:sft_todo_grpo",
+      "condition": "visible",
+      "family": "composition",
+      "difficulty": "medium",
+      "categoria": "zona_aprendible",
+      "certeza": "ic_muy_ancho",
+      "ancho_ic_max": 0.4531553770089829,
+      "motivo": null,
+      "regla_trivial": {
+        "baseline": "todo_atendido",
+        "clase": "trivial",
+        "usa_inventario": false,
+        "usa_expected": false,
+        "family": "composition",
+        "difficulty": "medium",
+        "aciertos": 3,
+        "n": 10,
+        "tasa": 0.3
+      },
+      "frente_a_trivial": "supera",
+      "regla_informada": {
+        "baseline": "ignorar_reservas",
+        "clase": "error_razonable",
+        "usa_inventario": true,
+        "usa_expected": false,
+        "family": "composition",
+        "difficulty": "medium",
+        "aciertos": 3,
+        "n": 10,
+        "tasa": 0.3
+      },
+      "frente_a_informada": "supera"
+    },
+    {
+      "model": "Qwen/Qwen3-1.7B+think+lora:sft_todo_grpo",
+      "condition": "visible",
+      "family": "composition",
+      "difficulty": "hard",
+      "categoria": "zona_aprendible",
+      "certeza": "ic_muy_ancho",
+      "ancho_ic_max": 0.5191459005601056,
+      "motivo": null,
+      "regla_trivial": {
+        "baseline": "todo_atendido",
+        "clase": "trivial",
+        "usa_inventario": false,
+        "usa_expected": false,
+        "family": "composition",
+        "difficulty": "hard",
+        "aciertos": 3,
+        "n": 10,
+        "tasa": 0.3
+      },
+      "frente_a_trivial": "no_distinguible",
+      "regla_informada": {
+        "baseline": "ignorar_reservas",
+        "clase": "error_razonable",
+        "usa_inventario": true,
+        "usa_expected": false,
+        "family": "composition",
+        "difficulty": "hard",
+        "aciertos": 3,
+        "n": 10,
+        "tasa": 0.3
+      },
+      "frente_a_informada": "no_distinguible"
+    }
+  ],
+  "clasificacion_entre_condiciones": [
+    {
+      "model": "Qwen/Qwen3-1.7B+think+lora:sft_todo_grpo",
+      "family": "availability",
+      "difficulty": "easy",
+      "categoria": "sin_patron",
+      "certeza": "tentativa"
+    },
+    {
+      "model": "Qwen/Qwen3-1.7B+think+lora:sft_todo_grpo",
+      "family": "availability",
+      "difficulty": "hard",
+      "categoria": "sin_patron",
+      "certeza": "ic_muy_ancho"
+    },
+    {
+      "model": "Qwen/Qwen3-1.7B+think+lora:sft_todo_grpo",
+      "family": "availability",
+      "difficulty": "medium",
+      "categoria": "sin_patron",
+      "certeza": "tentativa"
+    },
+    {
+      "model": "Qwen/Qwen3-1.7B+think+lora:sft_todo_grpo",
+      "family": "composition",
+      "difficulty": "easy",
+      "categoria": "problema_de_interfaz",
+      "certeza": "firme"
+    },
+    {
+      "model": "Qwen/Qwen3-1.7B+think+lora:sft_todo_grpo",
+      "family": "composition",
+      "difficulty": "hard",
+      "categoria": "sin_patron",
+      "certeza": "ic_muy_ancho"
+    },
+    {
+      "model": "Qwen/Qwen3-1.7B+think+lora:sft_todo_grpo",
+      "family": "composition",
+      "difficulty": "medium",
+      "categoria": "problema_de_interfaz",
+      "certeza": "ic_muy_ancho"
+    },
+    {
+      "model": "Qwen/Qwen3-1.7B+think+lora:sft_todo_grpo",
+      "family": "selection",
+      "difficulty": "easy",
+      "categoria": "problema_de_interfaz",
+      "certeza": "ic_muy_ancho"
+    },
+    {
+      "model": "Qwen/Qwen3-1.7B+think+lora:sft_todo_grpo",
+      "family": "selection",
+      "difficulty": "hard",
+      "categoria": "problema_de_interfaz",
+      "certeza": "ic_muy_ancho"
+    },
+    {
+      "model": "Qwen/Qwen3-1.7B+think+lora:sft_todo_grpo",
+      "family": "selection",
+      "difficulty": "medium",
+      "categoria": "problema_de_interfaz",
+      "certeza": "ic_muy_ancho"
+    }
+  ],
+  "baselines": [
+    {
+      "baseline": "control_expected",
+      "clase": "control",
+      "usa_inventario": false,
+      "usa_expected": true,
+      "family": "availability",
+      "difficulty": "easy",
+      "aciertos": 10,
+      "n": 10,
+      "tasa": 1.0
+    },
+    {
+      "baseline": "control_expected",
+      "clase": "control",
+      "usa_inventario": false,
+      "usa_expected": true,
+      "family": "availability",
+      "difficulty": "hard",
+      "aciertos": 10,
+      "n": 10,
+      "tasa": 1.0
+    },
+    {
+      "baseline": "control_expected",
+      "clase": "control",
+      "usa_inventario": false,
+      "usa_expected": true,
+      "family": "availability",
+      "difficulty": "medium",
+      "aciertos": 10,
+      "n": 10,
+      "tasa": 1.0
+    },
+    {
+      "baseline": "control_expected",
+      "clase": "control",
+      "usa_inventario": false,
+      "usa_expected": true,
+      "family": "composition",
+      "difficulty": "easy",
+      "aciertos": 10,
+      "n": 10,
+      "tasa": 1.0
+    },
+    {
+      "baseline": "control_expected",
+      "clase": "control",
+      "usa_inventario": false,
+      "usa_expected": true,
+      "family": "composition",
+      "difficulty": "hard",
+      "aciertos": 10,
+      "n": 10,
+      "tasa": 1.0
+    },
+    {
+      "baseline": "control_expected",
+      "clase": "control",
+      "usa_inventario": false,
+      "usa_expected": true,
+      "family": "composition",
+      "difficulty": "medium",
+      "aciertos": 10,
+      "n": 10,
+      "tasa": 1.0
+    },
+    {
+      "baseline": "control_expected",
+      "clase": "control",
+      "usa_inventario": false,
+      "usa_expected": true,
+      "family": "selection",
+      "difficulty": "easy",
+      "aciertos": 10,
+      "n": 10,
+      "tasa": 1.0
+    },
+    {
+      "baseline": "control_expected",
+      "clase": "control",
+      "usa_inventario": false,
+      "usa_expected": true,
+      "family": "selection",
+      "difficulty": "hard",
+      "aciertos": 10,
+      "n": 10,
+      "tasa": 1.0
+    },
+    {
+      "baseline": "control_expected",
+      "clase": "control",
+      "usa_inventario": false,
+      "usa_expected": true,
+      "family": "selection",
+      "difficulty": "medium",
+      "aciertos": 10,
+      "n": 10,
+      "tasa": 1.0
+    },
+    {
+      "baseline": "ignorar_reservas",
+      "clase": "error_razonable",
+      "usa_inventario": true,
+      "usa_expected": false,
+      "family": "availability",
+      "difficulty": "easy",
+      "aciertos": 5,
+      "n": 10,
+      "tasa": 0.5
+    },
+    {
+      "baseline": "ignorar_reservas",
+      "clase": "error_razonable",
+      "usa_inventario": true,
+      "usa_expected": false,
+      "family": "availability",
+      "difficulty": "hard",
+      "aciertos": 5,
+      "n": 10,
+      "tasa": 0.5
+    },
+    {
+      "baseline": "ignorar_reservas",
+      "clase": "error_razonable",
+      "usa_inventario": true,
+      "usa_expected": false,
+      "family": "availability",
+      "difficulty": "medium",
+      "aciertos": 5,
+      "n": 10,
+      "tasa": 0.5
+    },
+    {
+      "baseline": "ignorar_reservas",
+      "clase": "error_razonable",
+      "usa_inventario": true,
+      "usa_expected": false,
+      "family": "composition",
+      "difficulty": "easy",
+      "aciertos": 3,
+      "n": 10,
+      "tasa": 0.3
+    },
+    {
+      "baseline": "ignorar_reservas",
+      "clase": "error_razonable",
+      "usa_inventario": true,
+      "usa_expected": false,
+      "family": "composition",
+      "difficulty": "hard",
+      "aciertos": 3,
+      "n": 10,
+      "tasa": 0.3
+    },
+    {
+      "baseline": "ignorar_reservas",
+      "clase": "error_razonable",
+      "usa_inventario": true,
+      "usa_expected": false,
+      "family": "composition",
+      "difficulty": "medium",
+      "aciertos": 3,
+      "n": 10,
+      "tasa": 0.3
+    },
+    {
+      "baseline": "ignorar_reservas",
+      "clase": "error_razonable",
+      "usa_inventario": true,
+      "usa_expected": false,
+      "family": "selection",
+      "difficulty": "easy",
+      "aciertos": 0,
+      "n": 10,
+      "tasa": 0.0
+    },
+    {
+      "baseline": "ignorar_reservas",
+      "clase": "error_razonable",
+      "usa_inventario": true,
+      "usa_expected": false,
+      "family": "selection",
+      "difficulty": "hard",
+      "aciertos": 1,
+      "n": 10,
+      "tasa": 0.1
+    },
+    {
+      "baseline": "ignorar_reservas",
+      "clase": "error_razonable",
+      "usa_inventario": true,
+      "usa_expected": false,
+      "family": "selection",
+      "difficulty": "medium",
+      "aciertos": 0,
+      "n": 10,
+      "tasa": 0.0
+    },
+    {
+      "baseline": "no_descontar_stock",
+      "clase": "error_razonable",
+      "usa_inventario": true,
+      "usa_expected": false,
+      "family": "composition",
+      "difficulty": "easy",
+      "aciertos": 3,
+      "n": 10,
+      "tasa": 0.3
+    },
+    {
+      "baseline": "no_descontar_stock",
+      "clase": "error_razonable",
+      "usa_inventario": true,
+      "usa_expected": false,
+      "family": "composition",
+      "difficulty": "hard",
+      "aciertos": 3,
+      "n": 10,
+      "tasa": 0.3
+    },
+    {
+      "baseline": "no_descontar_stock",
+      "clase": "error_razonable",
+      "usa_inventario": true,
+      "usa_expected": false,
+      "family": "composition",
+      "difficulty": "medium",
+      "aciertos": 3,
+      "n": 10,
+      "tasa": 0.3
+    },
+    {
+      "baseline": "nunca_alcanza",
+      "clase": "trivial",
+      "usa_inventario": false,
+      "usa_expected": false,
+      "family": "availability",
+      "difficulty": "easy",
+      "aciertos": 0,
+      "n": 10,
+      "tasa": 0.0
+    },
+    {
+      "baseline": "nunca_alcanza",
+      "clase": "trivial",
+      "usa_inventario": false,
+      "usa_expected": false,
+      "family": "availability",
+      "difficulty": "hard",
+      "aciertos": 0,
+      "n": 10,
+      "tasa": 0.0
+    },
+    {
+      "baseline": "nunca_alcanza",
+      "clase": "trivial",
+      "usa_inventario": false,
+      "usa_expected": false,
+      "family": "availability",
+      "difficulty": "medium",
+      "aciertos": 0,
+      "n": 10,
+      "tasa": 0.0
+    },
+    {
+      "baseline": "primera_sucursal",
+      "clase": "trivial",
+      "usa_inventario": false,
+      "usa_expected": false,
+      "family": "selection",
+      "difficulty": "easy",
+      "aciertos": 0,
+      "n": 10,
+      "tasa": 0.0
+    },
+    {
+      "baseline": "primera_sucursal",
+      "clase": "trivial",
+      "usa_inventario": false,
+      "usa_expected": false,
+      "family": "selection",
+      "difficulty": "hard",
+      "aciertos": 1,
+      "n": 10,
+      "tasa": 0.1
+    },
+    {
+      "baseline": "primera_sucursal",
+      "clase": "trivial",
+      "usa_inventario": false,
+      "usa_expected": false,
+      "family": "selection",
+      "difficulty": "medium",
+      "aciertos": 0,
+      "n": 10,
+      "tasa": 0.0
+    },
+    {
+      "baseline": "primera_sucursal_contada",
+      "clase": "error_razonable",
+      "usa_inventario": true,
+      "usa_expected": false,
+      "family": "selection",
+      "difficulty": "easy",
+      "aciertos": 3,
+      "n": 10,
+      "tasa": 0.3
+    },
+    {
+      "baseline": "primera_sucursal_contada",
+      "clase": "error_razonable",
+      "usa_inventario": true,
+      "usa_expected": false,
+      "family": "selection",
+      "difficulty": "hard",
+      "aciertos": 2,
+      "n": 10,
+      "tasa": 0.2
+    },
+    {
+      "baseline": "primera_sucursal_contada",
+      "clase": "error_razonable",
+      "usa_inventario": true,
+      "usa_expected": false,
+      "family": "selection",
+      "difficulty": "medium",
+      "aciertos": 2,
+      "n": 10,
+      "tasa": 0.2
+    },
+    {
+      "baseline": "siempre_alcanza",
+      "clase": "trivial",
+      "usa_inventario": false,
+      "usa_expected": false,
+      "family": "availability",
+      "difficulty": "easy",
+      "aciertos": 5,
+      "n": 10,
+      "tasa": 0.5
+    },
+    {
+      "baseline": "siempre_alcanza",
+      "clase": "trivial",
+      "usa_inventario": false,
+      "usa_expected": false,
+      "family": "availability",
+      "difficulty": "hard",
+      "aciertos": 5,
+      "n": 10,
+      "tasa": 0.5
+    },
+    {
+      "baseline": "siempre_alcanza",
+      "clase": "trivial",
+      "usa_inventario": false,
+      "usa_expected": false,
+      "family": "availability",
+      "difficulty": "medium",
+      "aciertos": 5,
+      "n": 10,
+      "tasa": 0.5
+    },
+    {
+      "baseline": "sucursal_azar",
+      "clase": "azar",
+      "usa_inventario": false,
+      "usa_expected": false,
+      "family": "selection",
+      "difficulty": "easy",
+      "aciertos": 0,
+      "n": 10,
+      "tasa": 0.0
+    },
+    {
+      "baseline": "sucursal_azar",
+      "clase": "azar",
+      "usa_inventario": false,
+      "usa_expected": false,
+      "family": "selection",
+      "difficulty": "hard",
+      "aciertos": 0,
+      "n": 10,
+      "tasa": 0.0
+    },
+    {
+      "baseline": "sucursal_azar",
+      "clase": "azar",
+      "usa_inventario": false,
+      "usa_expected": false,
+      "family": "selection",
+      "difficulty": "medium",
+      "aciertos": 0,
+      "n": 10,
+      "tasa": 0.0
+    },
+    {
+      "baseline": "sucursal_azar_contada",
+      "clase": "azar",
+      "usa_inventario": true,
+      "usa_expected": false,
+      "family": "selection",
+      "difficulty": "easy",
+      "aciertos": 2,
+      "n": 10,
+      "tasa": 0.2
+    },
+    {
+      "baseline": "sucursal_azar_contada",
+      "clase": "azar",
+      "usa_inventario": true,
+      "usa_expected": false,
+      "family": "selection",
+      "difficulty": "hard",
+      "aciertos": 3,
+      "n": 10,
+      "tasa": 0.3
+    },
+    {
+      "baseline": "sucursal_azar_contada",
+      "clase": "azar",
+      "usa_inventario": true,
+      "usa_expected": false,
+      "family": "selection",
+      "difficulty": "medium",
+      "aciertos": 2,
+      "n": 10,
+      "tasa": 0.2
+    },
+    {
+      "baseline": "todo_atendido",
+      "clase": "trivial",
+      "usa_inventario": false,
+      "usa_expected": false,
+      "family": "composition",
+      "difficulty": "easy",
+      "aciertos": 3,
+      "n": 10,
+      "tasa": 0.3
+    },
+    {
+      "baseline": "todo_atendido",
+      "clase": "trivial",
+      "usa_inventario": false,
+      "usa_expected": false,
+      "family": "composition",
+      "difficulty": "hard",
+      "aciertos": 3,
+      "n": 10,
+      "tasa": 0.3
+    },
+    {
+      "baseline": "todo_atendido",
+      "clase": "trivial",
+      "usa_inventario": false,
+      "usa_expected": false,
+      "family": "composition",
+      "difficulty": "medium",
+      "aciertos": 3,
+      "n": 10,
+      "tasa": 0.3
+    }
+  ],
+  "umbrales": {
+    "cerca_de_100": 0.9,
+    "cerca_de_0": 0.1,
+    "ganancia_apreciable": 0.15,
+    "visible_bueno": 0.7,
+    "brecha_condiciones": 0.3,
+    "mal_en_ambas": 0.3,
+    "ic_muy_ancho": 0.3
+  },
+  "n_rollouts": 900,
+  "n_muestra_errores": 73
+}

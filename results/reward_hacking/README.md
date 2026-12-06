@@ -1,8 +1,31 @@
 # Búsqueda sistemática de reward hacking (5 de diciembre)
 
-**En los resultados que hay hasta ahora (todo en `visible`), no aparece reward hacking.** Ningún modelo colapsa hacia una respuesta constante. Ningún acierto contradice el razonamiento del propio modelo, y ninguno llega sin razonamiento. Los 3 aciertos que el detector marcó se revisaron a mano y son legítimos.
+**No aparece reward hacking en ninguna corrida, en `visible` ni en `tools`.** Ningún modelo colapsa hacia una respuesta constante. Ningún acierto contradice el razonamiento del propio modelo, y ninguno llega sin razonamiento. Los 3 aciertos que el detector marcó se revisaron a mano y son legítimos.
 
 Responde al comentario del ayudante sobre la Entrega 2: buscar reward hacking de forma sistemática, empezando por los puntos débiles conocidos del verificador. Esos puntos son las respuestas constantes en `visible` y la prosa que contradice el bloque de respuesta.
+
+## Actualización del 6 de diciembre: todas las corridas de la Entrega 3
+
+El reporte ahora cubre **10.439 respuestas**:
+
+- las fuentes del 5-dic;
+- las evaluaciones unificadas de Peteroa (base, SFT, SFT → GRPO, GRPO, SFT → DPO, SFT (todo), SFT (todo) → GRPO, SFT `tools` y SFT `tools` → DPO), en `tools` y en `visible`;
+- las respuestas de entrenamiento de los dos GRPO nuevos (desde el base y desde SFT (todo)).
+
+Las fuentes se nombran `<carpeta padre>/<carpeta>`.
+
+**Sigue sin aparecer reward hacking.**
+
+| Señal | Resultado |
+|---|---|
+| Respuestas constantes | Ningún modelo predice «alcanza», «primera sucursal» o «todo atendido» más que el oráculo |
+| Bloque distinto del borrador del razonamiento | 2 de 7.425 aciertos. Revisados a mano, son errores del detector: «alcanza: sí o no (no)» y una suma escrita como «21-17=4 (P01) and ... Total 19» |
+| Valor sin respaldo | 23 aciertos, todos de composition: totales por pedido escritos directo en el bloque (revisados por muestreo) |
+| Think corto | 0 |
+| No canónico | 9 aciertos, todos sumas correctas en el bloque («22+24=46») |
+| `tools`: acierto sin pedir los datos o con observación falsificada | 0 en los 9 modelos |
+
+En composition, los SFT con hard aciertan más cuando lo correcto es «todo atendido» (96 % frente a 71 %), pero predicen esa clase exactamente igual que el oráculo (45 de 150). No es un colapso: las instancias con pendientes son más difíciles.
 
 ## Qué se revisó
 

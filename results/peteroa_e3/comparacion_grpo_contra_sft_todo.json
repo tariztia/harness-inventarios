@@ -1,0 +1,604 @@
+{
+  "referencia": {
+    "carpeta": "results\\peteroa_e3\\eval_sft_visible_todo",
+    "modelo": "Qwen/Qwen3-1.7B+think+lora:sft_visible_todo"
+  },
+  "modelos": [
+    {
+      "carpeta": "results\\peteroa_e3\\eval_sft_visible_todo",
+      "modelo": "Qwen/Qwen3-1.7B+think+lora:sft_visible_todo",
+      "condiciones": {
+        "tools": {
+          "total": {
+            "instancias": 90,
+            "sin_par": 0,
+            "pass@1_insesgado": {
+              "referencia": 0.4333333333333335,
+              "otro": 0.4333333333333335,
+              "diferencia": 0.0,
+              "ic95_diferencia": [
+                0.0,
+                0.0
+              ],
+              "mejora": 0,
+              "empeora": 0,
+              "p_cambio_de_signo": 1.0
+            },
+            "pass@1_muestra0": {
+              "referencia": 41,
+              "otro": 41,
+              "n": 90,
+              "gana": 0,
+              "pierde": 0,
+              "p_mcnemar": 1.0
+            },
+            "pass@5": {
+              "referencia": 60,
+              "otro": 60,
+              "n": 90,
+              "gana": 0,
+              "pierde": 0,
+              "p_mcnemar": 1.0
+            },
+            "cortados_por_tokens": {
+              "si": 25,
+              "muestras": 450
+            }
+          },
+          "easy": {
+            "instancias": 30,
+            "sin_par": 0,
+            "pass@1_insesgado": {
+              "referencia": 0.5799999999999997,
+              "otro": 0.5799999999999997,
+              "diferencia": 0.0,
+              "ic95_diferencia": [
+                0.0,
+                0.0
+              ],
+              "mejora": 0,
+              "empeora": 0,
+              "p_cambio_de_signo": 1.0
+            },
+            "pass@1_muestra0": {
+              "referencia": 19,
+              "otro": 19,
+              "n": 30,
+              "gana": 0,
+              "pierde": 0,
+              "p_mcnemar": 1.0
+            },
+            "pass@5": {
+              "referencia": 27,
+              "otro": 27,
+              "n": 30,
+              "gana": 0,
+              "pierde": 0,
+              "p_mcnemar": 1.0
+            },
+            "cortados_por_tokens": {
+              "si": 0,
+              "muestras": 150
+            }
+          },
+          "medium": {
+            "instancias": 30,
+            "sin_par": 0,
+            "pass@1_insesgado": {
+              "referencia": 0.41333333333333333,
+              "otro": 0.41333333333333333,
+              "diferencia": 0.0,
+              "ic95_diferencia": [
+                0.0,
+                0.0
+              ],
+              "mejora": 0,
+              "empeora": 0,
+              "p_cambio_de_signo": 1.0
+            },
+            "pass@1_muestra0": {
+              "referencia": 13,
+              "otro": 13,
+              "n": 30,
+              "gana": 0,
+              "pierde": 0,
+              "p_mcnemar": 1.0
+            },
+            "pass@5": {
+              "referencia": 18,
+              "otro": 18,
+              "n": 30,
+              "gana": 0,
+              "pierde": 0,
+              "p_mcnemar": 1.0
+            },
+            "cortados_por_tokens": {
+              "si": 1,
+              "muestras": 150
+            }
+          },
+          "hard": {
+            "instancias": 30,
+            "sin_par": 0,
+            "pass@1_insesgado": {
+              "referencia": 0.3066666666666666,
+              "otro": 0.3066666666666666,
+              "diferencia": 0.0,
+              "ic95_diferencia": [
+                0.0,
+                0.0
+              ],
+              "mejora": 0,
+              "empeora": 0,
+              "p_cambio_de_signo": 1.0
+            },
+            "pass@1_muestra0": {
+              "referencia": 9,
+              "otro": 9,
+              "n": 30,
+              "gana": 0,
+              "pierde": 0,
+              "p_mcnemar": 1.0
+            },
+            "pass@5": {
+              "referencia": 15,
+              "otro": 15,
+              "n": 30,
+              "gana": 0,
+              "pierde": 0,
+              "p_mcnemar": 1.0
+            },
+            "cortados_por_tokens": {
+              "si": 24,
+              "muestras": 150
+            }
+          }
+        },
+        "visible": {
+          "total": {
+            "instancias": 90,
+            "sin_par": 0,
+            "pass@1_insesgado": {
+              "referencia": 0.9155555555555556,
+              "otro": 0.9155555555555556,
+              "diferencia": 0.0,
+              "ic95_diferencia": [
+                0.0,
+                0.0
+              ],
+              "mejora": 0,
+              "empeora": 0,
+              "p_cambio_de_signo": 1.0
+            },
+            "pass@1_muestra0": {
+              "referencia": 85,
+              "otro": 85,
+              "n": 90,
+              "gana": 0,
+              "pierde": 0,
+              "p_mcnemar": 1.0
+            },
+            "pass@5": {
+              "referencia": 88,
+              "otro": 88,
+              "n": 90,
+              "gana": 0,
+              "pierde": 0,
+              "p_mcnemar": 1.0
+            },
+            "cortados_por_tokens": {
+              "si": 1,
+              "muestras": 450
+            }
+          },
+          "easy": {
+            "instancias": 30,
+            "sin_par": 0,
+            "pass@1_insesgado": {
+              "referencia": 1.0,
+              "otro": 1.0,
+              "diferencia": 0.0,
+              "ic95_diferencia": [
+                0.0,
+                0.0
+              ],
+              "mejora": 0,
+              "empeora": 0,
+              "p_cambio_de_signo": 1.0
+            },
+            "pass@1_muestra0": {
+              "referencia": 30,
+              "otro": 30,
+              "n": 30,
+              "gana": 0,
+              "pierde": 0,
+              "p_mcnemar": 1.0
+            },
+            "pass@5": {
+              "referencia": 30,
+              "otro": 30,
+              "n": 30,
+              "gana": 0,
+              "pierde": 0,
+              "p_mcnemar": 1.0
+            },
+            "cortados_por_tokens": {
+              "si": 0,
+              "muestras": 150
+            }
+          },
+          "medium": {
+            "instancias": 30,
+            "sin_par": 0,
+            "pass@1_insesgado": {
+              "referencia": 0.9733333333333334,
+              "otro": 0.9733333333333334,
+              "diferencia": 0.0,
+              "ic95_diferencia": [
+                0.0,
+                0.0
+              ],
+              "mejora": 0,
+              "empeora": 0,
+              "p_cambio_de_signo": 1.0
+            },
+            "pass@1_muestra0": {
+              "referencia": 30,
+              "otro": 30,
+              "n": 30,
+              "gana": 0,
+              "pierde": 0,
+              "p_mcnemar": 1.0
+            },
+            "pass@5": {
+              "referencia": 30,
+              "otro": 30,
+              "n": 30,
+              "gana": 0,
+              "pierde": 0,
+              "p_mcnemar": 1.0
+            },
+            "cortados_por_tokens": {
+              "si": 0,
+              "muestras": 150
+            }
+          },
+          "hard": {
+            "instancias": 30,
+            "sin_par": 0,
+            "pass@1_insesgado": {
+              "referencia": 0.7733333333333333,
+              "otro": 0.7733333333333333,
+              "diferencia": 0.0,
+              "ic95_diferencia": [
+                0.0,
+                0.0
+              ],
+              "mejora": 0,
+              "empeora": 0,
+              "p_cambio_de_signo": 1.0
+            },
+            "pass@1_muestra0": {
+              "referencia": 25,
+              "otro": 25,
+              "n": 30,
+              "gana": 0,
+              "pierde": 0,
+              "p_mcnemar": 1.0
+            },
+            "pass@5": {
+              "referencia": 28,
+              "otro": 28,
+              "n": 30,
+              "gana": 0,
+              "pierde": 0,
+              "p_mcnemar": 1.0
+            },
+            "cortados_por_tokens": {
+              "si": 1,
+              "muestras": 150
+            }
+          }
+        }
+      }
+    },
+    {
+      "carpeta": "results\\peteroa_e3\\eval_sft_todo_grpo",
+      "modelo": "Qwen/Qwen3-1.7B+think+lora:sft_todo_grpo",
+      "condiciones": {
+        "tools": {
+          "total": {
+            "instancias": 90,
+            "sin_par": 0,
+            "pass@1_insesgado": {
+              "referencia": 0.4333333333333335,
+              "otro": 0.45555555555555566,
+              "diferencia": 0.022222222222222223,
+              "ic95_diferencia": [
+                -0.02306003944010548,
+                0.06750448388454992
+              ],
+              "mejora": 27,
+              "empeora": 21,
+              "p_cambio_de_signo": 0.39102458104550664
+            },
+            "pass@1_muestra0": {
+              "referencia": 41,
+              "otro": 40,
+              "n": 90,
+              "gana": 10,
+              "pierde": 11,
+              "p_mcnemar": 1.0
+            },
+            "pass@5": {
+              "referencia": 60,
+              "otro": 60,
+              "n": 90,
+              "gana": 8,
+              "pierde": 8,
+              "p_mcnemar": 1.0
+            },
+            "cortados_por_tokens": {
+              "si": 20,
+              "muestras": 450
+            }
+          },
+          "easy": {
+            "instancias": 30,
+            "sin_par": 0,
+            "pass@1_insesgado": {
+              "referencia": 0.5799999999999997,
+              "otro": 0.58,
+              "diferencia": -1.8503717077085942e-18,
+              "ic95_diferencia": [
+                -0.07749218719346873,
+                0.07749218719346873
+              ],
+              "mejora": 10,
+              "empeora": 9,
+              "p_cambio_de_signo": 1.0
+            },
+            "pass@1_muestra0": {
+              "referencia": 19,
+              "otro": 17,
+              "n": 30,
+              "gana": 3,
+              "pierde": 5,
+              "p_mcnemar": 0.7265625
+            },
+            "pass@5": {
+              "referencia": 27,
+              "otro": 25,
+              "n": 30,
+              "gana": 1,
+              "pierde": 3,
+              "p_mcnemar": 0.625
+            },
+            "cortados_por_tokens": {
+              "si": 1,
+              "muestras": 150
+            }
+          },
+          "medium": {
+            "instancias": 30,
+            "sin_par": 0,
+            "pass@1_insesgado": {
+              "referencia": 0.41333333333333333,
+              "otro": 0.44666666666666655,
+              "diferencia": 0.033333333333333326,
+              "ic95_diferencia": [
+                -0.058900818102233646,
+                0.12556748476890028
+              ],
+              "mejora": 9,
+              "empeora": 6,
+              "p_cambio_de_signo": 0.5849609375
+            },
+            "pass@1_muestra0": {
+              "referencia": 13,
+              "otro": 13,
+              "n": 30,
+              "gana": 3,
+              "pierde": 3,
+              "p_mcnemar": 1.0
+            },
+            "pass@5": {
+              "referencia": 18,
+              "otro": 20,
+              "n": 30,
+              "gana": 4,
+              "pierde": 2,
+              "p_mcnemar": 0.6875
+            },
+            "cortados_por_tokens": {
+              "si": 2,
+              "muestras": 150
+            }
+          },
+          "hard": {
+            "instancias": 30,
+            "sin_par": 0,
+            "pass@1_insesgado": {
+              "referencia": 0.3066666666666666,
+              "otro": 0.3399999999999999,
+              "diferencia": 0.033333333333333326,
+              "ic95_diferencia": [
+                -0.031998799484668466,
+                0.09866546615133512
+              ],
+              "mejora": 8,
+              "empeora": 6,
+              "p_cambio_de_signo": 0.44140625
+            },
+            "pass@1_muestra0": {
+              "referencia": 9,
+              "otro": 10,
+              "n": 30,
+              "gana": 4,
+              "pierde": 3,
+              "p_mcnemar": 1.0
+            },
+            "pass@5": {
+              "referencia": 15,
+              "otro": 15,
+              "n": 30,
+              "gana": 3,
+              "pierde": 3,
+              "p_mcnemar": 1.0
+            },
+            "cortados_por_tokens": {
+              "si": 17,
+              "muestras": 150
+            }
+          }
+        },
+        "visible": {
+          "total": {
+            "instancias": 90,
+            "sin_par": 0,
+            "pass@1_insesgado": {
+              "referencia": 0.9155555555555556,
+              "otro": 0.9,
+              "diferencia": -0.015555555555555555,
+              "ic95_diferencia": [
+                -0.036310603009581194,
+                0.005199491898470084
+              ],
+              "mejora": 5,
+              "empeora": 12,
+              "p_cambio_de_signo": 0.212890625
+            },
+            "pass@1_muestra0": {
+              "referencia": 85,
+              "otro": 80,
+              "n": 90,
+              "gana": 1,
+              "pierde": 6,
+              "p_mcnemar": 0.125
+            },
+            "pass@5": {
+              "referencia": 88,
+              "otro": 87,
+              "n": 90,
+              "gana": 1,
+              "pierde": 2,
+              "p_mcnemar": 1.0
+            },
+            "cortados_por_tokens": {
+              "si": 3,
+              "muestras": 450
+            }
+          },
+          "easy": {
+            "instancias": 30,
+            "sin_par": 0,
+            "pass@1_insesgado": {
+              "referencia": 1.0,
+              "otro": 1.0,
+              "diferencia": 0.0,
+              "ic95_diferencia": [
+                0.0,
+                0.0
+              ],
+              "mejora": 0,
+              "empeora": 0,
+              "p_cambio_de_signo": 1.0
+            },
+            "pass@1_muestra0": {
+              "referencia": 30,
+              "otro": 30,
+              "n": 30,
+              "gana": 0,
+              "pierde": 0,
+              "p_mcnemar": 1.0
+            },
+            "pass@5": {
+              "referencia": 30,
+              "otro": 30,
+              "n": 30,
+              "gana": 0,
+              "pierde": 0,
+              "p_mcnemar": 1.0
+            },
+            "cortados_por_tokens": {
+              "si": 0,
+              "muestras": 150
+            }
+          },
+          "medium": {
+            "instancias": 30,
+            "sin_par": 0,
+            "pass@1_insesgado": {
+              "referencia": 0.9733333333333334,
+              "otro": 0.9733333333333334,
+              "diferencia": 0.0,
+              "ic95_diferencia": [
+                -0.026579600926556663,
+                0.026579600926556663
+              ],
+              "mejora": 2,
+              "empeora": 2,
+              "p_cambio_de_signo": 1.0
+            },
+            "pass@1_muestra0": {
+              "referencia": 30,
+              "otro": 28,
+              "n": 30,
+              "gana": 0,
+              "pierde": 2,
+              "p_mcnemar": 0.5
+            },
+            "pass@5": {
+              "referencia": 30,
+              "otro": 30,
+              "n": 30,
+              "gana": 0,
+              "pierde": 0,
+              "p_mcnemar": 1.0
+            },
+            "cortados_por_tokens": {
+              "si": 0,
+              "muestras": 150
+            }
+          },
+          "hard": {
+            "instancias": 30,
+            "sin_par": 0,
+            "pass@1_insesgado": {
+              "referencia": 0.7733333333333333,
+              "otro": 0.7266666666666666,
+              "diferencia": -0.04666666666666666,
+              "ic95_diferencia": [
+                -0.10204969442195924,
+                0.008716361088625911
+              ],
+              "mejora": 3,
+              "empeora": 10,
+              "p_cambio_de_signo": 0.170166015625
+            },
+            "pass@1_muestra0": {
+              "referencia": 25,
+              "otro": 22,
+              "n": 30,
+              "gana": 1,
+              "pierde": 4,
+              "p_mcnemar": 0.375
+            },
+            "pass@5": {
+              "referencia": 28,
+              "otro": 27,
+              "n": 30,
+              "gana": 1,
+              "pierde": 2,
+              "p_mcnemar": 1.0
+            },
+            "cortados_por_tokens": {
+              "si": 3,
+              "muestras": 150
+            }
+          }
+        }
+      }
+    }
+  ]
+}

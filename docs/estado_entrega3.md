@@ -24,6 +24,31 @@ De [ProyectoCurso-2026.pdf](propuesta/ProyectoCurso-2026.pdf):
 | 4. Solo GRPO | Piloto con dos semillas: pass@1 69/90 y 67/90 ([resultados](../results/grpo_kaggle/README.md)) | Kaggle T4, 1 muestra | En cola en Peteroa (trabajo 12464, 5-dic), easy + medium, 5 muestras |
 | 5. DPO | pass@1 51/90 y 56/90, sin mejora sobre el base (p = 0,83 y 0,68) ([resultados](../results/dpo_kaggle/README.md)) | Kaggle T4, 1 muestra | DPO nuevo **sobre el SFT**, sin hard, en cola en Peteroa (trabajo 12464, 5-dic) |
 
+## Resultados de la evaluación unificada (6 de diciembre)
+
+Todos los caminos están entrenados y evaluados en `eval`, en `tools` y en `visible`: [`results/peteroa_e3/`](../results/peteroa_e3/README.md). pass@1 insesgado:
+
+| Camino | `tools` | `visible` |
+|---|---:|---:|
+| Base | 48,2 | 65,6 |
+| SFT (`visible` E+M) | 47,1 | 85,6 |
+| SFT → GRPO | 49,6 | 85,3 |
+| GRPO | 48,9 | 70,7 |
+| SFT → DPO | 53,8 | 86,9 |
+| SFT (todo) | 43,3 | 91,6 |
+| SFT (todo) → GRPO M+H | 45,6 | 90,0 |
+| SFT `tools` | **83,3** | 87,1 |
+| SFT `tools` → DPO | **84,0** | 85,6 |
+
+**Hallazgos:**
+
+- Lo aprendido en `visible` no se transfiere a `tools`; al revés, sí.
+- GRPO no le suma al SFT ni siquiera con hard: la señal sube, el resultado no.
+- Agregar hard al SFT mejora hard en `visible` (61 → 77).
+- Sin reward hacking.
+
+**Falta:** `test_final`, una sola vez, con todo congelado.
+
 ## Actualización del 5 de diciembre (noche): qué se entrena en Peteroa
 
 Esta sección manda sobre las dos de más abajo donde se contradicen.

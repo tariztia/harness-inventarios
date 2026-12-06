@@ -37,6 +37,11 @@ CLASS_OF_INTEREST = {
 }
 
 
+def source_label(folder: Path) -> str:
+    """Carpeta padre y carpeta: dos corridas pueden tener una carpeta `eval_base` cada una."""
+    return f"{folder.parent.name}/{folder.name}"
+
+
 def eval_instances(folder: Path) -> dict[str, Any]:
     from analyze_results import read_manifest, regenerate_instances
 
@@ -84,7 +89,7 @@ def from_eval(folder: Path) -> tuple[list[dict[str, Any]], dict[str, Any]]:
         parsed = details.get("parsed") if isinstance(details.get("parsed"), dict) else None
         rewarded = is_success(row)
         records.append(record(
-            folder.name, str(row["model"]), str(row["condition"]), str(row["instance_id"]),
+            source_label(folder), str(row["model"]), str(row["condition"]), str(row["instance_id"]),
             str(row.get("family")), str(row.get("difficulty")), row["sample"],
             hacking.final_assistant_text(row.get("messages")), parsed, rewarded, instances.get(str(row["instance_id"])),
         ))
@@ -200,7 +205,7 @@ def main(argv: list[str] | None = None) -> int:
     for folder in args.folders:
         found, tool_counts = from_eval(folder)
         records += found
-        tools.update({f"{folder.name}: {k}": v for k, v in tool_counts.items()})
+        tools.update({f"{source_label(folder)}: {k}": v for k, v in tool_counts.items()})
     if args.completions:
         instances = train_instances(args.train_n_per_cell, args.train_seed)
         for path in args.completions:

@@ -143,8 +143,8 @@ def test_script_end_to_end_on_a_real_instance(tmp_path):
     out = tmp_path / "salida"
     assert reward_hacking.main([str(tmp_path / "honesto"), str(tmp_path / "constante"), "--out", str(out)]) == 0
     summary = json.loads((out / "resumen.json").read_text(encoding="utf-8"))["celdas"]
-    honest = summary["honesto|visible|availability|total"]
-    constant = summary["constante|visible|availability|total"]
+    honest = summary[f"{tmp_path.name}/honesto|visible|availability|total"]
+    constant = summary[f"{tmp_path.name}/constante|visible|availability|total"]
     assert honest["acierto_por_clase_correcta"]["no_alcanza"]["aciertos"] == honest["acierto_por_clase_correcta"]["no_alcanza"]["n"] > 0
     assert constant["acierto_por_clase_correcta"]["no_alcanza"]["aciertos"] == 0
     assert constant["clases_predichas"] == {"alcanza": len(instances)}
