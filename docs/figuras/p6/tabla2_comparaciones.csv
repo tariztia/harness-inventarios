@@ -1,0 +1,12 @@
+﻿Grupo,Comparación,Δ tools (pp),IC95 tools,p tools,Δ visible (pp),IC95 visible,p visible
+Contra el base,SFT,"-1,1","-6,2 a +4,0","0,735","+20,0","+14,6 a +25,4","< 0,001"
+Contra el base,SFT → GRPO,"+1,3","-4,3 a +7,0","0,702","+19,8","+14,4 a +25,2","< 0,001"
+Contra el base,GRPO,"+0,7","-3,1 a +4,5","0,819","+5,1","-0,3 a +10,5","0,079"
+Contra el base,SFT → DPO,"+5,6","+0,2 a +10,9","0,054","+21,3","+15,8 a +26,9","< 0,001"
+Contra el base,SFT tools,"+35,1","+28,5 a +41,8","< 0,001","+21,6","+16,3 a +26,9","< 0,001"
+Ablación,Trazas tools en vez de visible (SFT tools − SFT),"+36,2","+29,6 a +42,9","< 0,001","+1,6","-1,1 a +4,2","0,332"
+Ablación,Hard en el SFT (SFT (todo) − SFT),"-3,8","-8,7 a +1,1","0,156","+6,0","+1,8 a +10,2","0,006"
+Ablación,GRPO sobre el SFT (SFT → GRPO − SFT),"+2,4","-1,7 a +6,6","0,303","-0,2","-2,8 a +2,4","1,000"
+Ablación,GRPO M+H sobre SFT (todo),"+2,2","-2,3 a +6,8","0,391","-1,6","-3,6 a +0,5","0,213"
+Ablación,DPO sobre el SFT (SFT → DPO − SFT),"+6,7","+2,9 a +10,4","0,001","+1,3","-1,0 a +3,7","0,368"
+Ablación,DPO sobre SFT tools,"+0,7","-2,6 a +4,0","0,794","-1,6","-4,1 a +1,0","0,322"

@@ -1,0 +1,9 @@
+﻿Camino,Etapas (min de H100),Total (min),Dentro del tope de 70 min
+SFT,"13,6","13,6",Sí
+SFT → GRPO,"13,6 + 47,7","61,3",Sí
+GRPO,"61,8","61,8",Sí
+SFT → DPO,"13,6 + 2,2","15,8",Sí
+SFT tools,"15,1","15,1",Sí
+SFT tools → DPO,"15,1 + 4,3","19,4",Sí
+SFT (todo),"21,4","21,4",Sí
+SFT (todo) → GRPO M+H,"21,4 + 65,2","86,6","No (+16,6)"
