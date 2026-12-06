@@ -1,0 +1,6 @@
+{"fuente": "eval:eval_pass1/base", "n": 63, "instance_id": "eval_availability_easy_0007", "motivo": "línea no estricta: 'alcanza: no faltan: 2'"}
+{"fuente": "eval:eval_pass1/grpo_s2026", "n": 18, "instance_id": "eval_availability_easy_0002", "motivo": "línea no estricta: 'alcanza: no, faltan: 2'"}
+{"fuente": "eval:sft_peteroa/eval_base", "n": 91, "instance_id": "eval_availability_easy_0002", "motivo": "línea no estricta: 'alcanza: no; faltan: 2'"}
+{"fuente": "eval:sft_peteroa/eval_base", "n": 409, "instance_id": "eval_availability_easy_0009", "motivo": "línea no estricta: 'alcanza: sí faltan: 0'"}
+{"fuente": "train:grpo_kaggle/grpo_s2027", "n": 42, "instance_id": "train2_availability_medium_0027", "motivo": "línea no estricta: 'alcanza: sí faltan: 0'"}
+{"fuente": "train:sft_grpo_peteroa", "n": 166, "instance_id": "train2_composition_medium_0039", "motivo": "línea no estricta: 'O3_atendidas: 5 + 6 = 11'"}

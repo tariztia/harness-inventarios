@@ -285,6 +285,7 @@ scripts/
   build_training_data.py, reevaluate.py        datos derivados y reevaluación
   train_sft.py, train_dpo.py, train_grpo.py    entrenamiento con LoRA
   plot_training.py, audit_sample.py            curvas y muestra para auditoría manual
+  auditar_reward_hacking.py                    respuestas premiadas contra la verdad, el think y atajos
 notebooks/                     Colab y Kaggle (tabla de arriba)
 tests/                         tests y casos adversariales
 results/
