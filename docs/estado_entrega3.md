@@ -47,7 +47,9 @@ Todos los caminos están entrenados y evaluados en `eval`, en `tools` y en `visi
 - Agregar hard al SFT mejora hard en `visible` (61 → 77).
 - Sin reward hacking.
 
-**Falta:** `test_final`, una sola vez, con todo congelado.
+**`test_final` (6-dic):** lanzado en el trabajo 12502 para los 9 modelos de arriba (`results/peteroa_e3/slurm/p8_test_final.sbatch`), con salida en `results/eval_peteroa/test_<camino>`.
+
+**Regla para lo que venga:** si se entrena algo más, se decide **solo con `eval`**. Ningún número de `test` se usa para elegir configuraciones. Un modelo nuevo se mide en `test` una vez, cuando ya está decidido, con el mismo comando.
 
 ## Actualización del 5 de diciembre (noche): qué se entrena en Peteroa
 
