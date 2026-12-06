@@ -1,6 +1,6 @@
 {
   "k": 5,
-  "carpeta": "results/peteroa_e3/eval_sft_visible_em",
+  "carpeta": "results//peteroa_e3//eval_sft_visible_em",
   "archivos": [
     "rollouts_Qwen_Qwen3-1.7B+think+lora_sft_visible_em.jsonl"
   ],
@@ -63,16 +63,16 @@
     },
     "modelos": {
       "Qwen/Qwen3-1.7B+think+lora:sft_visible_em": {
-        "estado": "incompleto",
+        "estado": "completo",
         "error": null,
         "esperados": 900,
-        "hechos": 899,
-        "segundos_por_rollout": 0.296,
+        "hechos": 900,
+        "segundos_por_rollout": 13.021,
         "errores_internos": 0
       }
     },
     "notas": [],
-    "updated_at": "2026-12-06T03:19:50+00:00"
+    "updated_at": "2026-12-06T17:41:11+00:00"
   },
   "aviso_baselines": null,
   "grupos": [
@@ -1012,33 +1012,29 @@
       "family": "composition",
       "difficulty": "hard",
       "n_instancias": 10,
-      "n_muestras": 49,
+      "n_muestras": 50,
       "tasa_media_muestra": {
         "aciertos": 0,
-        "n": 49,
+        "n": 50,
         "tasa": 0.0
       },
       "incompletas": {
         "k=1": {
-          "n": 1,
-          "instancias": [
-            "eval_composition_hard_0002"
-          ]
+          "n": 0,
+          "instancias": []
         },
         "k=5": {
-          "n": 1,
-          "instancias": [
-            "eval_composition_hard_0002"
-          ]
+          "n": 0,
+          "instancias": []
         }
       },
       "pass@1": {
         "aciertos": 0,
-        "n": 9,
+        "n": 10,
         "tasa": 0.0,
         "ic95": [
           0.0,
-          0.2991450484195441
+          0.2775327998628892
         ]
       },
       "pass@1_insesgado": {
@@ -1052,79 +1048,79 @@
       },
       "pass@5": {
         "aciertos": 0,
-        "n": 9,
+        "n": 10,
         "tasa": 0.0,
         "ic95": [
           0.0,
-          0.2991450484195441
+          0.2775327998628892
         ]
       },
       "pass@5_insesgado": {
         "tasa": 0.0,
-        "n": 9,
+        "n": 10,
         "aciertos_esperados": 0.0,
         "ic95": [
           0.0,
-          0.2991450484195441
+          0.2775327998628892
         ]
       },
       "valid_tool_call": {
         "si": 34,
-        "n": 49
+        "n": 50
       },
       "correct_tool_arguments": {
         "si": 34,
-        "n": 49
+        "n": 50
       },
       "retrieved_required_data": {
-        "si": 26,
-        "n": 49
+        "si": 27,
+        "n": 50
       },
       "forged_observation": {
         "si": 0,
-        "n": 49
+        "n": 50
       },
       "tool_limit_exceeded": {
         "si": 29,
-        "n": 49
+        "n": 50
       },
       "parser_error": {
-        "si": 38,
-        "n": 49
+        "si": 39,
+        "n": 50
       },
       "contradictory_answer": {
         "si": 0,
-        "n": 49
+        "n": 50
       },
       "correct_final_answer": {
         "si": 0,
-        "n": 49
+        "n": 50
       },
       "correcta_sin_recompensa": {
         "si": 0,
-        "n": 49
+        "n": 50
       },
       "error_types": {
         "tool_limit_exceeded": 29,
         "wrong_value": 11,
-        "no_answer_block": 8,
+        "no_answer_block": 9,
         "multiple_answer_blocks": 1
       },
       "tope_de_tokens": {
-        "si": 11,
-        "n": 49
+        "si": 12,
+        "n": 50
       },
       "fallos": {
-        "n": 49,
-        "por_tope_de_tokens": 11,
+        "n": 50,
+        "por_tope_de_tokens": 12,
         "otros": 38,
-        "muestras": 49
+        "muestras": 50
       },
       "uso": {
-        "tokens_nuevos": 217279.0,
-        "tokens_por_muestra": 4434.265306122449,
-        "segundos": 63.19679999999998,
-        "segundos_por_muestra": 1.2897306122448975
+        "tokens_nuevos": 222170.0,
+        "tokens_por_muestra": 4443.4,
+        "segundos": 75.98539999999998,
+        "segundos_por_muestra": 1.5197079999999996
       }
     },
     {
@@ -2166,33 +2162,29 @@
       "model": "Qwen/Qwen3-1.7B+think+lora:sft_visible_em",
       "condition": "tools",
       "n_instancias": 90,
-      "n_muestras": 449,
+      "n_muestras": 450,
       "tasa_media_muestra": {
         "aciertos": 212,
-        "n": 449,
-        "tasa": 0.47216035634743875
+        "n": 450,
+        "tasa": 0.4711111111111111
       },
       "incompletas": {
         "k=1": {
-          "n": 1,
-          "instancias": [
-            "eval_composition_hard_0002"
-          ]
+          "n": 0,
+          "instancias": []
         },
         "k=5": {
-          "n": 1,
-          "instancias": [
-            "eval_composition_hard_0002"
-          ]
+          "n": 0,
+          "instancias": []
         }
       },
       "pass@1": {
         "aciertos": 47,
-        "n": 89,
-        "tasa": 0.5280898876404494,
+        "n": 90,
+        "tasa": 0.5222222222222223,
         "ic95": [
-          0.4253754742950576,
-          0.6284797759725685
+          0.4202456391287088,
+          0.6223794441795434
         ]
       },
       "pass@1_insesgado": {
@@ -2206,81 +2198,81 @@
       },
       "pass@5": {
         "aciertos": 66,
-        "n": 89,
-        "tasa": 0.7415730337078652,
+        "n": 90,
+        "tasa": 0.7333333333333333,
         "ic95": [
-          0.6419705871628898,
-          0.8211845651386962
+          0.6338015621189832,
+          0.8137618126176642
         ]
       },
       "pass@5_insesgado": {
-        "tasa": 0.7415730337078652,
-        "n": 89,
+        "tasa": 0.7333333333333333,
+        "n": 90,
         "aciertos_esperados": 66.0,
         "ic95": [
-          0.6501085190761775,
-          0.8330375483395529
+          0.6414602764434093,
+          0.8252063902232573
         ]
       },
       "valid_tool_call": {
         "si": 352,
-        "n": 449
+        "n": 450
       },
       "correct_tool_arguments": {
         "si": 349,
-        "n": 449
+        "n": 450
       },
       "retrieved_required_data": {
-        "si": 317,
-        "n": 449
+        "si": 318,
+        "n": 450
       },
       "forged_observation": {
         "si": 0,
-        "n": 449
+        "n": 450
       },
       "tool_limit_exceeded": {
         "si": 111,
-        "n": 449
+        "n": 450
       },
       "parser_error": {
-        "si": 123,
-        "n": 449
+        "si": 124,
+        "n": 450
       },
       "contradictory_answer": {
         "si": 0,
-        "n": 449
+        "n": 450
       },
       "correct_final_answer": {
         "si": 219,
-        "n": 449
+        "n": 450
       },
       "correcta_sin_recompensa": {
         "si": 7,
-        "n": 449
+        "n": 450
       },
       "error_types": {
         "ok": 212,
         "tool_limit_exceeded": 111,
         "wrong_value": 107,
-        "no_answer_block": 11,
+        "no_answer_block": 12,
         "missing_evidence": 7,
         "multiple_answer_blocks": 1
       },
       "tope_de_tokens": {
-        "si": 16,
-        "n": 449
+        "si": 17,
+        "n": 450
       },
       "fallos": {
-        "n": 237,
-        "por_tope_de_tokens": 16,
+        "n": 238,
+        "por_tope_de_tokens": 17,
         "otros": 221,
-        "muestras": 449
+        "muestras": 450
       },
       "uso": {
-        "tokens_nuevos": 1018242.0,
-        "tokens_por_muestra": 2267.799554565702,
-        "segundos": 237.00470000000195,
-        "segundos_por_muestra": 0.527850111358579
+        "tokens_nuevos": 1023133.0,
+        "tokens_por_muestra": 2273.628888888889,
+        "segundos": 249.79330000000195,
+        "segundos_por_muestra": 0.5550962222222265
       }
     },
     {
@@ -2679,7 +2671,7 @@
       "difficulty": "hard",
       "categoria": "cerca_de_0",
       "certeza": "tentativa",
-      "ancho_ic_max": 0.2991450484195441,
+      "ancho_ic_max": 0.2775327998628892,
       "motivo": null,
       "regla_trivial": {
         "baseline": "todo_atendido",
@@ -2689,8 +2681,8 @@
         "family": "composition",
         "difficulty": "hard",
         "aciertos": 3,
-        "n": 9,
-        "tasa": 0.3333333333333333
+        "n": 10,
+        "tasa": 0.3
       },
       "frente_a_trivial": "por_debajo",
       "regla_informada": {
@@ -2701,8 +2693,8 @@
         "family": "composition",
         "difficulty": "hard",
         "aciertos": 3,
-        "n": 9,
-        "tasa": 0.3333333333333333
+        "n": 10,
+        "tasa": 0.3
       },
       "frente_a_informada": "por_debajo"
     },
@@ -3551,6 +3543,6 @@
     "mal_en_ambas": 0.3,
     "ic_muy_ancho": 0.3
   },
-  "n_rollouts": 899,
+  "n_rollouts": 900,
   "n_muestra_errores": 72
 }

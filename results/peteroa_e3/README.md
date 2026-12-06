@@ -9,7 +9,7 @@ Todos los caminos, evaluados con el mismo comando: las 90 instancias de `eval` (
 | Camino | Entrenado con | easy | medium | hard | **Total** | Δ frente al base | p | pass@5 |
 |---|---|---:|---:|---:|---:|---:|---:|---:|
 | Base | — | 78,7 | 45,3 | 20,7 | **48,2** | — | — | 64/90 |
-| SFT | `visible` E+M | 69,3 | 45,3 | 26,7 | **47,1** | −1,1 | 0,74 | 66/89* |
+| SFT | `visible` E+M | 69,3 | 45,3 | 26,7 | **47,1** | −1,1 | 0,74 | 66/90 |
 | SFT → GRPO | `visible` E+M | 75,3 | 45,3 | 28,0 | **49,6** | +1,3 | 0,70 | 64/90 |
 | GRPO | `visible` E+M | 82,0 | 42,7 | 22,0 | **48,9** | +0,7 | 0,82 | 61/90 |
 | SFT → DPO | `visible` E+M | 80,0 | 50,7 | 30,7 | **53,8** | +5,6 | 0,054 | 66/90 |
@@ -32,7 +32,7 @@ Todos los caminos, evaluados con el mismo comando: las 90 instancias de `eval` (
 | SFT `tools` | `tools` E+M | 100,0 | 94,7 | 66,7 | **87,1** | +21,6 | < 0,001 | 82/90 |
 | SFT `tools` → DPO | `tools` E+M | 100,0 | 93,3 | 63,3 | **85,6** | +20,0 | < 0,001 | 82/90 |
 
-pass@1 insesgado en %. Para los caminos E+M, hard es un nivel no visto. \* Falta 1 de las 900 respuestas del SFT en `tools`; se completa en el trabajo 12501.
+pass@1 insesgado en %. Para los caminos E+M, hard es un nivel no visto.
 
 **Comparaciones directas** (`comparacion_contra_sft.md`, `comparacion_grpo_contra_sft_todo.md`):
 
@@ -74,6 +74,7 @@ pass@1 insesgado en %. Para los caminos E+M, hard es un nivel no visto. \* Falta
 | 12466 | SFT `tools` y DPO `tools` ([`results/sft_dpo_tools_peteroa/`](../sft_dpo_tools_peteroa/README.md)) |
 | 12467 | SFT con los tres niveles (`datos_combinados`: las mismas 1.666 trazas E+M del SFT de noviembre más 696 de hard) y GRPO medium + hard, 45 pasos |
 | 12469 | Evaluación del base, SFT, SFT → GRPO, GRPO y DPO, con `VLLM_USE_FLASHINFER_SAMPLER=0` |
+| 12501 | Completa la única respuesta que faltaba del SFT en `tools` (900/900). Las cifras no cambian |
 
 ## Archivos
 

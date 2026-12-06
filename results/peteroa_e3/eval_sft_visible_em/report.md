@@ -2,15 +2,15 @@
 
 - Etapa: `eval_final`; split `eval`; semilla base 2026; 10 por celda; 5 muestras.
 - Entorno: GPU NVIDIA H100 80GB HBM3; torch 2.14.0+cu130; transformers 5.22.2.
-- Código: `e666dea83780d165`; fecha 2026-12-06T03:19:50+00:00.
-- Archivos leídos: 1. Rollouts válidos: 899.
+- Código: `e666dea83780d165`; fecha 2026-12-06T17:41:11+00:00.
+- Archivos leídos: 1. Rollouts válidos: 900.
 - Problemas de carga: ninguno.
 
 ## Estado por modelo
 
 | Modelo | Estado | Rollouts | s/rollout (reloj) | Error |
 |---|---|---|---|---|
-| `Qwen/Qwen3-1.7B+think+lora:sft_visible_em` | incompleto | 899/900 | 0.296 | — |
+| `Qwen/Qwen3-1.7B+think+lora:sft_visible_em` | completo | 900/900 | 13.021 | — |
 
 ## Resultados por modelo, condición, familia y dificultad
 
@@ -28,7 +28,7 @@
 | tools | selection | hard | 10 | 8.0 % (0.8/10; IC95 0–17) | 30.0 % (3/10; IC95 11–60) | 30.0 % (3/10; IC95 11–60) | 8.0 % | 0 |
 | tools | composition | easy | 10 | 38.0 % (3.8/10; IC95 24–52) | 60.0 % (6/10; IC95 31–83) | 100.0 % (10/10; IC95 72–100) | 38.0 % | 0 |
 | tools | composition | medium | 10 | 10.0 % (1.0/10; IC95 1–19) | 0.0 % (0/10; IC95 0–28) | 40.0 % (4/10; IC95 17–69) | 10.0 % | 0 |
-| tools | composition | hard | 10 | 0.0 % (0.0/10; IC95 0–28) | 0.0 % (0/9; IC95 0–30) | 0.0 % (0/9; IC95 0–30) | 0.0 % | 1 |
+| tools | composition | hard | 10 | 0.0 % (0.0/10; IC95 0–28) | 0.0 % (0/10; IC95 0–28) | 0.0 % (0/10; IC95 0–28) | 0.0 % | 0 |
 | visible | availability | easy | 10 | 100.0 % (10.0/10; IC95 72–100) | 100.0 % (10/10; IC95 72–100) | 100.0 % (10/10; IC95 72–100) | 100.0 % | 0 |
 | visible | availability | medium | 10 | 100.0 % (10.0/10; IC95 72–100) | 100.0 % (10/10; IC95 72–100) | 100.0 % (10/10; IC95 72–100) | 100.0 % | 0 |
 | visible | availability | hard | 10 | 92.0 % (9.2/10; IC95 83–100) | 70.0 % (7/10; IC95 40–89) | 100.0 % (10/10; IC95 72–100) | 92.0 % | 0 |
@@ -47,7 +47,7 @@
 | `Qwen/Qwen3-1.7B+think+lora:sft_visible_em` | availability | hard | 70.0 % (7/10; IC95 40–89) | 70.0 % (7/10; IC95 40–89) | +0.0 pts | 100.0 % (10/10; IC95 72–100) | 100.0 % (10/10; IC95 72–100) |
 | `Qwen/Qwen3-1.7B+think+lora:sft_visible_em` | availability | medium | 100.0 % (10/10; IC95 72–100) | 90.0 % (9/10; IC95 60–98) | -10.0 pts | 100.0 % (10/10; IC95 72–100) | 100.0 % (10/10; IC95 72–100) |
 | `Qwen/Qwen3-1.7B+think+lora:sft_visible_em` | composition | easy | 100.0 % (10/10; IC95 72–100) | 60.0 % (6/10; IC95 31–83) | -40.0 pts | 100.0 % (10/10; IC95 72–100) | 100.0 % (10/10; IC95 72–100) |
-| `Qwen/Qwen3-1.7B+think+lora:sft_visible_em` | composition | hard | 0.0 % (0/10; IC95 0–28) | 0.0 % (0/9; IC95 0–30) | +0.0 pts | 20.0 % (2/10; IC95 6–51) | 0.0 % (0/9; IC95 0–30) |
+| `Qwen/Qwen3-1.7B+think+lora:sft_visible_em` | composition | hard | 0.0 % (0/10; IC95 0–28) | 0.0 % (0/10; IC95 0–28) | +0.0 pts | 20.0 % (2/10; IC95 6–51) | 0.0 % (0/10; IC95 0–28) |
 | `Qwen/Qwen3-1.7B+think+lora:sft_visible_em` | composition | medium | 90.0 % (9/10; IC95 60–98) | 0.0 % (0/10; IC95 0–28) | -90.0 pts | 100.0 % (10/10; IC95 72–100) | 40.0 % (4/10; IC95 17–69) |
 | `Qwen/Qwen3-1.7B+think+lora:sft_visible_em` | selection | easy | 100.0 % (10/10; IC95 72–100) | 70.0 % (7/10; IC95 40–89) | -30.0 pts | 100.0 % (10/10; IC95 72–100) | 100.0 % (10/10; IC95 72–100) |
 | `Qwen/Qwen3-1.7B+think+lora:sft_visible_em` | selection | hard | 100.0 % (10/10; IC95 72–100) | 30.0 % (3/10; IC95 11–60) | -70.0 pts | 100.0 % (10/10; IC95 72–100) | 30.0 % (3/10; IC95 11–60) |
@@ -65,7 +65,7 @@
 | `Qwen/Qwen3-1.7B+think+lora:sft_visible_em` | selection | hard | 58.0 % (29/50) | 56.0 % (28/50) | 10.0 % (5/50) | 6.0 % (3/50) | 10.0 % (5/50) |
 | `Qwen/Qwen3-1.7B+think+lora:sft_visible_em` | composition | easy | 82.0 % (41/50) | 82.0 % (41/50) | 90.0 % (45/50) | 52.0 % (26/50) | 0.0 % (0/50) |
 | `Qwen/Qwen3-1.7B+think+lora:sft_visible_em` | composition | medium | 90.0 % (45/50) | 90.0 % (45/50) | 78.0 % (39/50) | 76.0 % (38/50) | 2.0 % (1/50) |
-| `Qwen/Qwen3-1.7B+think+lora:sft_visible_em` | composition | hard | 69.4 % (34/49) | 69.4 % (34/49) | 53.1 % (26/49) | 59.2 % (29/49) | 0.0 % (0/49) |
+| `Qwen/Qwen3-1.7B+think+lora:sft_visible_em` | composition | hard | 68.0 % (34/50) | 68.0 % (34/50) | 54.0 % (27/50) | 58.0 % (29/50) | 0.0 % (0/50) |
 
 `Correcta sin recompensa` cuenta respuestas finales correctas que no recibieron recompensa, por ejemplo sin haber obtenido los datos: una señal de adivinación.
 
@@ -98,7 +98,7 @@ Cada fila se compara con la tasa de la regla sobre las mismas instancias de ese 
 | `Qwen/Qwen3-1.7B+think+lora:sft_visible_em` | tools | selection | hard | primera_sucursal 10.0 % | supera | sucursal_azar_contada 30.0 % | no_distinguible |
 | `Qwen/Qwen3-1.7B+think+lora:sft_visible_em` | tools | composition | easy | todo_atendido 30.0 % | supera | ignorar_reservas 30.0 % | supera |
 | `Qwen/Qwen3-1.7B+think+lora:sft_visible_em` | tools | composition | medium | todo_atendido 30.0 % | por_debajo | ignorar_reservas 30.0 % | por_debajo |
-| `Qwen/Qwen3-1.7B+think+lora:sft_visible_em` | tools | composition | hard | todo_atendido 33.3 % | por_debajo | ignorar_reservas 33.3 % | por_debajo |
+| `Qwen/Qwen3-1.7B+think+lora:sft_visible_em` | tools | composition | hard | todo_atendido 30.0 % | por_debajo | ignorar_reservas 30.0 % | por_debajo |
 | `Qwen/Qwen3-1.7B+think+lora:sft_visible_em` | visible | availability | easy | siempre_alcanza 50.0 % | supera | ignorar_reservas 50.0 % | supera |
 | `Qwen/Qwen3-1.7B+think+lora:sft_visible_em` | visible | availability | medium | siempre_alcanza 50.0 % | supera | ignorar_reservas 50.0 % | supera |
 | `Qwen/Qwen3-1.7B+think+lora:sft_visible_em` | visible | availability | hard | siempre_alcanza 50.0 % | no_distinguible | ignorar_reservas 50.0 % | no_distinguible |
@@ -113,10 +113,10 @@ Cada fila se compara con la tasa de la regla sobre las mismas instancias de ese 
 
 | Modelo | Condición | error_type | Muestras | Porcentaje |
 |---|---|---|---|---|
-| `Qwen/Qwen3-1.7B+think+lora:sft_visible_em` | tools | `ok` | 212 | 47.2 % |
+| `Qwen/Qwen3-1.7B+think+lora:sft_visible_em` | tools | `ok` | 212 | 47.1 % |
 | `Qwen/Qwen3-1.7B+think+lora:sft_visible_em` | tools | `tool_limit_exceeded` | 111 | 24.7 % |
 | `Qwen/Qwen3-1.7B+think+lora:sft_visible_em` | tools | `wrong_value` | 107 | 23.8 % |
-| `Qwen/Qwen3-1.7B+think+lora:sft_visible_em` | tools | `no_answer_block` | 11 | 2.4 % |
+| `Qwen/Qwen3-1.7B+think+lora:sft_visible_em` | tools | `no_answer_block` | 12 | 2.7 % |
 | `Qwen/Qwen3-1.7B+think+lora:sft_visible_em` | tools | `missing_evidence` | 7 | 1.6 % |
 | `Qwen/Qwen3-1.7B+think+lora:sft_visible_em` | tools | `multiple_answer_blocks` | 1 | 0.2 % |
 | `Qwen/Qwen3-1.7B+think+lora:sft_visible_em` | visible | `ok` | 385 | 85.6 % |
@@ -126,7 +126,7 @@ Cada fila se compara con la tasa de la regla sobre las mismas instancias de ese 
 
 | Modelo | Condición | Muestras | parser_error | Contradicción |
 |---|---|---|---|---|
-| `Qwen/Qwen3-1.7B+think+lora:sft_visible_em` | tools | 449 | 27.4 % (123/449) | 0.0 % (0/449) |
+| `Qwen/Qwen3-1.7B+think+lora:sft_visible_em` | tools | 450 | 27.6 % (124/450) | 0.0 % (0/450) |
 | `Qwen/Qwen3-1.7B+think+lora:sft_visible_em` | visible | 450 | 0.7 % (3/450) | 0.0 % (0/450) |
 
 ### Fallos cortados por el tope de tokens
@@ -137,8 +137,8 @@ Una muestra cortada por `max_new_tokens` recibe 0 aunque el razonamiento fuera b
 |---|---|---|---|---|---|---|
 | `Qwen/Qwen3-1.7B+think+lora:sft_visible_em` | tools | easy | 150 | 46 (30.7 %) | 0 (0.0 %) | 46 (30.7 %) |
 | `Qwen/Qwen3-1.7B+think+lora:sft_visible_em` | tools | medium | 150 | 82 (54.7 %) | 1 (0.7 %) | 81 (54.0 %) |
-| `Qwen/Qwen3-1.7B+think+lora:sft_visible_em` | tools | hard | 149 | 109 (73.2 %) | 15 (10.1 %) | 94 (63.1 %) |
-| `Qwen/Qwen3-1.7B+think+lora:sft_visible_em` | tools | total | 449 | 237 (52.8 %) | 16 (3.6 %) | 221 (49.2 %) |
+| `Qwen/Qwen3-1.7B+think+lora:sft_visible_em` | tools | hard | 150 | 110 (73.3 %) | 16 (10.7 %) | 94 (62.7 %) |
+| `Qwen/Qwen3-1.7B+think+lora:sft_visible_em` | tools | total | 450 | 238 (52.9 %) | 17 (3.8 %) | 221 (49.1 %) |
 | `Qwen/Qwen3-1.7B+think+lora:sft_visible_em` | visible | easy | 150 | 0 (0.0 %) | 0 (0.0 %) | 0 (0.0 %) |
 | `Qwen/Qwen3-1.7B+think+lora:sft_visible_em` | visible | medium | 150 | 7 (4.7 %) | 0 (0.0 %) | 7 (4.7 %) |
 | `Qwen/Qwen3-1.7B+think+lora:sft_visible_em` | visible | hard | 150 | 58 (38.7 %) | 2 (1.3 %) | 56 (37.3 %) |
@@ -189,18 +189,14 @@ Una muestra cortada por `max_new_tokens` recibe 0 aunque el razonamiento fuera b
 
 | Modelo | Condición | Muestras | Tokens nuevos por muestra | s por muestra | Horas (suma de `usage.seconds`) | Llegó al tope de tokens |
 |---|---|---|---|---|---|---|
-| `Qwen/Qwen3-1.7B+think+lora:sft_visible_em` | tools | 449 | 2268 | 0.53 | 0.07 | 3.6 % (16/449) |
+| `Qwen/Qwen3-1.7B+think+lora:sft_visible_em` | tools | 450 | 2274 | 0.56 | 0.07 | 3.8 % (17/450) |
 | `Qwen/Qwen3-1.7B+think+lora:sft_visible_em` | visible | 450 | 1017 | 0.10 | 0.01 | 0.4 % (2/450) |
 
 `Llegó al tope de tokens` cuenta las muestras con alguna generación cortada por `max_new_tokens`, según `usage.stop_reasons`. En rollouts sin ese campo es una cota inferior. Un valor alto, sobre todo con thinking, indica respuestas cortadas.
 
 ## Instancias incompletas
 
-Estas instancias tienen menos de 5 muestras y quedan fuera del denominador de pass@5. La lista completa está en `summary.json`.
-
-| Modelo | Condición | Familia | Nivel | Incompletas | Vistas |
-|---|---|---|---|---|---|
-| `Qwen/Qwen3-1.7B+think+lora:sft_visible_em` | tools | composition | hard | 1 | 10 |
+Ninguna: todas las instancias vistas tienen 5 muestras.
 
 ## Revisión manual
 

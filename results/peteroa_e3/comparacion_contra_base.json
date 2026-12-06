@@ -325,7 +325,7 @@
             "pass@1_muestra0": {
               "referencia": 46,
               "otro": 47,
-              "n": 89,
+              "n": 90,
               "gana": 13,
               "pierde": 12,
               "p_mcnemar": 1.0
@@ -333,14 +333,14 @@
             "pass@5": {
               "referencia": 64,
               "otro": 66,
-              "n": 89,
+              "n": 90,
               "gana": 6,
               "pierde": 4,
               "p_mcnemar": 0.75390625
             },
             "cortados_por_tokens": {
-              "si": 16,
-              "muestras": 449
+              "si": 17,
+              "muestras": 450
             }
           },
           "easy": {
@@ -433,7 +433,7 @@
             "pass@1_muestra0": {
               "referencia": 8,
               "otro": 10,
-              "n": 29,
+              "n": 30,
               "gana": 5,
               "pierde": 3,
               "p_mcnemar": 0.7265625
@@ -441,14 +441,14 @@
             "pass@5": {
               "referencia": 13,
               "otro": 13,
-              "n": 29,
+              "n": 30,
               "gana": 2,
               "pierde": 2,
               "p_mcnemar": 1.0
             },
             "cortados_por_tokens": {
-              "si": 15,
-              "muestras": 149
+              "si": 16,
+              "muestras": 150
             }
           }
         },

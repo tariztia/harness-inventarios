@@ -51,14 +51,14 @@
   },
   "modelos": {
     "Qwen/Qwen3-1.7B+think+lora:sft_visible_em": {
-      "estado": "incompleto",
+      "estado": "completo",
       "error": null,
       "esperados": 900,
-      "hechos": 899,
-      "segundos_por_rollout": 0.296,
+      "hechos": 900,
+      "segundos_por_rollout": 13.021,
       "errores_internos": 0
     }
   },
   "notas": [],
-  "updated_at": "2026-12-06T03:19:50+00:00"
+  "updated_at": "2026-12-06T17:41:11+00:00"
 }
