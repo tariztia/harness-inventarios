@@ -71,6 +71,32 @@ Los `.sbatch` están en `/workspace1/grupo5-iagenerativa/harness/` y los logs en
 
 **Entorno.** vLLM no estaba en el entorno de entrenamiento. Se instaló aparte, en `/workspace1/grupo5-iagenerativa/venv_vllm`, con vLLM 0.34.0, torch 2.14+cu130 y transformers 5.22.2 (las mismas versiones de vLLM y torch que Kaggle). Las evaluaciones usan ese entorno y el entrenamiento sigue en `venv`. La cuenta permite como máximo 4 trabajos corriendo a la vez (QOS `regular`).
 
+### Avance del 5-dic, 22:30
+
+| Trabajo | Estado |
+|---|---|
+| 12464 GRPO desde el base y DPO `visible` | **Entrenamiento listo**: GRPO 45 pasos en 61,8 min de H100 y DPO 19 pasos en 2,2 min (291 pares). Las evaluaciones **fallaron** (abajo) y se repiten en 12469 |
+| 12465 evaluación del base, SFT y SFT → GRPO | **Falló** al arrancar vLLM. Se repite en 12469 |
+| 12466 SFT `tools` y DPO `tools` | **Listo y subido** a [`results/sft_dpo_tools_peteroa/`](../results/sft_dpo_tools_peteroa/README.md). SFT `tools`: 83,3 % en `tools` y 87,1 % en `visible` (pass@1 insesgado). El DPO no cambia nada medible y alarga las respuestas |
+| 12467 SFT con los tres niveles → GRPO medium + hard | Corriendo (ver abajo) |
+| 12469 evaluación del base, SFT, SFT → GRPO, GRPO y DPO `visible` | En cola |
+
+**Falla de vLLM en Peteroa.** vLLM 0.34 usa flashinfer para el muestreo top-p/top-k y lo compila al arrancar. En Peteroa esa compilación falla con los headers del sistema (`_Float64 does not name a type`). Se desactivó con `VLLM_USE_FLASHINFER_SAMPLER=0`, puesto en `venv_vllm/bin/activate` y en los `.sbatch`. vLLM pasa a usar el muestreador de PyTorch. La atención sigue en FLASH_ATTN, que no compila nada. Se probó con el trabajo 12468: funde el adaptador y genera a 0,44 s por respuesta.
+
+**Nuevo (12467): SFT con easy + medium + hard y GRPO medium + hard encima.** Es una corrida del ciclo de iteración, decidida el 5-dic:
+
+- **Hipótesis:** SFT → GRPO no ayudó porque sin hard el 82 % de los grupos no tenía señal.
+- **Datos:** el SFT usa `datos_combinados`, con las mismas 1.666 trazas E+M del SFT de noviembre más 696 de hard. Así lo único que cambia respecto de ese SFT es agregar hard.
+- **GRPO:** misma configuración y 45 pasos.
+- **Ojo:** en este camino hard deja de ser un nivel no visto.
+
+**Presupuesto (decidido el 5-dic).**
+
+- **Unidad principal:** minutos de H100 de entrenamiento (`train_runtime`), con un tope de 70 min por camino y sin contar la evaluación.
+- **Unidad secundaria:** FLOPs estimados a partir de los tokens: 6N por token entrenado, 2N por token generado y 8N por token en DPO, con N ≈ 1.400 millones sin embeddings y sin el término de atención.
+- **Datos:** el costo de las trazas del 8B (Kaggle) se reporta aparte.
+- **Tiempos hasta ahora:** SFT 13,6 min; SFT → GRPO 13,6 + 47,7; GRPO 61,8; DPO `visible` 13,6 + 2,2; SFT `tools` 15,1; DPO `tools` 15,1 + 4,3.
+
 ## Comentarios del ayudante a la Entrega 2 y cómo se abordan
 
 La Entrega 2 sacó 6,8. Estos son los comentarios y su estado al 5-dic:
@@ -82,7 +108,7 @@ La Entrega 2 sacó 6,8. Estos son los comentarios y su estado al 5-dic:
 | Fijar `loss_type` y β explícitamente | Hecho. GRPO: `--loss-type dapo --beta 0`. DPO: `--loss-type sigmoid` (nuevo, mismo valor que ya usaba TRL) y `--beta 0,3` | `scripts/train_dpo.py`, `scripts/train_grpo.py` |
 | pass@1 insesgado con las 5 muestras, no solo la primera | Hecho. Es la cifra principal de `analyze_results.py`; `compare_models.py` agrega pruebas pareadas exactas (cambio de signo para pass@1, McNemar para la muestra 0 y pass@5). Con él, la mejora del SFT en hard pasa a ser significativa (p = 0,002; con la muestra 0, p = 0,34) | [`results/comparacion_e2/`](../results/comparacion_e2/README.md) |
 | Reportar aparte las respuestas truncadas | Hecho. `analyze_results.py` separa los fallos cortados por el tope de tokens y `compare_models.py` los cuenta por modelo. En el base, 15 de sus 16 cortes son de hard | Los mismos |
-| Igualar el presupuesto, con una unidad definida, y evaluar todo igual | La evaluación sí: todos los caminos con el mismo comando, 5 muestras, `tools` y `visible`. **El presupuesto no:** la unidad propuesta son las horas de H100 por camino, sacadas de los logs. Falta decidirlo como equipo | Decisiones abiertas |
+| Igualar el presupuesto, con una unidad definida, y evaluar todo igual | Hecho. La evaluación es la misma para todos. Presupuesto: tope de 70 min de H100 de entrenamiento por camino, más FLOPs estimados a partir de los tokens | «Presupuesto» en el avance del 5-dic, 22:30 |
 
 **Para el paper:** usar el pass@1 insesgado como cifra principal y `compare_models.py` contra el base para las pruebas. Reportar los cortes por tokens en una columna aparte y citar `results/reward_hacking/` en la sección de verificación.
 
