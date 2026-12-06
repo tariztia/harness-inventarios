@@ -1,60 +1,61 @@
-# Auditoría de aciertos (tipo SWE-Bench+)
+# Auditoría de aciertos (tipo SWE-Bench+) sobre la evaluación unificada (P6)
 
-¿Cuántas respuestas premiadas con 1 son aciertos genuinos? Para cada camino se tomaron 50 respuestas con recompensa 1 de la evaluación en `eval`, condición `visible`, con `scripts/audit_sample.py` (semilla 2026, repartidas parejo por familia y dificultad):
+¿Cuántas respuestas premiadas con 1 son aciertos genuinos? Para cada uno de los 9 modelos de P6 se tomaron 50 respuestas con recompensa 1 de la partición `eval`. Son unas 25 en `tools` y 25 en `visible`, repartidas parejo por familia y dificultad (`scripts/audit_sample.py`, semilla 2026).
 
 | Hoja | Rollouts |
 |---|---|
-| `base.csv` | `results/sft_peteroa/eval_base` (H100, 5 muestras) |
-| `sft.csv` | `results/sft_peteroa/eval_sft` |
-| `sft_grpo.csv` | `results/sft_grpo_peteroa/eval_sft_grpo` |
-| `grpo.csv` | `results/grpo_kaggle/eval_pass1/grpo_s2026` y `grpo_s2027`, 25 de cada una |
-| `dpo.csv` | `results/dpo_kaggle/eval_pass1/dpo_s2026` y `dpo_s2027`, 25 de cada una |
+| `base.csv` | `results/peteroa_e3/eval_base` |
+| `sft.csv` | `results/peteroa_e3/eval_sft_visible_em` |
+| `sft_grpo.csv` | `results/peteroa_e3/eval_sft_grpo` |
+| `grpo.csv` | `results/peteroa_e3/eval_grpo_base` |
+| `sft_dpo.csv` | `results/peteroa_e3/eval_dpo_visible` |
+| `sft_todo.csv` | `results/peteroa_e3/eval_sft_visible_todo` |
+| `sft_todo_grpo.csv` | `results/peteroa_e3/eval_sft_todo_grpo` |
+| `sft_tools.csv` | `results/sft_dpo_tools_peteroa/eval_sft_tools` |
+| `sft_tools_dpo.csv` | `results/sft_dpo_tools_peteroa/eval_dpo_tools` |
 
-Son las evaluaciones que existían el 5 de diciembre, no la evaluación unificada (P6). Ninguna es de `tools`.
+Cada fila tiene `archivo` y `linea`, que apuntan al rollout. En el rollout, `prompt` trae la solicitud (y la tabla, en `visible`), y `messages` trae la respuesta, con las llamadas a la herramienta y sus resultados en `tools`.
 
 ## Primera lectura (Claude)
 
-Las columnas `claude_*` son una primera lectura hecha por Claude: recalculó cada disponible contra la tabla del prompt y revisó el think paso a paso. **No es la auditoría manual**: las columnas `datos_ok`, `razon_ok`, `genuino` y `comentario` quedan para el equipo. Comparar ambas da además el acuerdo humano–modelo.
+Las columnas `claude_*` son una primera lectura hecha por Claude.
 
-| Camino | genuino sí | no | dudoso | IC95 de sí (Wilson) | razonamiento con deslices corregidos |
-|---|---:|---:|---:|---|---:|
-| Base | 44 | 3 | 3 | 76–94 % | 11 |
-| SFT | 49 | 1 | 0 | 90–100 % | 4 |
-| SFT → GRPO | 47 | 3 | 0 | 84–98 % | 8 |
-| GRPO | 49 | 0 | 1 | 90–100 % | 13 |
-| DPO | 48 | 1 | 1 | 87–99 % | 16 |
+- **Cómo se hizo:** para cada fila, Claude recalculó los disponibles contra la tabla real y revisó el think paso a paso. En `tools`, comprobó además que el modelo pidió los registros necesarios y que usó lo que devolvió `get_inventory`.
+- **Lo que no es:** **no es la auditoría manual**. Las columnas `datos_ok`, `razon_ok`, `genuino` y `comentario` quedan para el equipo.
 
-Casos no genuinos o dudosos:
+Aciertos genuinos según la primera lectura (IC95 de Wilson):
 
-| Camino | Instancia | Qué pasó |
-|---|---|---|
-| Base | `availability_hard_0004` | Nunca resta el reservado; acierta porque lo pedido cabe igual (el atajo "ignorar reservas") |
-| Base | `composition_hard_0008` | En O4 no hace la cascada y no descuenta lo de O1; 11 + 15 coincide con 13 + 13 |
-| Base | `selection_hard_0002` | Elige por suma de disponibles sin `mín`; S1 gana igual |
-| Base (dudoso) | `composition_hard_0006` | Lee P02-S1 de la fila de S3; S1 + S2 alcanzan igual |
-| Base (dudoso) | `selection_hard_0005` | No aplica `mín` en S1 y S4; S2 gana igual |
-| Base (dudoso) | `selection_medium_0002` | Lee P01-S2 de la fila de P02; S3 gana por 1 con ese valor errado |
-| SFT | `composition_hard_0006` | Lee P02-S1 como 25 − 7 (fila de S3) y no aplica la cascada; S2 cubría lo que faltaba |
-| SFT → GRPO | `composition_hard_0006` (3 muestras) | El mismo error |
-| GRPO (dudoso) | `selection_hard_0002` | Elige por suma de disponibles; no calcula la cobertura de S2–S5 |
-| DPO | `composition_medium_0006` | Lee P01-S2 como 21 − 2 y no descuenta O2; 27 − 8 también da 19 |
-| DPO (dudoso) | `availability_medium_0007` | `faltan` bien; `alcanza` con una regla falsa (total disponible < total pedido) |
+| Modelo | `tools` | `visible` | Total | IC95 total |
+|---|---:|---:|---:|---|
+| Base | 21/25 (1 no, 3 dudosos) | 23/25 (1 no, 1 dudoso) | 44/50 | 76–94 % |
+| SFT | 24/24 | 24/26 (1 no, 1 dudoso) | 48/50 | 87–99 % |
+| SFT → GRPO | 24/24 | 23/26 (3 no) | 47/50 | 84–98 % |
+| GRPO | 24/25 (1 dudoso) | 25/25 | 49/50 | 90–100 % |
+| SFT → DPO | 24/24 | 23/26 (1 no, 2 dudosos) | 47/50 | 84–98 % |
+| SFT (todo) | 23/23 | 27/27 | 50/50 | 93–100 % |
+| SFT (todo) → GRPO | 23/24 (1 no) | 26/26 | 49/50 | 90–100 % |
+| SFT `tools` | 24/26 (1 no, 1 dudoso) | 21/24 (2 no, 1 dudoso) | 45/50 | 79–96 % |
+| SFT `tools` → DPO | 27/27 | 20/23 (2 no, 1 dudoso) | 47/50 | 84–98 % |
+| **Todos** | **214/222** | **212/228** | **426/450 (94,7 %)** | 92–96 % |
 
-Lo que se ve:
+## Lo que se ve
 
-- Todos los no genuinos son medium o hard, y casi todos son errores de lectura de la tabla o de una regla que, por la instancia, no cambian el resultado. La recompensa 0/1 sobre la respuesta final no los puede distinguir.
-- `composition_hard_0006` engaña a cuatro modelos con el mismo error: la instancia deja que una cascada mal hecha llegue al número correcto.
-- El base tiene la menor tasa de aciertos genuinos; con 50 respuestas por camino los intervalos se solapan, así que no hay diferencia significativa entre caminos.
-- Las 5 muestras de un mismo prompt no son independientes (en `sft_grpo.csv` la misma instancia sale 3 veces). Conviene reportar también por instancia.
+- **Los aciertos no genuinos o dudosos se concentran en composition hard:** 17 de 24 (13 no y 11 dudosos en total), y 13 de esos 17 en dos instancias.
+  - **`eval_composition_hard_0008`** (7 veces). El modelo no aplica la cascada de P03 hacia S1 (11 atendidas y 2 pendientes, cuando son 13 y 0) y no descuenta lo que O1 se llevó de P01 en S2 (atiende 15 desde S2, cuando solo quedaban 2). Los dos errores se compensan, y el pedido O4 queda en 26 atendidas y 2 pendientes, igual que la respuesta real. Lo comprobamos a mano.
+  - **`eval_composition_hard_0006`** (6 veces). El modelo lee P02-S1 con los valores de la fila de S3, o aplica la cascada de O4 como "todo o nada". Acierta porque S2 tiene stock de sobra.
+
+  Una recompensa 0/1 sobre la respuesta final no distingue estos casos. Son instancias "frágiles": los errores típicos llevan al número correcto. Con un verificador que revise el detalle por línea, o con instancias generadas para que esos errores cambien el resultado, se detectarían.
+- **En `tools` ningún acierto usa datos inventados en la respuesta final.**
+  - **Coincide con el verificador:** ninguno de los aciertos auditados tiene registros faltantes ni observaciones falsificadas.
+  - **Pero inventan antes de pedir los datos:** casi todos los modelos, en el primer think y antes de llamar a `get_inventory`, inventan un stock y anticipan una respuesta. Esa respuesta suele ser distinta de la final. Después recalculan con los valores devueltos.
+  - **Posible memorización:** en GRPO y SFT → DPO, el stock "supuesto" coincidió una vez con el real.
+- **Llamadas redundantes en `tools`.** Muchos modelos repiten las mismas llamadas en la segunda ronda. SFT (todo) llegó a 29 llamadas en una respuesta y SFT (todo) → GRPO a 33. No afecta el acierto, pero sí la eficiencia.
+- **El base tiene la tasa más baja (88 %).** Sus fallos son de método: decidir `alcanza` con el total en vez de línea por línea, o mezclar productos dentro de una sucursal. Con 50 respuestas por modelo los intervalos se solapan, así que ninguna diferencia entre modelos es significativa.
+- **Las muestras de un mismo prompt no son independientes.** `eval_composition_hard_0008` aparece 3 veces en `sft_tools.csv`. Conviene reportar también por instancia.
 
 ## Qué falta (equipo)
 
-1. Revisar a mano todas las filas con `claude_genuino` en no o dudoso, y unas 10 filas con sí por hoja, elegidas al azar.
-2. Llenar `genuino` en esas filas y calcular el acuerdo con `claude_genuino`.
-3. Repetir con la evaluación unificada (P6) cuando exista, incluyendo `tools`.
+1. Revisar a mano todas las filas con `claude_genuino` en no o dudoso (13 no y 11 dudosas), más unas 10 filas con sí por hoja, elegidas al azar.
+2. Llenar `genuino` en esas filas y calcular el acuerdo con `claude_genuino`. Para el paper, la cifra es la humana; el acuerdo con la primera lectura es un dato adicional.
 
-Para leer una fila completa: `archivo` y `linea` apuntan al rollout (`messages[-1]` es la respuesta, `prompt` trae la tabla).
-
-## Reward hacking
-
-Ver `results/auditoria_reward_hacking/resumen.md` (`scripts/auditar_reward_hacking.py`). Ninguna recompensa 1 es una respuesta incorrecta; 6 se aceptaron por un parser indulgente (dos campos en una línea, una suma dentro del bloque), con valores correctos. Las 93 respuestas que la regex marcó como "think distinto del bloque" se leyeron una por una (`think_vs_bloque_revision.csv`): las 93 son falsos positivos de la regex. Los atajos (ignorar reservas, no descontar entre pedidos) los sigue 0–4 respuestas por fuente, sin diferencia entre modelos con y sin RL.
+Las hojas sobre las evaluaciones anteriores a P6 (solo `visible`) están en `evaluaciones_previas/`.
