@@ -1,0 +1,57 @@
+{
+  "tipo": "dpo",
+  "argumentos": {
+    "model": "Qwen/Qwen3-1.7B",
+    "out": "runs/dpo_tools",
+    "difficulties": [
+      "easy",
+      "medium"
+    ],
+    "epochs": 1.0,
+    "max_steps": -1,
+    "limit": null,
+    "learning_rate": 2e-05,
+    "batch_size": 2,
+    "grad_accum": 8,
+    "seed": 2026,
+    "gradient_checkpointing": true,
+    "logging_steps": 1,
+    "save_steps": 0,
+    "lora_r": 16,
+    "lora_alpha": 32,
+    "lora_dropout": 0.05,
+    "data": "results/datos_tools_nativo/dpo.jsonl",
+    "condition": "tools",
+    "beta": 0.3,
+    "max_length": 6144,
+    "drop_longer": true,
+    "init_adapter": "runs/sft_tools/adapter",
+    "max_minutes": null
+  },
+  "git_commit": null,
+  "versiones": {
+    "python": "3.12.3",
+    "torch": "2.15.0+cu132",
+    "transformers": "5.24.0",
+    "trl": "1.18.2",
+    "peft": "0.22.0",
+    "accelerate": "1.16.0",
+    "datasets": "5.2.0",
+    "gpu": "NVIDIA H100 80GB HBM3"
+  },
+  "creado": "2026-12-05T22:13:28",
+  "datos": {
+    "archivo": "results/datos_tools_nativo/dpo.jsonl",
+    "sha256": "7acf4ea5014be694d741fd089d4842c24aed7b616c1e186e6bbb2180d265628f",
+    "pares": 436,
+    "mascara_tool": true,
+    "descartados_por_largo": 3
+  },
+  "adaptador_inicial": {
+    "ruta": "runs/sft_tools/adapter",
+    "sha256": "c41db8bb1b54c7ecc07cdd5c8cb94c76b8dce4b53714f86e8fb9b5fcff37de25",
+    "fundido_en": "/workspace1/grupo5-iagenerativa/tmp/fundidos/c41db8bb1b54c7ec_bfloat16"
+  },
+  "pasos": 28,
+  "detenido_por_tiempo": false
+}

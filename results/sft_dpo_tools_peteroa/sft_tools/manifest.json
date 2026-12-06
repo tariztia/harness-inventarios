@@ -1,0 +1,49 @@
+{
+  "tipo": "sft",
+  "argumentos": {
+    "model": "Qwen/Qwen3-1.7B",
+    "out": "runs/sft_tools",
+    "difficulties": [
+      "easy",
+      "medium"
+    ],
+    "epochs": 3,
+    "max_steps": -1,
+    "limit": null,
+    "learning_rate": 0.0002,
+    "batch_size": 2,
+    "grad_accum": 8,
+    "seed": 2026,
+    "gradient_checkpointing": true,
+    "logging_steps": 1,
+    "save_steps": 0,
+    "lora_r": 16,
+    "lora_alpha": 32,
+    "lora_dropout": 0.05,
+    "data": "results/datos_tools_nativo/sft.jsonl",
+    "condition": "tools",
+    "max_length": 6144
+  },
+  "git_commit": null,
+  "versiones": {
+    "python": "3.12.3",
+    "torch": "2.15.0+cu132",
+    "transformers": "5.24.0",
+    "trl": "1.18.2",
+    "peft": "0.22.0",
+    "accelerate": "1.16.0",
+    "datasets": "5.2.0",
+    "gpu": "NVIDIA H100 80GB HBM3"
+  },
+  "creado": "2026-12-05T22:08:16",
+  "datos": {
+    "archivo": "results/datos_tools_nativo/sft.jsonl",
+    "sha256": "b8ae46f04ddd4f2e86a2a852883b82f9320e5880b8a8e51c9afb6a43f7869149",
+    "filas": 774,
+    "ejemplos": 1560,
+    "descartados_por_largo": 0,
+    "tokens_totales": 2705624,
+    "tokens_aprendidos": 942476
+  },
+  "pasos": 294
+}
