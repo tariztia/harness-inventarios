@@ -6,6 +6,13 @@ Cada figura está en PNG (200 dpi) y en PDF. Las tablas están en [tablas.md](ta
 
 ## Leyendas propuestas
 
+**`fig_p6_diagrama`** (`python scripts/diagrama_bloques.py`). Diagrama de bloques del proyecto, en cuatro franjas:
+
+1. **Entorno:** el generador arma la instancia y su respuesta correcta (`expected`), que el modelo no ve. El modelo razona, en `tools` pide los datos con `get_inventory` (formato nativo de Qwen3, como máximo 2 rondas) y responde. El verificador asigna una recompensa de 0 o 1.
+2. **Datos:** el mismo verificador filtra las trazas de Qwen3-8B y Qwen3-1.7B sobre `train`. Con ellas se arman las trazas SFT y los pares DPO.
+3. **Entrenamiento:** SFT, GRPO (con el verificador como recompensa) y DPO, con LoRA y solo easy y medium.
+4. **Evaluación:** se evalúan los caminos.
+
 **`fig_p6_pass1_dificultad`.** pass@1 insesgado por nivel de dificultad para los cinco caminos y el SFT con trazas `tools`, evaluados con herramientas (izquierda) y con los datos a la vista (derecha). Los caminos se entrenaron con easy y medium, así que hard es un nivel no visto. Las barras son el IC95 sobre las 30 instancias de cada nivel, con 5 muestras por instancia.
 
 **`fig_p6_transferencia`.** pass@1 insesgado de los 9 modelos en `visible` (eje x) y en `tools` (eje y), con IC95 en ambos ejes. Los modelos entrenados con trazas `visible` mejoran en `visible`, pero en `tools` quedan donde está el base. Los entrenados con trazas `tools` mejoran en las dos condiciones.
@@ -29,4 +36,4 @@ Cada figura está en PNG (200 dpi) y en PDF. Las tablas están en [tablas.md](ta
 ## Pendiente
 
 - Agregar `test` cuando termine `test_final` (trabajo 12502).
-- El diagrama de bloques (`../figura1_flujo.png`) es de la Entrega 2. No muestra el formato nativo de herramientas ni los cinco caminos.
+- `../figura1_flujo.png` es el diagrama de la Entrega 2. Para el paper se usa `fig_p6_diagrama`.
