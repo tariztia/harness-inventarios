@@ -55,7 +55,9 @@ Aciertos genuinos según la primera lectura (IC95 de Wilson):
 
 ## Qué falta (equipo)
 
-1. Revisar a mano todas las filas con `claude_genuino` en no o dudoso (13 no y 11 dudosas), más unas 10 filas con sí por hoja, elegidas al azar.
-2. Llenar `genuino` en esas filas y calcular el acuerdo con `claude_genuino`. Para el paper, la cifra es la humana; el acuerdo con la primera lectura es un dato adicional.
+Instrucciones paso a paso y reparto en [`PENDIENTES.md`](../../PENDIENTES.md).
+
+1. Revisar a mano las filas con **`revisar` = `si`**: todas las que tienen `claude_genuino` en no o dudoso (13 no y 11 dudosas), más 10 filas con sí por hoja, elegidas al azar (semilla 2026). Para ver cada fila: `python scripts/ver_respuesta.py <hoja> <linea>`.
+2. Llenar `genuino` en esas filas y correr `python scripts/resumen_auditoria.py`, que da la cifra y el acuerdo con `claude_genuino`. Para el paper, la cifra es la humana; el acuerdo con la primera lectura es un dato adicional.
 
 Las hojas sobre las evaluaciones anteriores a P6 (solo `visible`) están en `evaluaciones_previas/`.

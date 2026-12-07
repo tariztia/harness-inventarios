@@ -11,6 +11,8 @@ El modelo recibe una solicitud en español, consulta la herramienta `get_invento
 
 Integrantes: Tomás Ariztía, Arturo Herreros, Rodrigo Meza, Matías Retamales.
 
+> **Entrega final (9 de diciembre): lo que falta está en [`PENDIENTES.md`](PENDIENTES.md)** (revisar el paper, auditoría manual, poster y video).
+
 ## Estado
 
 ### Desafío
