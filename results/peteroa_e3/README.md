@@ -19,6 +19,7 @@ Todos los caminos, evaluados con el mismo comando: las 90 instancias de `eval` (
 | SFT (todo) → GRPO M+H | `visible` E+M+H | 58,0 | 44,7 | 34,0 | **45,6** | −2,7 | 0,43 | 60/90 |
 | SFT `tools` | `tools` E+M | 100,0 | 88,0 | 62,0 | **83,3** | **+35,1** | < 0,001 | 82/90 |
 | SFT `tools` → DPO | `tools` E+M | 100,0 | 92,0 | 60,0 | **84,0** | **+35,8** | < 0,001 | 82/90 |
+| SFT mixto¹ | `visible` + `tools` E+M+H | 99,3 | 90,7 | 68,0 | **86,0** | **+37,8** | < 0,001 | 85/90 |
 
 **Condición `visible`:**
 
@@ -33,6 +34,9 @@ Todos los caminos, evaluados con el mismo comando: las 90 instancias de `eval` (
 | SFT (todo) → GRPO M+H | `visible` E+M+H | 100,0 | 97,3 | 72,7 | **90,0** | +24,4 | < 0,001 | 87/90 |
 | SFT `tools` | `tools` E+M | 100,0 | 94,7 | 66,7 | **87,1** | +21,6 | < 0,001 | 82/90 |
 | SFT `tools` → DPO | `tools` E+M | 100,0 | 93,3 | 63,3 | **85,6** | +20,0 | < 0,001 | 82/90 |
+| SFT mixto¹ | `visible` + `tools` E+M+H | 100,0 | 98,0 | 74,7 | **90,9** | +25,3 | < 0,001 | 86/90 |
+
+¹ Trabajo 12561, entrenado después de medir test. Detalle en [`test/README.md`](test/README.md#sft-mixto-trabajo-12561-después-de-test).
 
 pass@1 insesgado en %. Para los caminos E+M, hard es un nivel no visto.
 
@@ -66,6 +70,7 @@ pass@1 insesgado en %. Para los caminos E+M, hard es un nivel no visto.
 | SFT (todo) → GRPO M+H | 21,4 + 65,2 = 86,6 | **No, se pasa 17 min** (corrida del ciclo de iteración) |
 | SFT `tools` | 15,1 | Sí |
 | SFT `tools` → DPO | 15,1 + 4,3 = 19,4 | Sí |
+| SFT mixto | 46,3 | Sí |
 
 ## Trabajos
 
@@ -78,6 +83,7 @@ pass@1 insesgado en %. Para los caminos E+M, hard es un nivel no visto.
 | 12469 | Evaluación del base, SFT, SFT → GRPO, GRPO y DPO, con `VLLM_USE_FLASHINFER_SAMPLER=0` |
 | 12502 y 12516 | `test_final` de los 9 modelos ([`test/`](test/README.md)) |
 | 12501 | Completa la única respuesta que faltaba del SFT en `tools` (900/900). Las cifras no cambian |
+| 12561 | SFT mixto (`visible` + `tools`, tres niveles): entrenamiento, eval y test (`eval_sft_mixto/`, `test/test_sft_mixto/`, `entrenamiento/sft_mixto/`, `reward_hacking_sft_mixto/`) |
 
 ## Archivos
 

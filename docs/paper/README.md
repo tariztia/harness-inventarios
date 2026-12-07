@@ -8,7 +8,6 @@ Formato: plantilla del curso (`nips01e.sty`) a doble columna. Máximo 7 páginas
 ## Pendientes conocidos
 
 - Lo que está en **rojo** en el PDF (`\pendiente{...}`):
-  - fila del SFT mixto (trabajo 12561 en Peteroa, todavía corriendo);
   - cifra de la auditoría manual (hoy dice 426/450, que fue una primera lectura de Claude, no del equipo).
 - Revisar todas las cifras contra `results/peteroa_e3/README.md` y `results/peteroa_e3/test/README.md`.
 - Revisar las referencias (`references.bib`): se armaron de memoria y no se verificaron en línea.

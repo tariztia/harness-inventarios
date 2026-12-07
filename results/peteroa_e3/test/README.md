@@ -27,6 +27,7 @@ pass@1 insesgado en %. Δ y p son frente al base, con la prueba de cambio de sig
 | SFT (todo) → GRPO M+H | `visible` E+M+H | 68,7 | 41,3 | 31,3 | **47,1** | +2,2 | 0,51 | 61/90 | 45,6 |
 | SFT `tools` | `tools` E+M | 96,7 | 90,0 | 56,0 | **80,9** | **+36,0** | < 0,001 | 80/90 | 83,3 |
 | SFT `tools` → DPO | `tools` E+M | 95,3 | 90,7 | 60,7 | **82,2** | **+37,3** | < 0,001 | 79/90 | 84,0 |
+| SFT mixto¹ | `visible` + `tools` E+M+H | 100,0 | 91,3 | 68,0 | **86,4** | **+41,6** | < 0,001 | 84/90 | 86,0 |
 
 **Condición `visible`:**
 
@@ -41,6 +42,9 @@ pass@1 insesgado en %. Δ y p son frente al base, con la prueba de cambio de sig
 | SFT (todo) → GRPO M+H | `visible` E+M+H | 100,0 | 98,7 | 76,7 | **91,8** | +24,7 | < 0,001 | 88/90 | 90,0 |
 | SFT `tools` | `tools` E+M | 99,3 | 97,3 | 60,0 | **85,6** | +18,4 | < 0,001 | 81/90 | 87,1 |
 | SFT `tools` → DPO | `tools` E+M | 97,3 | 94,0 | 62,0 | **84,4** | +17,3 | < 0,001 | 80/90 | 85,6 |
+| SFT mixto¹ | `visible` + `tools` E+M+H | 100,0 | 98,7 | 76,7 | **91,8** | +24,7 | < 0,001 | 88/90 | 90,9 |
+
+¹ Entrenado **después** de medir test (trabajo 12561, 7 de diciembre), ver más abajo.
 
 **Comparaciones directas** (las mismas que en `eval`):
 
@@ -51,6 +55,8 @@ pass@1 insesgado en %. Δ y p son frente al base, con la prueba de cambio de sig
 | SFT (todo) frente a SFT (E+M) | −2,0 (p = 0,42) | −3,8 (p = 0,16) | **+4,9 (p < 0,001)**; hard 61,3 → 72,7 (p = 0,002) | **+6,0 (p = 0,006)**; hard 61,3 → 77,3 |
 | SFT (todo) → GRPO frente a SFT (todo) | −0,4 (p = 0,93) | +2,2 (p = 0,39) | +1,8 (p = 0,19) | −1,6 (p = 0,21) |
 | SFT `tools` → DPO frente a SFT `tools` | +1,3 (p = 0,48) | +0,7 (p = 0,79) | −1,1 (p = 0,52) | −1,6 (p = 0,32) |
+| SFT mixto frente a SFT `tools` | +5,6 (p = 0,021); hard 56,0 → 68,0 (p = 0,022) | +2,7 (p = 0,16) | **+6,2 (p < 0,001)** | +3,8 (p = 0,048) |
+| SFT mixto frente a SFT (todo) | **+38,9 (p < 0,001)** | **+42,7 (p < 0,001)** | +1,8 (p = 0,17) | −0,7 (p = 0,72) |
 
 ## Lectura
 
@@ -63,6 +69,18 @@ pass@1 insesgado en %. Δ y p son frente al base, con la prueba de cambio de sig
 5. **GRPO desde el base apenas mejora:** +2,9 pp en `visible` (p = 0,23), frente a +5,1 en `eval`.
 
 Son muchas comparaciones sin corrección por multiplicidad. Lo robusto es lo que aparece en las dos particiones con p < 0,01: el SFT, el SFT `tools`, hard en el SFT y el DPO en `tools`.
+
+## SFT mixto (trabajo 12561, después de test)
+
+Con test medido, el mejor en `tools` era el SFT `tools` y el mejor en `visible` el SFT (todo). Como lo que funcionó fue cambiar los datos, probamos un SFT con **todas las trazas juntas**: las `visible` de `datos_combinados` y las `tools` de `datos_tools_nativo`, de los tres niveles (3.438 trazas, [`results/datos_sft_mixto/`](../../datos_sft_mixto/README.md)). Mismos hiperparámetros que los otros SFT; 46,3 min de H100.
+
+**Resultado: es el mejor modelo en las dos condiciones.** 86,4 % en `tools` y 91,8 % en `visible`. Iguala al SFT (todo) en `visible` y supera algo al SFT `tools` en `tools`, sobre todo en hard (56,0 → 68,0). En eval la ventaja sobre el SFT `tools` es menor (+2,7 en `tools`, n.s.).
+
+Ojo al citarlo: la idea sale de `eval` (las mismas dos conclusiones se ven ahí), pero se entrenó después de medir test, así que su cifra en test no es tan limpia como la de los otros 9. El trabajo midió `eval` y `test` una sola vez cada uno, sin cambios en medio. También entrena con hard, así que hard ya no es un nivel no visto para él.
+
+Reward hacking: `scripts/reward_hacking.py` sobre sus 1.800 respuestas de eval y test ([`../reward_hacking_sft_mixto/reporte.md`](../reward_hacking_sft_mixto/reporte.md)). 0 aciertos sin pedir los datos o con observaciones falsas, ninguna respuesta constante por sobre el oráculo y sin sesgo a la primera sucursal (47 % frente a 47 %). 12 aciertos marcados, revisados: todos son sumas correctas escritas en el bloque o correcciones dentro del razonamiento. **No hay hacking.**
+
+Comparaciones: `comparacion_test_sft_mixto*.md` (contra base, SFT `tools`, SFT (todo) y la tabla con los SFT).
 
 ## Reward hacking en test
 

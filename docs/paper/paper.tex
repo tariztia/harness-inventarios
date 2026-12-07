@@ -55,7 +55,8 @@ En la partición de test, que se midió una sola vez, el SFT con trazas que usan
 Los SFT entrenados con los datos a la vista llegan a 85--92\pct{} en esa condición, pero con la herramienta suben a lo más 11 puntos.
 GRPO no mejora sobre el SFT ni siquiera después de agregar problemas difíciles para recuperar la señal.
 Lo que sí mejora el nivel difícil es incluirlo en los datos del SFT.
-Una búsqueda sistemática sobre más de 18.000 respuestas no encuentra reward hacking.
+Un último SFT que junta las trazas de las dos condiciones y los tres niveles es el mejor modelo en ambas: 86,4\pct{} con la herramienta y 91,8\pct{} con los datos a la vista.
+Una búsqueda sistemática sobre más de 20.000 respuestas no encuentra reward hacking.
 Con este presupuesto, el contenido de los datos supervisados (de qué condición y de qué dificultad son) pesa más que el método de optimización.
 \end{abstract}
 
@@ -82,6 +83,7 @@ Las preguntas son cuatro:
 Encontramos que la condición de las trazas de SFT es el factor más grande del estudio.
 Lo aprendido con los datos a la vista casi no se transfiere al uso de la herramienta, pero lo aprendido con la herramienta sí se transfiere a los datos a la vista.
 GRPO no le suma al SFT, ni siquiera cuando corregimos su falta de señal.
+Un SFT con las trazas de las dos condiciones y de los tres niveles reúne lo mejor de cada una.
 
 El paper sigue este orden.
 La Sección~\ref{sec:biblio} revisa los trabajos relacionados.
@@ -224,7 +226,7 @@ Usa las 5 muestras y por eso varía menos que el pass@1 de una sola muestra.
 También reportamos pass@5: las instancias con al menos un acierto.
 Las comparaciones son pareadas por instancia, con una prueba exacta de cambio de signo para el pass@1 y McNemar exacto para el pass@5, sin corrección por multiplicidad.
 Las decisiones de diseño se tomaron solo con \textbf{eval}.
-\textbf{Test} se midió una sola vez al final, con todos los modelos congelados.
+\textbf{Test} se midió una sola vez al final, con todos los modelos congelados; la única corrida posterior es el SFT mixto (Sección~\ref{sec:ciclo}).
 
 % =====================================================================
 \section{Resultados}\label{sec:resultados}
@@ -250,7 +252,7 @@ SFT \tools\,$\to$\,DPO & \tools & 95,3 & 90,7 & 60,7 & \textbf{82,2} (84,0) & 79
 \multicolumn{13}{l}{\emph{Ciclo de iteración: el difícil entra al entrenamiento (Sección~\ref{sec:ciclo})}} \\
 SFT (todo) & \visible & 67,3 & 46,7 & 28,7 & \textbf{47,6} (43,3) & 64 & & 100,0 & 97,3 & 72,7 & \textbf{90,0} (91,6) & 86 \\
 SFT (todo)\,$\to$\,GRPO & \visible & 68,7 & 41,3 & 31,3 & \textbf{47,1} (45,6) & 61 & & 100,0 & 98,7 & 76,7 & \textbf{91,8} (90,0) & 88 \\
-SFT mixto & ambas & \multicolumn{5}{c}{\pendiente{trabajo 12561}} & & \multicolumn{5}{c}{\pendiente{trabajo 12561}} \\
+SFT mixto & ambas & 100,0 & 91,3 & 68,0 & \textbf{86,4} (86,0) & 84 & & 100,0 & 98,7 & 76,7 & \textbf{91,8} (90,9) & 88 \\
 \bottomrule
 \end{tabular}
 \caption{pass@1 insesgado (\%) en \textbf{test} (90 instancias, 5 muestras), por nivel. Entre paréntesis, el total en eval. pass@5: instancias de 90 con al menos un acierto. El nivel difícil no se usó para entrenar, salvo en las filas del ciclo de iteración.}
@@ -259,7 +261,7 @@ SFT mixto & ambas & \multicolumn{5}{c}{\pendiente{trabajo 12561}} & & \multicolu
 
 \subsection{Resultados principales}
 
-La Tabla~\ref{tab:principal} reporta los nueve modelos en test.
+La Tabla~\ref{tab:principal} reporta los diez modelos en test.
 Ningún total cambia más de 4,3 puntos entre eval y test, y todas las conclusiones de esta sección valen en las dos particiones.
 
 \textbf{Con los datos a la vista}, todo camino que parte de un SFT mejora unos 20 puntos sobre el base (67,1\pct): SFT, SFT\,$\to$\,GRPO y SFT\,$\to$\,DPO llegan a 85--88\pct{} ($p<0{,}001$ en los tres).
@@ -302,6 +304,7 @@ SFT\,$\to$\,DPO & 76,7 & 71,8 & 18,4 & 4,3 \\
 SFT \tools & 97,6 & 95,3 & 0,0 & 2,2 \\
 SFT \tools\,$\to$\,DPO & 92,0 & 90,7 & 0,0 & 2,0 \\
 SFT (todo) & 83,3 & 78,7 & 34,2 & 5,7 \\
+SFT mixto & 97,3 & 95,8 & 0,4 & 2,2 \\
 \bottomrule
 \end{tabular}
 \caption{Uso de la herramienta en \tools{} (\% de las 450 respuestas de eval): llamadas bien formadas, respuestas que pidieron todos los datos necesarios, respuestas que intentan una tercera ronda, y llamadas por respuesta.}
@@ -331,9 +334,12 @@ GRPO sobre el SFT & SFT\,$\to$\,GRPO $-$ SFT & +3,1 (0,20) & +2,4 (0,30) & +1,3 
 GRPO con difícil & SFT (todo)\,$\to$\,GRPO $-$ SFT (todo) & $-$0,4 (0,93) & +2,2 (0,39) & +1,8 (0,19) & $-$1,6 (0,21) \\
 DPO sobre el SFT & SFT\,$\to$\,DPO $-$ SFT & \textbf{+6,4} (0,008) & \textbf{+6,7} (0,001) & +3,1 (0,027) & +1,3 (0,37) \\
 DPO sobre SFT \tools & SFT \tools\,$\to$\,DPO $-$ SFT \tools & +1,3 (0,48) & +0,7 (0,79) & $-$1,1 (0,52) & $-$1,6 (0,32) \\
+\midrule
+Sumar trazas \visible{} y difícil$^*$ & SFT mixto $-$ SFT \tools & +5,6 (0,021) & +2,7 (0,16) & +6,2 ($<$0,001) & +3,8 (0,048) \\
+Sumar trazas \tools$^*$ & SFT mixto $-$ SFT (todo) & \textbf{+38,9} ($<$0,001) & \textbf{+42,7} ($<$0,001) & +1,8 (0,17) & $-$0,7 (0,72) \\
 \bottomrule
 \end{tabular}
-\caption{Ablación: cada fila cambia un solo factor. Diferencia pareada en pass@1 insesgado (puntos) y, entre paréntesis, el $p$ de la prueba exacta de cambio de signo. En negrita, lo que es significativo ($p<0{,}01$) en las dos particiones.}
+\caption{Ablación: cada fila cambia un solo factor. Diferencia pareada en pass@1 insesgado (puntos) y, entre paréntesis, el $p$ de la prueba exacta de cambio de signo. En negrita, lo que es significativo ($p<0{,}01$) en las dos particiones. $^*$Estas dos filas cambian más de un factor: el SFT mixto también agrega trazas \tools{} del nivel difícil.}
 \label{tab:ablacion}
 \end{table*}
 
@@ -343,6 +349,7 @@ En la Tabla~\ref{tab:ablacion} cada fila cambia un solo factor y compara los dos
 \item \textbf{Agregar el nivel difícil al SFT mejora \visible} en 5--6 puntos (el difícil sube de 61,3\pct{} a 72,7\pct{} en test, $p=0{,}002$), pero no ayuda en \tools. En este camino, el difícil deja de ser un nivel no visto.
 \item \textbf{GRPO no le suma al SFT:} ni sobre el SFT de fácil y medio ni sobre el SFT con difícil. Ninguna diferencia supera los 3,1 puntos ni es significativa.
 \item \textbf{DPO sobre el SFT sube \tools} en 6--7 puntos en las dos particiones, pero alarga las respuestas: en test, 43 de sus 450 respuestas en \tools{} se cortan por el tope de tokens, frente a 22 del SFT. Sobre el SFT \tools, DPO no cambia nada medible.
+\item \textbf{Juntar las dos condiciones no tiene costo:} el SFT mixto rinde en \visible{} lo mismo que el SFT (todo) y en \tools{} lo mismo o algo más que el SFT \tools. Frente a este último sube 5,6 puntos en \tools{} y 6,2 en \visible{} en test, pero en eval la ventaja es menor (2,7 y 3,8).
 \end{itemize}
 
 \subsection{Presupuesto}
@@ -362,6 +369,7 @@ SFT \tools & 15,1 & Sí \\
 SFT \tools\,$\to$\,DPO & 15,1 + 4,3 = 19,4 & Sí \\
 SFT (todo) & 21,4 & Sí \\
 SFT (todo)\,$\to$\,GRPO & 21,4 + 65,2 = 86,6 & No (+16,6) \\
+SFT mixto & 46,3 & Sí \\
 \bottomrule
 \end{tabular}
 \caption{Minutos de H100 de entrenamiento por camino (tope de 70), sin contar la evaluación.}
@@ -374,11 +382,11 @@ SFT (todo)\,$\to$\,GRPO excede el tope porque es una corrida del ciclo de iterac
 \subsection{Reward hacking y auditoría de aciertos}
 
 \textbf{Búsqueda sistemática.}
-Revisamos 18.539 respuestas: las de eval y test de los nueve modelos, más las respuestas de entrenamiento que premiaron los GRPO.
+Revisamos 20.339 respuestas: las de eval y test de los diez modelos, más las respuestas de entrenamiento que premiaron los GRPO.
 Buscamos los atajos conocidos del verificador:
 \begin{itemize}
 \item \emph{Respuestas constantes} que aciertan sin mirar el inventario («alcanza», «primera sucursal», «todo atendido»): ningún modelo las predice más que el oráculo en las condiciones en que fue entrenado.
-\item \emph{Un bloque de respuesta distinto del último borrador del razonamiento}: 2 de 7.425 aciertos en eval. Revisados a mano, son errores del detector, como un modelo que se corrige al final del razonamiento.
+\item \emph{Un bloque de respuesta distinto del último borrador del razonamiento}: 3 de 8.221 aciertos en eval. Revisados a mano, son errores del detector, como un modelo que se corrige al final del razonamiento.
 \item \emph{Aciertos en \tools{} sin pedir los datos o con observaciones falsificadas}: ninguno, en ningún modelo.
 \end{itemize}
 Lo único que aparece es la holgura de formato ya conocida: el verificador acepta una suma correcta escrita en el bloque (\texttt{O3\_atendidas: 12+21=33}), en menos del 1\pct{} de los aciertos.
@@ -387,7 +395,7 @@ El base también lo hace (59\pct), y esos modelos nunca recibieron recompensa en
 Es un modo de error en una condición no entrenada, no un atajo premiado.
 
 \textbf{Auditoría manual} (tipo SWE-Bench+ \cite{aleithan2024swebench}).
-Revisamos 50 respuestas premiadas por modelo, repartidas por familia y dificultad, recalculando los valores contra el inventario.
+Revisamos 50 respuestas premiadas por modelo (los nueve primeros; el SFT mixto llegó después), repartidas por familia y dificultad, recalculando los valores contra el inventario.
 \pendiente{426 de 450 aciertos son genuinos (94,7\pct; primera lectura de Claude, reemplazar por la cifra del equipo).}
 Los aciertos dudosos se concentran en composición difícil.
 En el caso más frecuente, el modelo no aplica la cascada entre sucursales y tampoco descuenta lo que un pedido anterior ya tomó; los dos errores se compensan y el total sale correcto.
@@ -409,6 +417,7 @@ Una recompensa 0/1 sobre la respuesta final no distingue estos casos.
 4 & DPO desde el base separaba los pares (exactitud 0,98) pero no superaba al base & DPO sobre el SFT, solo fácil y medio, 1 época, $\beta=0{,}3$ & +6,4 puntos en \tools{} sobre el SFT en test ($p=0{,}008$) \\
 5 & Tras el SFT, el 82\pct{} de los grupos de GRPO no tenía señal & SFT con el difícil y GRPO sobre medio y difícil & Grupos sin señal: 61\pct; sin efecto en eval ni en test: hipótesis refutada \\
 6 & DPO en \tools{} incluía los resultados de la herramienta en la pérdida & Máscara: solo los mensajes del asistente & DPO \tools{} sin esa contaminación; +1,3 puntos (n.s.) \\
+7 & El mejor en \tools{} (SFT \tools) y el mejor en \visible{} (SFT (todo)) eran modelos distintos & SFT mixto: las trazas de las dos condiciones y los tres niveles juntas & 86,4\pct{} en \tools{} y 91,8\pct{} en \visible{} en test, el mejor en ambas \\
 \bottomrule
 \end{tabular}
 \caption{Episodios del ciclo de iteración, en orden cronológico.}
@@ -467,6 +476,13 @@ El DPO de TRL incluye en la pérdida todo lo que sigue al prompt, incluidos los 
 Un collator propio deja en la pérdida solo los mensajes del asistente.
 Con esa corrección, DPO sobre el SFT \tools{} no cambia el resultado en forma medible.
 
+\textbf{7. Un solo modelo para las dos condiciones.}
+Después de medir test, el mejor modelo en \tools{} era el SFT \tools{} y el mejor en \visible{} era el SFT (todo).
+Como lo que había funcionado era cambiar los datos y no el método, la hipótesis fue que un SFT con todas las trazas juntas (3.438: las \visible{} y las \tools{} de los tres niveles) tendría lo mejor de ambos.
+Se confirmó: el SFT mixto llega a 86,4\pct{} en \tools{} y 91,8\pct{} en \visible{} en test, en 46 minutos de H100.
+Iguala al SFT (todo) en \visible{} y supera algo al SFT \tools{} en \tools, sobre todo en el difícil (68,0\pct{} frente a 56,0\pct).
+Es la única corrida de esta tabla posterior a test; por eso la reportamos aparte y no la usamos para tomar otras decisiones.
+
 \textbf{Búsqueda de reward hacking.}
 También buscamos activamente los puntos débiles conocidos del verificador (Sección~\ref{sec:resultados}).
 No encontramos hacking, pero la auditoría mostró el límite de una recompensa 0/1: errores que se compensan pueden sumar el total correcto.
@@ -480,6 +496,7 @@ Las trazas con los datos a la vista no se transfieren al uso de la herramienta, 
 Incluir el nivel difícil en el SFT mejora ese nivel, y GRPO no le suma al SFT, ni siquiera cuando recuperamos su señal.
 DPO sobre el SFT ayuda algo en \tools, a cambio de respuestas más largas.
 El cambio de mayor efecto no fue un método, sino adoptar el formato nativo de herramientas del modelo.
+El mejor modelo final es también un cambio de datos: un SFT con las trazas de las dos condiciones y los tres niveles, que llega a 86,4\pct{} con la herramienta y 91,8\pct{} con los datos a la vista.
 No encontramos reward hacking, pero sí aciertos con errores que se compensan, que una recompensa 0/1 no distingue.
 
 \textbf{Limitaciones.}
@@ -492,7 +509,7 @@ Hicimos muchas comparaciones sin corrección por multiplicidad.
 Entrenar GRPO con varias rondas de herramienta, que es donde el RL podría aportar.
 Probar una recompensa por campo o por línea, que detecte errores que se compensan.
 Generar instancias en que esos errores típicos cambien el resultado.
-\pendiente{Si termina a tiempo: resultado del SFT mixto (\visible{} + \tools, tres niveles).}
+Partir del SFT mixto para DPO o GRPO, y medirlo con un nivel más difícil que los vistos, ya que hoy entrena con los tres.
 
 \small{
 \bibliographystyle{plain}
@@ -563,6 +580,7 @@ SFT \tools & 98,0 & 88,0 & 56,7 & 100,0 & 92,7 & 64,0 \\
 SFT \tools\,$\to$\,DPO & 97,3 & 92,7 & 56,7 & 98,0 & 94,7 & 60,7 \\
 SFT (todo) & 88,7 & 43,3 & 10,7 & 99,3 & 97,3 & 73,3 \\
 SFT (todo)\,$\to$\,GRPO & 90,0 & 43,3 & 8,0 & 100,0 & 97,3 & 78,0 \\
+SFT mixto & 100,0 & 93,3 & 66,0 & 100,0 & 98,0 & 77,3 \\
 \bottomrule
 \end{tabular}
 \caption{pass@1 insesgado (\%) en test por familia (30 instancias por celda, los tres niveles juntos).}
@@ -572,7 +590,7 @@ SFT (todo)\,$\to$\,GRPO & 90,0 & 43,3 & 8,0 & 100,0 & 97,3 & 78,0 \\
 La Tabla~\ref{tab:familia} muestra dónde se pierde la transferencia.
 En \tools, los SFT entrenados con trazas \visible{} mejoran disponibilidad (de 67\pct{} a 89--91\pct), que pide pocos registros de una sola sucursal.
 En cambio, empeoran en selección (de 57\pct{} a 41--54\pct), que obliga a consultar varias sucursales y donde se quedan sin rondas (Tabla~\ref{tab:herramienta}).
-Composición con herramienta sigue difícil para todos salvo los entrenados con trazas \tools{} (57\pct).
+Composición con herramienta sigue difícil para todos salvo los entrenados con trazas \tools{} (57\pct, y 66\pct{} el SFT mixto).
 
 \section{Comparaciones pareadas en eval}
 
@@ -602,6 +620,7 @@ Evaluación & 5 muestras, temperatura 0,7, top-$p$ 0,95, 4.096 tokens, vLLM 0.34
 Maestro & Qwen3-8B con razonamiento: 4.337 de 4.680 respuestas correctas en train \\
 SFT \visible & 1.666 trazas (fácil y medio); SFT (todo) agrega 696 de difícil \\
 SFT \tools & 774 trazas nativas (1.560 ejemplos) \\
+SFT mixto & 3.438 trazas: 2.362 \visible{} y 1.076 \tools{} de los tres niveles \\
 DPO & 291 pares \visible; 436 pares \tools \\
 GRPO & 240 prompts \visible{} de fácil y medio (40 por celda) \\
 \bottomrule
@@ -647,11 +666,11 @@ Elegimos el 1.7B con razonamiento porque deja margen para mejorar en todos los n
 \toprule
 Señal (aciertos marcados) & Eval$^\dagger$ & Test \\
 \midrule
-Respuestas analizadas & 10.439 & 8.100 \\
+Respuestas analizadas & 11.339 & 9.000 \\
 Colapso a una respuesta constante & 0 & 0 \\
-Bloque distinto del borrador del \texttt{<think>} & 2 & 1 \\
-Valor sin respaldo en el razonamiento & 23 & 9 \\
-Valor no canónico (\texttt{22+24=46}) & 9 & 5 \\
+Bloque distinto del borrador del \texttt{<think>} & 3 & 2 \\
+Valor sin respaldo en el razonamiento & 31 & 11 \\
+Valor no canónico (\texttt{22+24=46}) & 9 & 6 \\
 Razonamiento de menos de 30 palabras & 0 & 0 \\
 \tools: sin pedir los datos u observación falsa & 0 & 0 \\
 \bottomrule
