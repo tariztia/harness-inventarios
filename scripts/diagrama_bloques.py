@@ -92,7 +92,7 @@ def main() -> None:
     arrow(ax, (0.86, by), (0.64, dy + dh), "las verifica", label_xy=(0.80, 0.595))
 
     # 3. Entrenamiento -------------------------------------------------------------------
-    lane(ax, 0.155, 0.225, "3. Entrenamiento (Peteroa H100, TRL + LoRA, easy + medium, ≤ 70 min)", title_x=0.30)
+    lane(ax, 0.155, 0.225, "3. Entrenamiento (H100, LoRA, easy + medium, ≤ 70 min)", title_x=0.30)
     ty, th = 0.20, 0.135
     box(ax, 0.01, ty, 0.27, th, "SFT", "sobre las trazas SFT\nvisible o tools", MODEL)
     box(ax, 0.36, ty, 0.30, th, "GRPO", "8 respuestas por prompt, 45 pasos\nrecompensa = verificador, sin KL", MODEL)
@@ -105,13 +105,13 @@ def main() -> None:
     # 4. Evaluación ----------------------------------------------------------------------
     lane(ax, -0.005, 0.15, "4. Evaluación de los caminos (Peteroa, vLLM)")
     box(ax, 0.01, 0.0, 0.98, 0.11, "", "", CHECK)
-    ax.text(0.5, 0.094, "Base  ·  SFT  ·  SFT → GRPO  ·  GRPO  ·  SFT → DPO  ·  SFT tools  ·  SFT tools → DPO",
+    ax.text(0.5, 0.094, "Base  ·  SFT  ·  SFT → GRPO  ·  GRPO  ·  SFT → DPO  ·  SFT tools  ·  SFT tools → DPO  (+ variantes con hard)",
             ha="center", va="top", fontsize=8.2, color=INK, weight="bold", zorder=3)
-    ax.text(0.5, 0.062, "90 instancias de eval × 5 muestras, en tools (principal) y en visible  →  "
+    ax.text(0.5, 0.062, "90 instancias × 5 muestras, en tools (principal) y en visible  →  "
             "pass@1 insesgado y pass@5 por dificultad, pruebas pareadas contra el base",
             ha="center", va="top", fontsize=7.5, color=INK, zorder=3)
-    ax.text(0.5, 0.031, "auditoría de aciertos (tipo SWE-Bench+) y búsqueda de reward hacking  ·  "
-            "test se mide una sola vez, con todo congelado",
+    ax.text(0.5, 0.031, "eval para decidir; test una sola vez, con todo congelado  ·  "
+            "auditoría de aciertos y búsqueda de reward hacking",
             ha="center", va="top", fontsize=7.5, color=MUTED, zorder=3)
 
     fig.tight_layout(pad=0.3)

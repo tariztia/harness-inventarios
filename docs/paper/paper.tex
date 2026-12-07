@@ -1,0 +1,663 @@
+\documentclass[twocolumn,letterpaper]{article}
+\usepackage{nips01e}
+\usepackage{times}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[spanish,es-tabla,es-noshorthands]{babel}
+\usepackage{graphicx}
+\usepackage{color}
+\usepackage{amsmath}
+\usepackage{booktabs}
+\usepackage{multirow}
+\usepackage{array}
+\usepackage{url}
+\usepackage{fancyvrb}
+
+% Doble columna: la plantilla del curso fija una sola columna de 5 pulgadas.
+\setlength\textwidth{7in}
+\setlength\oddsidemargin{-0.25in}
+\setlength\evensidemargin{-0.25in}
+\setlength\textheight{9in}
+\setlength\topmargin{-0.45in}
+\setlength\columnsep{0.25in}
+
+\graphicspath{{figs/}}
+% Listas con menos sangría que la plantilla (pensada para una columna ancha).
+\makeatletter
+\leftmargini 1.4em
+\def\@listi{\leftmargin\leftmargini \topsep 2pt plus 1pt \itemsep 1pt plus 1pt \parsep 1pt}
+\let\@listI\@listi
+\makeatother
+\newcommand{\pendiente}[1]{\textcolor{red}{[#1]}}
+\newcommand{\tools}{\texttt{tools}}
+\newcommand{\visible}{\texttt{visible}}
+\newcommand{\pct}{\,\%}
+
+\title{SFT, GRPO y DPO para convertir un modelo pequeño\\en un asistente de inventarios con herramientas}
+
+\author{Tomás Ariztía \quad Arturo Herreros \quad Rodrigo Meza \quad Matías Retamales\\
+Pontificia Universidad Cat\'olica de Chile\\
+IIC-3694 Inteligencia Artificial Generativa\\
+{\it github.com/tariztia/harness-inventarios}
+}
+
+\begin{document}
+
+\twocolumn[\maketitle]
+
+\begin{abstract}
+Un asistente que consulta un sistema de inventario tiene que pedir los datos que necesita, aplicar reglas de negocio y no inventar valores.
+Construimos un entorno de inventarios con tres familias de tareas, tres niveles de dificultad y un verificador determinista que entrega una recompensa 0/1.
+En la condición principal, el modelo no ve el inventario y debe pedirlo con una herramienta.
+Sobre ese entorno comparamos cinco caminos de post-entrenamiento de Qwen3-1.7B con razonamiento (base, SFT, SFT\,$\to$\,GRPO, GRPO y DPO), con adaptadores LoRA y un tope de 70 minutos de H100 por camino.
+Entrenamos solo con los niveles fácil y medio y medimos el difícil como nivel no visto.
+En la partición de test, que se midió una sola vez, el SFT con trazas que usan la herramienta sube el pass@1 de 44,9\pct{} a 80,9\pct{} (+36 puntos, $p<0{,}001$).
+Los SFT entrenados con los datos a la vista llegan a 85--92\pct{} en esa condición, pero con la herramienta suben a lo más 11 puntos.
+GRPO no mejora sobre el SFT ni siquiera después de agregar problemas difíciles para recuperar la señal.
+Lo que sí mejora el nivel difícil es incluirlo en los datos del SFT.
+Una búsqueda sistemática sobre más de 18.000 respuestas no encuentra reward hacking.
+Con este presupuesto, el contenido de los datos supervisados (de qué condición y de qué dificultad son) pesa más que el método de optimización.
+\end{abstract}
+
+% =====================================================================
+\section{Introducción}
+
+Los modelos de lenguaje se usan cada vez más como asistentes que consultan sistemas reales: un ERP, una base de datos o un inventario.
+En ese uso, una respuesta solo es correcta si el modelo obtuvo los datos que necesitaba, aplicó las reglas del negocio y no inventó valores.
+Son tareas con una respuesta exacta y verificable, como las que usa el aprendizaje por refuerzo con recompensas verificables (RLVR) \cite{lambert2024tulu3,deepseek2025r1}.
+Pero, a diferencia de los problemas matemáticos, aquí el modelo además tiene que usar una herramienta.
+
+En el Desafío del curso construimos un entorno (\emph{harness}) de inventarios para una cadena de sucursales.
+Tiene un generador de instancias, un solucionador independiente que calcula la respuesta correcta y un verificador que la compara con la del modelo.
+En este proyecto lo usamos para responder una pregunta práctica: con un presupuesto de cómputo acotado, ¿qué estrategia de post-entrenamiento le enseña mejor esta tarea a un modelo pequeño?
+Comparamos cinco caminos sobre Qwen3-1.7B \cite{yang2025qwen3}: el modelo base, solo SFT, SFT seguido de GRPO \cite{shao2024deepseekmath}, solo GRPO y DPO \cite{rafailov2023dpo}.
+Medimos cada uno en dos condiciones: con los datos del inventario a la vista y con una herramienta para pedirlos.
+
+Las preguntas son cuatro:
+(1) ¿qué aporta cada estrategia sobre el base, por nivel de dificultad?;
+(2) ¿el SFT previo ayuda o limita a GRPO?;
+(3) ¿cuánto generaliza cada una a un nivel de dificultad no visto y a una redacción no vista?, y
+(4) ¿aparece reward hacking \cite{skalse2022reward}?
+
+Encontramos que la condición de las trazas de SFT es el factor más grande del estudio.
+Lo aprendido con los datos a la vista casi no se transfiere al uso de la herramienta, pero lo aprendido con la herramienta sí se transfiere a los datos a la vista.
+GRPO no le suma al SFT, ni siquiera cuando corregimos su falta de señal.
+
+El paper sigue este orden.
+La Sección~\ref{sec:biblio} revisa los trabajos relacionados.
+La Sección~\ref{sec:proyecto} describe el problema, el entorno y los caminos de entrenamiento.
+La Sección~\ref{sec:resultados} presenta los resultados.
+La Sección~\ref{sec:ciclo} describe el ciclo de iteración y la Sección~\ref{sec:conclusiones} resume las conclusiones.
+
+% =====================================================================
+\section{Revisión bibliográfica}\label{sec:biblio}
+
+\textbf{Recompensas verificables.}
+Tülu~3 \cite{lambert2024tulu3} propone RLVR: dar recompensa solo cuando la respuesta se verifica en código, sin un modelo de recompensa aprendido.
+DeepSeek-R1 \cite{deepseek2025r1} usa recompensas por reglas (exactitud y formato) y descarta los modelos de recompensa neuronales porque se pueden explotar durante el RL.
+Reasoning Gym \cite{stojanovski2025reasoninggym} ofrece entornos procedurales con verificadores en Python, y es el trabajo más cercano al nuestro.
+Nuestro verificador es más estricto, pues entrega 0/1, exige un solo bloque de respuesta y rechaza los valores ambiguos.
+Además, en la condición con herramienta re-ejecuta las llamadas del modelo para detectar observaciones inventadas.
+Huang et al. \cite{huang2025pitfalls} muestran el costo de cada opción: los verificadores por reglas tienen falsos negativos y los basados en modelos se pueden explotar durante el RL.
+
+\textbf{Métodos de post-entrenamiento.}
+GRPO \cite{shao2024deepseekmath} estima la ventaja comparando varias respuestas al mismo problema, sin una red de valor.
+Por eso no aprende nada de un grupo en que todas las respuestas reciben la misma recompensa.
+DAPO \cite{yu2025dapo} normaliza la pérdida por token y propone filtrar esos grupos sin señal.
+DPO \cite{rafailov2023dpo} optimiza preferencias entre una respuesta elegida y una rechazada, sin un modelo de recompensa explícito.
+Todos nuestros caminos entrenan adaptadores LoRA \cite{hu2022lora} con TRL \cite{vonwerra2020trl}.
+
+\textbf{SFT frente a RL.}
+Chu et al. \cite{chu2025sft} reportan que el SFT tiende a memorizar y el RL a generalizar a variantes fuera de distribución.
+Nuestro diseño pone a prueba esa hipótesis con un nivel de dificultad que el entrenamiento no ve y con plantillas de redacción reservadas para test.
+
+\textbf{Uso de herramientas.}
+ReAct \cite{yao2023react} intercala razonamiento y acciones, y Toolformer \cite{schick2023toolformer} enseña a un modelo a decidir cuándo llamar a una API.
+Nosotros usamos el formato nativo de llamadas de Qwen3 \cite{yang2025qwen3}, que resultó decisivo (Sección~\ref{sec:ciclo}).
+
+\textbf{Evaluación y reward hacking.}
+Reportamos el pass@$k$ insesgado de Chen et al. \cite{chen2021codex}.
+Para el reward hacking \cite{skalse2022reward} seguimos dos líneas: una búsqueda sistemática de los atajos conocidos del verificador y una auditoría manual de aciertos inspirada en SWE-Bench+ \cite{aleithan2024swebench}, que encontró soluciones aceptadas que no eran correctas.
+
+% =====================================================================
+\section{Proyecto propuesto}\label{sec:proyecto}
+
+\subsection{El problema: responder preguntas de inventario}
+
+Una cadena tiene varias sucursales (S1, S2, \ldots) y productos (P01, P02, \ldots).
+Cada par producto--sucursal tiene un \emph{stock físico} y unas unidades \emph{reservadas} para otros clientes.
+La primera regla de negocio es que solo se puede vender lo disponible: \emph{disponible = físico $-$ reservado}.
+Un cliente hace pedidos (O1, O2, \ldots) con una o más líneas de producto y cantidad.
+Se permiten pedidos parciales: en cada línea se atiende $\min(\text{cantidad}, \text{disponible})$ y el resto queda pendiente.
+Hay tres familias de preguntas:
+\begin{itemize}
+\item \textbf{Disponibilidad:} ¿alcanza el stock de una sucursal para un pedido? y, si no, ¿cuántas unidades faltan?
+\item \textbf{Selección:} ¿qué sucursal cubre más unidades del pedido? En caso de empate gana el ID menor.
+\item \textbf{Composición:} varios pedidos compiten por el mismo stock y se atienden en orden de llegada, así que cada uno descuenta lo disponible para los siguientes. En el nivel difícil, un pedido puede indicar una \emph{cascada} de sucursales: cada línea toma primero de la primera y lo que falte de la siguiente.
+\end{itemize}
+La dificultad sube con el número de líneas, de sucursales y de pedidos: de una línea en el nivel fácil a 3--4 líneas y 4--5 sucursales en el difícil.
+El Recuadro~1 muestra una instancia completa.
+
+\begin{figure}[t]
+\centering
+\fbox{\parbox{0.94\columnwidth}{\small
+\textbf{Recuadro 1.} Composición, nivel fácil.\\[2pt]
+\emph{Inventario:} en S1, P01 tiene 30 unidades físicas y 10 reservadas, es decir, 20 disponibles.\\
+\emph{Pedidos, en orden de llegada:} O1 pide 19 unidades de P01 en S1; O2 pide 11.\\[2pt]
+\emph{Razonamiento esperado:} O1 recibe $\min(19,20)=19$ y deja 1 disponible. O2 recibe $\min(11,1)=1$ y quedan 10 pendientes.\\[2pt]
+\emph{Respuesta:}\\
+\texttt{<answer>}\\
+\texttt{O1\_atendidas: 19 \ \ O1\_pendientes: 0}\\
+\texttt{O2\_atendidas: 1 \ \ \ O2\_pendientes: 10}\\
+\texttt{total\_pendientes: 10}\\
+\texttt{</answer>}\\[2pt]
+Basta un solo campo incorrecto para que la recompensa sea 0.
+}}
+\end{figure}
+
+Cada pregunta se presenta en una de dos condiciones:
+\begin{itemize}
+\item \textbf{\visible:} la tabla de inventario va en el prompt. Mide si el modelo razona bien con los datos.
+\item \textbf{\tools{}} (condición principal): el prompt solo trae un catálogo de productos y sucursales. El modelo tiene que pedir los registros con la herramienta \texttt{get\_inventory}, en a lo más dos rondas de llamadas. La herramienta devuelve el stock físico y el reservado, nunca el disponible, de modo que el modelo debe aplicar la regla.
+\end{itemize}
+Si un modelo acierta en \visible{} y falla en \tools, el problema está en obtener los datos y no en razonar con ellos.
+
+\subsection{Diagrama de bloques}
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=0.92\textwidth]{fig_p6_diagrama}
+\caption{Diagrama de bloques del proyecto. (1) El entorno genera la instancia, el modelo responde (en \tools{} llamando a \texttt{get\_inventory}) y el verificador entrega la recompensa. (2) Un modelo maestro genera las trazas de entrenamiento, que el mismo verificador filtra. (3) Los métodos de entrenamiento. (4) La evaluación común a todos los caminos.}
+\label{fig:diagrama}
+\end{figure*}
+
+La Figura~\ref{fig:diagrama} muestra el sistema completo. Sus bloques son:
+
+\textbf{Generador.} Crea instancias de las 3 familias $\times$ 3 niveles a partir de objetivos.
+Un solucionador independiente calcula la respuesta correcta (\emph{expected}), que el modelo nunca ve.
+Hay tres particiones disjuntas: \emph{train}, \emph{eval} y \emph{test}.
+Eval y test tienen 90 instancias cada una, 10 por celda.
+Test usa además plantillas de redacción de la solicitud que no aparecen en train ni en eval.
+
+\textbf{Prompt.} Contiene las reglas de negocio, la solicitud y, según la condición, la tabla de inventario o el catálogo y la definición de la herramienta.
+
+\textbf{Modelo.} Qwen3-1.7B con razonamiento (\emph{thinking}): razona dentro de \texttt{<think>} y termina con un bloque \texttt{<answer>} de campos \texttt{clave: valor}.
+
+\textbf{Herramienta.} \texttt{get\_inventory(product\_id, location\_id)} devuelve el registro pedido en el formato nativo de llamadas de Qwen3. Se pueden hacer varias llamadas por ronda y hasta dos rondas (ejemplo completo en el Anexo~\ref{an:ejemplo}).
+
+\textbf{Verificador.} Dado el prompt y la respuesta, devuelve 0 o 1.
+En \tools{} re-ejecuta las llamadas y exige que el modelo haya pedido todos los datos necesarios, así que no puede inventar una observación.
+Luego quita el razonamiento y exige un solo bloque de respuesta.
+Interpreta cada valor según su tipo (rechaza lo ambiguo, como ``sí o no'') y compara cada campo con el expected; la recompensa es 1 solo si todos coinciden.
+Pasa 326 de 334 casos adversariales diseñados para engañarlo.
+Es también la recompensa de GRPO.
+
+\textbf{Datos de entrenamiento.} Qwen3-8B, el modelo maestro, resolvió instancias de train en las dos condiciones con vLLM \cite{kwon2023vllm}.
+Las trazas que el verificador aprueba son los datos de SFT.
+Para DPO, la respuesta elegida es una correcta del 8B y la rechazada, una incorrecta del 1.7B para el mismo prompt.
+
+\textbf{Entrenamiento.} SFT, GRPO y DPO con LoRA, combinados en los cinco caminos (Sección~\ref{sec:caminos}).
+
+\textbf{Evaluación.} Todos los caminos se miden con el mismo comando y las mismas instancias, en las dos condiciones.
+
+\subsection{Caminos de entrenamiento}\label{sec:caminos}
+
+Todos los caminos entrenan un adaptador LoRA (rango 16, $\alpha=32$, dropout 0,05, en todas las capas lineales: 17,4\,M de parámetros, el 1\pct) sobre el mismo modelo base, con TRL 1.18 \cite{vonwerra2020trl}, en una GPU H100.
+Entrenan \textbf{solo con los niveles fácil y medio}, de modo que el difícil mide la generalización a un nivel no visto.
+Los hiperparámetros completos están en el Anexo~\ref{an:hiper}.
+
+\begin{itemize}
+\item \textbf{SFT:} 1.666 trazas \visible{} del 8B; 3 épocas, tasa $2\cdot10^{-4}$ y 16 trazas por paso. La pérdida cubre solo los mensajes del asistente: el razonamiento y la respuesta.
+\item \textbf{SFT \tools:} igual, con 774 trazas \tools{} del 8B en formato nativo, que dan 1.560 ejemplos (uno por mensaje del asistente). Los resultados de la herramienta quedan fuera de la pérdida.
+\item \textbf{GRPO:} desde el base o desde el SFT. 240 prompts \visible, 8 respuestas por prompt y 2 prompts por paso, durante 45 pasos. Usa la pérdida \texttt{dapo} \cite{yu2025dapo}, sin penalización KL ($\beta=0$), con tasa $2\cdot10^{-5}$ y 2.048 tokens por respuesta. Solo en \visible: el GRPO de TRL genera un único mensaje por prompt, y la herramienta requiere varias rondas.
+\item \textbf{DPO:} sobre el SFT (291 pares \visible) o sobre el SFT \tools{} (436 pares \tools); 1 época, $\beta=0{,}3$ y tasa $2\cdot10^{-5}$.
+\end{itemize}
+
+\textbf{Presupuesto.} La unidad son los minutos de H100 de entrenamiento, con un tope de 70 por camino (Tabla~\ref{tab:presupuesto}).
+El costo de generar las trazas del maestro es común a SFT y DPO y se reporta aparte.
+
+\subsection{Protocolo de evaluación}
+
+Generamos 5 muestras por instancia con razonamiento: temperatura 0,7, top-$p$ 0,95 y hasta 4.096 tokens nuevos, con vLLM.
+La métrica principal es el \textbf{pass@1 insesgado} \cite{chen2021codex}: la fracción de muestras correctas de cada instancia, promediada sobre instancias.
+Usa las 5 muestras y por eso varía menos que el pass@1 de una sola muestra.
+También reportamos pass@5: las instancias con al menos un acierto.
+Las comparaciones son pareadas por instancia, con una prueba exacta de cambio de signo para el pass@1 y McNemar exacto para el pass@5, sin corrección por multiplicidad.
+Las decisiones de diseño se tomaron solo con \textbf{eval}.
+\textbf{Test} se midió una sola vez al final, con todos los modelos congelados.
+
+% =====================================================================
+\section{Resultados}\label{sec:resultados}
+
+\begin{table*}[t]
+\centering
+\small
+\setlength\tabcolsep{4.2pt}
+\begin{tabular}{llrrrrrrrrrrr}
+\toprule
+& & \multicolumn{5}{c}{\tools{} (con herramienta)} & & \multicolumn{5}{c}{\visible{} (datos a la vista)} \\
+\cmidrule(lr){3-7}\cmidrule(lr){9-13}
+Camino & Trazas & Fácil & Medio & Difícil & \textbf{Total} (eval) & pass@5 & & Fácil & Medio & Difícil & \textbf{Total} (eval) & pass@5 \\
+\midrule
+Base & --- & 68,7 & 42,7 & 23,3 & \textbf{44,9} (48,2) & 61 & & 87,3 & 68,0 & 46,0 & \textbf{67,1} (65,6) & 80 \\
+SFT & \visible & 74,0 & 48,7 & 26,0 & \textbf{49,6} (47,1) & 65 & & 100,0 & 94,0 & 61,3 & \textbf{85,1} (85,6) & 81 \\
+SFT\,$\to$\,GRPO & \visible & 84,0 & 46,7 & 27,3 & \textbf{52,7} (49,6) & 65 & & 100,0 & 97,3 & 62,0 & \textbf{86,4} (85,3) & 81 \\
+GRPO & \visible & 80,7 & 45,3 & 23,3 & \textbf{49,8} (48,9) & 69 & & 92,7 & 72,7 & 44,7 & \textbf{70,0} (70,7) & 82 \\
+SFT\,$\to$\,DPO & \visible & 79,3 & 58,7 & 30,0 & \textbf{56,0} (53,8) & 69 & & 100,0 & 100,0 & 64,7 & \textbf{88,2} (86,9) & 81 \\
+SFT \tools & \tools & 96,7 & 90,0 & 56,0 & \textbf{80,9} (83,3) & 80 & & 99,3 & 97,3 & 60,0 & \textbf{85,6} (87,1) & 81 \\
+SFT \tools\,$\to$\,DPO & \tools & 95,3 & 90,7 & 60,7 & \textbf{82,2} (84,0) & 79 & & 97,3 & 94,0 & 62,0 & \textbf{84,4} (85,6) & 80 \\
+\midrule
+\multicolumn{13}{l}{\emph{Ciclo de iteración: el difícil entra al entrenamiento (Sección~\ref{sec:ciclo})}} \\
+SFT (todo) & \visible & 67,3 & 46,7 & 28,7 & \textbf{47,6} (43,3) & 64 & & 100,0 & 97,3 & 72,7 & \textbf{90,0} (91,6) & 86 \\
+SFT (todo)\,$\to$\,GRPO & \visible & 68,7 & 41,3 & 31,3 & \textbf{47,1} (45,6) & 61 & & 100,0 & 98,7 & 76,7 & \textbf{91,8} (90,0) & 88 \\
+SFT mixto & ambas & \multicolumn{5}{c}{\pendiente{trabajo 12561}} & & \multicolumn{5}{c}{\pendiente{trabajo 12561}} \\
+\bottomrule
+\end{tabular}
+\caption{pass@1 insesgado (\%) en \textbf{test} (90 instancias, 5 muestras), por nivel. Entre paréntesis, el total en eval. pass@5: instancias de 90 con al menos un acierto. El nivel difícil no se usó para entrenar, salvo en las filas del ciclo de iteración.}
+\label{tab:principal}
+\end{table*}
+
+\subsection{Resultados principales}
+
+La Tabla~\ref{tab:principal} reporta los nueve modelos en test.
+Ningún total cambia más de 4,3 puntos entre eval y test, y todas las conclusiones de esta sección valen en las dos particiones.
+
+\textbf{Con los datos a la vista}, todo camino que parte de un SFT mejora unos 20 puntos sobre el base (67,1\pct): SFT, SFT\,$\to$\,GRPO y SFT\,$\to$\,DPO llegan a 85--88\pct{} ($p<0{,}001$ en los tres).
+La mejora alcanza al nivel difícil, que no vieron, que sube de 46,0\pct{} a 61--65\pct.
+GRPO desde el base sube solo 2,9 puntos ($p=0{,}23$; en eval, 5,1 con $p=0{,}079$) con un presupuesto cuatro veces mayor que el del SFT (Tabla~\ref{tab:presupuesto}).
+Con este presupuesto no observamos la ventaja de generalización del RL que reportan Chu et al. \cite{chu2025sft}.
+
+\textbf{Con la herramienta}, la condición principal, el SFT con trazas \tools{} sube de 44,9\pct{} a 80,9\pct{} (+36,0 puntos, $p<0{,}001$).
+En el nivel difícil pasa de 23,3\pct{} a 56,0\pct, y en pass@5 de 61/90 a 80/90.
+Los caminos entrenados con trazas \visible{} quedan entre 47\pct{} y 56\pct.
+Solo SFT\,$\to$\,GRPO (+7,8, $p=0{,}011$) y SFT\,$\to$\,DPO (+11,1, $p<0{,}001$) superan al base en test, y el primero no lo hace en eval.
+
+\subsection{Transferencia entre condiciones}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{fig_p6_transferencia}
+\caption{pass@1 insesgado en \visible{} (eje $x$) y en \tools{} (eje $y$), en eval, con IC95 en ambos ejes. Gris: base; azul: entrenados con trazas \visible; verde: con trazas \tools.}
+\label{fig:transferencia}
+\end{figure}
+
+La Figura~\ref{fig:transferencia} resume el hallazgo central.
+Los modelos entrenados con trazas \visible{} avanzan en el eje horizontal y se quedan cerca del base en el vertical.
+El SFT \tools{} queda arriba a la derecha: rinde en \visible{} lo mismo que el SFT entrenado para esa condición (+0,4 puntos en test, $p=0{,}86$), aunque nunca vio una traza \visible.
+\textbf{Lo aprendido con la herramienta se transfiere a los datos a la vista, pero no al revés.}
+
+\begin{table}[t]
+\centering
+\small
+\setlength\tabcolsep{3.5pt}
+\begin{tabular}{lrrrr}
+\toprule
+Camino & Válidas & Pidió todo & $>$2 rondas & Llamadas \\
+\midrule
+Base & 95,6 & 73,8 & 11,1 & 3,4 \\
+SFT & 78,4 & 70,6 & 24,7 & 4,1 \\
+SFT\,$\to$\,GRPO & 77,8 & 67,8 & 21,6 & 4,0 \\
+GRPO & 94,2 & 72,4 & 12,0 & 3,3 \\
+SFT\,$\to$\,DPO & 76,7 & 71,8 & 18,4 & 4,3 \\
+SFT \tools & 97,6 & 95,3 & 0,0 & 2,2 \\
+SFT \tools\,$\to$\,DPO & 92,0 & 90,7 & 0,0 & 2,0 \\
+SFT (todo) & 83,3 & 78,7 & 34,2 & 5,7 \\
+\bottomrule
+\end{tabular}
+\caption{Uso de la herramienta en \tools{} (\% de las 450 respuestas de eval): llamadas bien formadas, respuestas que pidieron todos los datos necesarios, respuestas que intentan una tercera ronda, y llamadas por respuesta.}
+\label{tab:herramienta}
+\end{table}
+
+La Tabla~\ref{tab:herramienta} explica parte de la brecha.
+Los modelos que parten del SFT \visible{} hacen más llamadas por respuesta (4,0 a 5,7, frente a 3,4 del base) y se quedan sin rondas más seguido: entre el 18\pct{} y el 34\pct{} de sus respuestas intentan una tercera ronda, frente al 11\pct{} del base y al 0\pct{} del SFT \tools.
+Además, solo el 77--83\pct{} de sus respuestas tienen llamadas bien formadas, frente al 96\pct{} del base.
+El SFT \visible{} enseña a razonar sobre la tabla, pero desarma el protocolo de llamadas que el modelo traía.
+GRPO desde el base no pasa por ese SFT y conserva el uso del base.
+Por familia (Anexo~\ref{an:familia}), esos modelos mejoran en disponibilidad, que pide pocos registros, y empeoran en selección, que obliga a consultar varias sucursales.
+
+\subsection{Ablación}
+
+\begin{table*}[t]
+\centering
+\small
+\setlength\tabcolsep{2.6pt}
+\begin{tabular}{llrrrr}
+\toprule
+Factor & Comparación & \tools{} test & \tools{} eval & \visible{} test & \visible{} eval \\
+\midrule
+Trazas \tools{} en vez de \visible & SFT \tools{} $-$ SFT & \textbf{+31,3} ($<$0,001) & \textbf{+36,2} ($<$0,001) & +0,4 (0,86) & +1,6 (0,33) \\
+Difícil en el SFT & SFT (todo) $-$ SFT & $-$2,0 (0,42) & $-$3,8 (0,16) & \textbf{+4,9} ($<$0,001) & \textbf{+6,0} (0,006) \\
+GRPO sobre el SFT & SFT\,$\to$\,GRPO $-$ SFT & +3,1 (0,20) & +2,4 (0,30) & +1,3 (0,38) & $-$0,2 (1,00) \\
+GRPO con difícil & SFT (todo)\,$\to$\,GRPO $-$ SFT (todo) & $-$0,4 (0,93) & +2,2 (0,39) & +1,8 (0,19) & $-$1,6 (0,21) \\
+DPO sobre el SFT & SFT\,$\to$\,DPO $-$ SFT & \textbf{+6,4} (0,008) & \textbf{+6,7} (0,001) & +3,1 (0,027) & +1,3 (0,37) \\
+DPO sobre SFT \tools & SFT \tools\,$\to$\,DPO $-$ SFT \tools & +1,3 (0,48) & +0,7 (0,79) & $-$1,1 (0,52) & $-$1,6 (0,32) \\
+\bottomrule
+\end{tabular}
+\caption{Ablación: cada fila cambia un solo factor. Diferencia pareada en pass@1 insesgado (puntos) y, entre paréntesis, el $p$ de la prueba exacta de cambio de signo. En negrita, lo que es significativo ($p<0{,}01$) en las dos particiones.}
+\label{tab:ablacion}
+\end{table*}
+
+En la Tabla~\ref{tab:ablacion} cada fila cambia un solo factor y compara los dos modelos sobre las mismas instancias.
+\begin{itemize}
+\item \textbf{La condición de las trazas es el factor más grande:} cambiar las trazas \visible{} por trazas \tools{} suma 31--36 puntos en \tools{} y no cuesta nada en \visible.
+\item \textbf{Agregar el nivel difícil al SFT mejora \visible} en 5--6 puntos (el difícil sube de 61,3\pct{} a 72,7\pct{} en test, $p=0{,}002$), pero no ayuda en \tools. En este camino, el difícil deja de ser un nivel no visto.
+\item \textbf{GRPO no le suma al SFT:} ni sobre el SFT de fácil y medio ni sobre el SFT con difícil. Ninguna diferencia supera los 3,1 puntos ni es significativa.
+\item \textbf{DPO sobre el SFT sube \tools} en 6--7 puntos en las dos particiones, pero alarga las respuestas: en test, 43 de sus 450 respuestas en \tools{} se cortan por el tope de tokens, frente a 22 del SFT. Sobre el SFT \tools, DPO no cambia nada medible.
+\end{itemize}
+
+\subsection{Presupuesto}
+
+\begin{table}[t]
+\centering
+\small
+\begin{tabular}{lrl}
+\toprule
+Camino & Minutos & Dentro del tope \\
+\midrule
+SFT & 13,6 & Sí \\
+SFT\,$\to$\,GRPO & 13,6 + 47,7 = 61,3 & Sí \\
+GRPO & 61,8 & Sí \\
+SFT\,$\to$\,DPO & 13,6 + 2,2 = 15,8 & Sí \\
+SFT \tools & 15,1 & Sí \\
+SFT \tools\,$\to$\,DPO & 15,1 + 4,3 = 19,4 & Sí \\
+SFT (todo) & 21,4 & Sí \\
+SFT (todo)\,$\to$\,GRPO & 21,4 + 65,2 = 86,6 & No (+16,6) \\
+\bottomrule
+\end{tabular}
+\caption{Minutos de H100 de entrenamiento por camino (tope de 70), sin contar la evaluación.}
+\label{tab:presupuesto}
+\end{table}
+
+Los caminos con GRPO usan unas cuatro veces el cómputo del SFT y no lo superan (Tabla~\ref{tab:presupuesto}).
+SFT (todo)\,$\to$\,GRPO excede el tope porque es una corrida del ciclo de iteración y no uno de los cinco caminos.
+
+\subsection{Reward hacking y auditoría de aciertos}
+
+\textbf{Búsqueda sistemática.}
+Revisamos 18.539 respuestas: las de eval y test de los nueve modelos, más las respuestas de entrenamiento que premiaron los GRPO.
+Buscamos los atajos conocidos del verificador:
+\begin{itemize}
+\item \emph{Respuestas constantes} que aciertan sin mirar el inventario («alcanza», «primera sucursal», «todo atendido»): ningún modelo las predice más que el oráculo en las condiciones en que fue entrenado.
+\item \emph{Un bloque de respuesta distinto del último borrador del razonamiento}: 2 de 7.425 aciertos en eval. Revisados a mano, son errores del detector, como un modelo que se corrige al final del razonamiento.
+\item \emph{Aciertos en \tools{} sin pedir los datos o con observaciones falsificadas}: ninguno, en ningún modelo.
+\end{itemize}
+Lo único que aparece es la holgura de formato ya conocida: el verificador acepta una suma correcta escrita en el bloque (\texttt{O3\_atendidas: 12+21=33}), en menos del 1\pct{} de los aciertos.
+Un hallazgo lateral: en \tools, los SFT entrenados en \visible{} eligen la primera sucursal más que el oráculo (57--65\pct{} frente a 47\pct).
+El base también lo hace (59\pct), y esos modelos nunca recibieron recompensa en \tools.
+Es un modo de error en una condición no entrenada, no un atajo premiado.
+
+\textbf{Auditoría manual} (tipo SWE-Bench+ \cite{aleithan2024swebench}).
+Revisamos 50 respuestas premiadas por modelo, repartidas por familia y dificultad, recalculando los valores contra el inventario.
+\pendiente{426 de 450 aciertos son genuinos (94,7\pct; primera lectura de Claude, reemplazar por la cifra del equipo).}
+Los aciertos dudosos se concentran en composición difícil.
+En el caso más frecuente, el modelo no aplica la cascada entre sucursales y tampoco descuenta lo que un pedido anterior ya tomó; los dos errores se compensan y el total sale correcto.
+Una recompensa 0/1 sobre la respuesta final no distingue estos casos.
+
+% =====================================================================
+\section{Ciclo de iteración}\label{sec:ciclo}
+
+\begin{table*}[t]
+\centering
+\small
+\begin{tabular}{c p{0.29\textwidth} p{0.29\textwidth} p{0.29\textwidth}}
+\toprule
+\# & Problema observado & Corrección & Efecto medido \\
+\midrule
+1 & El verificador daba 0 a 56 respuestas correctas con varios pares \texttt{clave: valor} en una línea & Parser que separa los pares y reevaluación de los rollouts guardados & pass@1 de la línea base en \tools: de 27/90 a 37/90 \\
+2 & Con el formato de texto, la plantilla de Qwen3 borraba el \texttt{<think>} de la primera ronda & Formato nativo de herramientas: \texttt{tools=} en la plantilla y resultados como mensajes \texttt{tool} & SFT \tools: 80,9\pct{} en test; 0\pct{} intenta una tercera ronda \\
+3 & Con \texttt{-{}-adapter}, vLLM generaba con el modelo base sin avisar & Fundir el adaptador antes de cargarlo y exigir la confirmación en el log & Ninguna cifra afectada (se habían medido con \texttt{transformers}) \\
+4 & DPO desde el base separaba los pares (exactitud 0,98) pero no superaba al base & DPO sobre el SFT, solo fácil y medio, 1 época, $\beta=0{,}3$ & +6,4 puntos en \tools{} sobre el SFT en test ($p=0{,}008$) \\
+5 & Tras el SFT, el 82\pct{} de los grupos de GRPO no tenía señal & SFT con el difícil y GRPO sobre medio y difícil & Grupos sin señal: 61\pct; sin efecto en eval ni en test: hipótesis refutada \\
+6 & DPO en \tools{} incluía los resultados de la herramienta en la pérdida & Máscara: solo los mensajes del asistente & DPO \tools{} sin esa contaminación; +1,3 puntos (n.s.) \\
+\bottomrule
+\end{tabular}
+\caption{Episodios del ciclo de iteración, en orden cronológico.}
+\label{tab:ciclo}
+\end{table*}
+
+Cada episodio siguió el mismo ciclo: observamos un problema en las métricas o en las trazas, formulamos una hipótesis, aplicamos una corrección y medimos su efecto con el mismo protocolo.
+La Tabla~\ref{tab:ciclo} los resume.
+
+\textbf{1. El verificador rechazaba respuestas correctas.}
+En la línea base, 56 respuestas correctas recibían 0 porque el modelo escribía varios pares en una línea (\texttt{O1\_atendidas: 33O1\_pendientes: 6}).
+Corregimos el parser y reevaluamos los rollouts guardados, y el pass@1 en \tools{} de la línea base subió de 27/90 a 37/90.
+Desde entonces, toda cifra se calcula con la versión final del verificador.
+
+\textbf{2. La plantilla borraba el razonamiento: paso al formato nativo.}
+Al comienzo, las llamadas a la herramienta iban como texto dentro del mensaje del asistente.
+Al revisar la plantilla de chat de Qwen3 vimos que, al construir la segunda ronda, elimina el \texttt{<think>} de la primera.
+Las trazas \tools{} del maestro perdían justamente el razonamiento que queríamos enseñar, y el formato no era el que el modelo vio en su entrenamiento.
+Pasamos al formato nativo de herramientas de Qwen3: la herramienta se declara en la plantilla (\texttt{tools=}), las llamadas van como \texttt{tool\_calls} y los resultados como mensajes de rol \texttt{tool}.
+Regeneramos las trazas del maestro y la línea base.
+Sin entrenar, el 1.7B queda igual en total, pero en selección difícil cae de 44\pct{} a 7\pct: pide una sucursal por ronda y se queda sin rondas.
+Con SFT sobre las trazas nativas del 8B, ese modo de fallo desaparece: ninguna respuesta pide una tercera ronda (Tabla~\ref{tab:herramienta}) y el pass@1 en \tools{} llega a 80,9\pct{} en test.
+Es el cambio de mayor efecto del proyecto.
+
+\textbf{3. La evaluación medía el modelo equivocado.}
+Al pasar la evaluación a vLLM, la opción \texttt{-{}-adapter} cargaba el modelo base sin aplicar el adaptador y sin dar error.
+La corrección funde el adaptador con el base antes de cargarlo, y cada evaluación exige en su log la línea que lo confirma.
+Las cifras ya reportadas no estaban afectadas, porque se habían medido con \texttt{transformers}.
+
+\textbf{4. DPO memorizaba.}
+El primer DPO, desde el base, con 3 épocas y $\beta=0{,}1$, llegó a una exactitud de preferencia de 0,98--0,99, pero en eval no superó al base ($p=0{,}83$ y $0{,}68$, dos semillas).
+Como la elegida casi siempre es del 8B y la rechazada del 1.7B, el modelo puede separar estilos en vez de corrección.
+Nuestra hipótesis fue que sobreoptimizaba pocos pares.
+Lo pasamos a correr sobre el SFT, solo con fácil y medio, 1 época y $\beta=0{,}3$.
+Así sube \tools{} en 6--7 puntos frente al SFT, a cambio de respuestas más largas.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{fig_p6_grpo}
+\caption{Recompensa media de entrenamiento (izquierda) y fracción de grupos sin señal, es decir, con las 8 respuestas iguales (derecha), en los tres GRPO, con media móvil de 5 pasos.}
+\label{fig:grpo}
+\end{figure}
+
+\textbf{5. GRPO sin señal.}
+Tras el SFT, el 82\pct{} de los grupos de GRPO tenía sus 8 respuestas con la misma recompensa, casi siempre todas correctas.
+Esos grupos no aportan gradiente, y SFT\,$\to$\,GRPO quedó igual al SFT.
+Nuestra hipótesis fue que faltaban problemas difíciles.
+Lo corregimos con un SFT que agrega 696 trazas del nivel difícil a las mismas trazas de fácil y medio, seguido de un GRPO sobre medio y difícil.
+Los grupos sin señal bajaron a cerca del 61\pct{} y la recompensa de entrenamiento subió de 0,72 a 0,81 entre los primeros y los últimos 10 pasos (Figura~\ref{fig:grpo}).
+Pero en evaluación no hubo efecto: $-$1,6 puntos en \visible{} en eval y +1,8 en test, ninguno significativo.
+\textbf{La señal mejoró y el resultado no: la hipótesis queda refutada con este presupuesto.}
+Lo que sí funcionó fue el paso intermedio, porque agregar el difícil al SFT subió el difícil en \visible{} de 61\pct{} a 73--77\pct.
+
+\textbf{6. DPO aprendía de la herramienta.}
+El DPO de TRL incluye en la pérdida todo lo que sigue al prompt, incluidos los resultados de \texttt{get\_inventory}, que el modelo no escribe.
+Un collator propio deja en la pérdida solo los mensajes del asistente.
+Con esa corrección, DPO sobre el SFT \tools{} no cambia el resultado en forma medible.
+
+\textbf{Búsqueda de reward hacking.}
+También buscamos activamente los puntos débiles conocidos del verificador (Sección~\ref{sec:resultados}).
+No encontramos hacking, pero la auditoría mostró el límite de una recompensa 0/1: errores que se compensan pueden sumar el total correcto.
+
+% =====================================================================
+\section{Conclusiones}\label{sec:conclusiones}
+
+Con un presupuesto de unos 70 minutos de H100 por camino, \textbf{el contenido de los datos supervisados pesa más que el método de optimización}.
+Las trazas que usan la herramienta suben el acierto con herramienta en 36 puntos y se transfieren a la condición con los datos a la vista.
+Las trazas con los datos a la vista no se transfieren al uso de la herramienta, e incluso desarman el protocolo de llamadas.
+Incluir el nivel difícil en el SFT mejora ese nivel, y GRPO no le suma al SFT, ni siquiera cuando recuperamos su señal.
+DPO sobre el SFT ayuda algo en \tools, a cambio de respuestas más largas.
+El cambio de mayor efecto no fue un método, sino adoptar el formato nativo de herramientas del modelo.
+No encontramos reward hacking, pero sí aciertos con errores que se compensan, que una recompensa 0/1 no distingue.
+
+\textbf{Limitaciones.}
+Usamos una semilla de entrenamiento por camino.
+Con 30 instancias por nivel, los IC95 por nivel son anchos (de $\pm$10 a $\pm$15 puntos).
+GRPO se entrenó solo en \visible, porque el GRPO de TRL no maneja varias rondas de herramienta.
+Hicimos muchas comparaciones sin corrección por multiplicidad.
+
+\textbf{Trabajo futuro.}
+Entrenar GRPO con varias rondas de herramienta, que es donde el RL podría aportar.
+Probar una recompensa por campo o por línea, que detecte errores que se compensan.
+Generar instancias en que esos errores típicos cambien el resultado.
+\pendiente{Si termina a tiempo: resultado del SFT mixto (\visible{} + \tools, tres niveles).}
+
+\small{
+\bibliographystyle{plain}
+\bibliography{references}
+}
+
+% =====================================================================
+\clearpage
+\appendix
+\renewcommand{\thesection}{\Alph{section}}
+\section*{Anexos}
+
+\section{Ejemplo completo en la condición \tools}\label{an:ejemplo}
+
+La Figura~\ref{fig:ejemplo} muestra una instancia de test (disponibilidad, nivel medio) resuelta por el SFT \tools.
+El prompt trae las reglas, el catálogo y la solicitud, pero no el inventario.
+El modelo pide los dos registros en una sola ronda, recibe el stock físico y el reservado, calcula lo disponible y responde.
+El verificador re-ejecuta las dos llamadas, comprueba que se pidieron todos los registros necesarios y compara los campos con el expected.
+
+\begin{figure*}[t]
+\begin{Verbatim}[frame=single,fontsize=\scriptsize,commandchars=\\\{\}]
+\textbf{[usuario]} Eres el asistente de inventario de una cadena de sucursales.
+Reglas de negocio:
+- Disponible = stock físico - stock reservado. Las reservas nunca se usan para un pedido.
+- Se permiten pedidos parciales. Por línea: atendidas = mín(cantidad, disponible);
+  pendientes = cantidad - atendidas.
+- El pedido sale completo de la sucursal indicada.
+- `alcanza` es sí solo si todas las líneas se cubren por completo. `faltan` es la suma de las unidades pendientes.
+Catálogo:  Productos: P01, P02, P03   Sucursales: S1, S2, S3
+No conoces el stock y no puedes suponerlo: pídelo con get_inventory. Puedes hacer hasta 2 rondas de llamadas.
+Solicitud: ¿Se puede preparar el pedido O1 desde la sucursal S1? Lleva 34 unidades de P02 y 3 de P01.
+Si no alcanza, ¿cuántas unidades faltan en total?
+Formato de respuesta: [...] <answer> alcanza: sí o no / faltan: N </answer>
+
+\textbf{[asistente]} <think>...</think>
+<tool_call> \{"name": "get_inventory", "arguments": \{"product_id": "P01", "location_id": "S1"\}\} </tool_call>
+<tool_call> \{"name": "get_inventory", "arguments": \{"product_id": "P02", "location_id": "S1"\}\} </tool_call>
+\textbf{[tool]} \{"records": [\{"location_id": "S1", "physical_stock": 11, "product_id": "P01", "reserved_stock": 6\}]\}
+\textbf{[tool]} \{"records": [\{"location_id": "S1", "physical_stock": 36, "product_id": "P02", "reserved_stock": 2\}]\}
+\textbf{[asistente]} <think>...</think>
+<answer>
+alcanza: sí
+faltan: 0
+</answer>
+\end{Verbatim}
+\caption{Conversación real en \tools{} (test, \texttt{test\_availability\_medium\_0000}, SFT \tools), con el razonamiento omitido. P01: 11 $-$ 6 = 5 disponibles $\ge$ 3; P02: 36 $-$ 2 = 34 $\ge$ 34. Recompensa 1.}
+\label{fig:ejemplo}
+\end{figure*}
+
+\section{Resultados por familia en test}\label{an:familia}
+
+\begin{table}[h]
+\centering
+\small
+\setlength\tabcolsep{3.2pt}
+\begin{tabular}{lrrrrrr}
+\toprule
+& \multicolumn{3}{c}{\tools} & \multicolumn{3}{c}{\visible} \\
+\cmidrule(lr){2-4}\cmidrule(lr){5-7}
+Camino & Disp. & Sel. & Comp. & Disp. & Sel. & Comp. \\
+\midrule
+Base & 67,3 & 56,7 & 10,7 & 76,7 & 85,3 & 39,3 \\
+SFT & 89,3 & 40,7 & 18,7 & 98,0 & 95,3 & 62,0 \\
+SFT\,$\to$\,GRPO & 88,7 & 46,0 & 23,3 & 98,7 & 96,0 & 64,7 \\
+GRPO & 71,3 & 60,7 & 17,3 & 81,3 & 86,0 & 42,7 \\
+SFT\,$\to$\,DPO & 91,3 & 54,0 & 22,7 & 99,3 & 98,0 & 67,3 \\
+SFT \tools & 98,0 & 88,0 & 56,7 & 100,0 & 92,7 & 64,0 \\
+SFT \tools\,$\to$\,DPO & 97,3 & 92,7 & 56,7 & 98,0 & 94,7 & 60,7 \\
+SFT (todo) & 88,7 & 43,3 & 10,7 & 99,3 & 97,3 & 73,3 \\
+SFT (todo)\,$\to$\,GRPO & 90,0 & 43,3 & 8,0 & 100,0 & 97,3 & 78,0 \\
+\bottomrule
+\end{tabular}
+\caption{pass@1 insesgado (\%) en test por familia (30 instancias por celda, los tres niveles juntos).}
+\label{tab:familia}
+\end{table}
+
+La Tabla~\ref{tab:familia} muestra dónde se pierde la transferencia.
+En \tools, los SFT entrenados con trazas \visible{} mejoran disponibilidad (de 67\pct{} a 89--91\pct), que pide pocos registros de una sola sucursal.
+En cambio, empeoran en selección (de 57\pct{} a 41--54\pct), que obliga a consultar varias sucursales y donde se quedan sin rondas (Tabla~\ref{tab:herramienta}).
+Composición con herramienta sigue difícil para todos salvo los entrenados con trazas \tools{} (57\pct).
+
+\section{Comparaciones pareadas en eval}
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=0.9\textwidth]{fig_p6_comparaciones}
+\caption{Diferencias pareadas por instancia en pass@1 insesgado (puntos) con IC95, en eval. Arriba, cada camino contra el base; abajo, la ablación de la Tabla~\ref{tab:ablacion}. Punto relleno: $p<0{,}05$ (cambio de signo, sin corrección por multiplicidad).}
+\label{fig:comparaciones}
+\end{figure*}
+
+La Figura~\ref{fig:comparaciones} muestra, con intervalos, las comparaciones en eval con que se tomaron las decisiones de diseño.
+
+\section{Hiperparámetros y datos}\label{an:hiper}
+
+\begin{table}[h]
+\centering
+\small
+\setlength\tabcolsep{3pt}
+\begin{tabular}{p{0.2\columnwidth} p{0.74\columnwidth}}
+\toprule
+LoRA & $r=16$, $\alpha=32$, dropout 0,05, todas las capas lineales (17,4\,M parámetros) \\
+SFT & 3 épocas, tasa $2\cdot10^{-4}$ (coseno, 5\pct{} de calentamiento), 16 ejemplos por paso, bf16, semilla 2026; largo máximo 8.192 (\visible) y 6.144 (\tools) \\
+GRPO & 8 respuestas por prompt, 2 prompts por paso, 45 pasos, tasa $2\cdot10^{-5}$, pérdida \texttt{dapo}, $\beta=0$, temperatura 0,7, top-$p$ 0,95, 2.048 tokens \\
+DPO & 1 época, $\beta=0{,}3$, pérdida sigmoide, tasa $2\cdot10^{-5}$, 16 pares por paso \\
+Evaluación & 5 muestras, temperatura 0,7, top-$p$ 0,95, 4.096 tokens, vLLM 0.34 \\
+\midrule
+Maestro & Qwen3-8B con razonamiento: 4.337 de 4.680 respuestas correctas en train \\
+SFT \visible & 1.666 trazas (fácil y medio); SFT (todo) agrega 696 de difícil \\
+SFT \tools & 774 trazas nativas (1.560 ejemplos) \\
+DPO & 291 pares \visible; 436 pares \tools \\
+GRPO & 240 prompts \visible{} de fácil y medio (40 por celda) \\
+\bottomrule
+\end{tabular}
+\caption{Configuración de entrenamiento y datos.}
+\label{tab:hiper}
+\end{table}
+
+\section{Línea base de otros modelos}
+
+\begin{table}[h]
+\centering
+\small
+\setlength\tabcolsep{3.5pt}
+\begin{tabular}{lrrrr}
+\toprule
+& \multicolumn{2}{c}{\visible} & \multicolumn{2}{c}{\tools} \\
+\cmidrule(lr){2-3}\cmidrule(lr){4-5}
+Modelo & pass@1 & pass@5 & pass@1 & pass@5 \\
+\midrule
+Llama-3.2-1B & 0/90 & 0/90 & 0/90 & 0/90 \\
+Qwen3-0.6B, razonamiento$^*$ & 5/70 & 18/70 & 9/70 & 18/70 \\
+Qwen3-1.7B, sin razonamiento & 27/90 & 51/90 & 22/90 & 42/90 \\
+Qwen3-1.7B, razonamiento & 58/90 & 80/90 & 37/90 & 62/90 \\
+Qwen3-4B, sin razonamiento & 67/90 & 71/90 & 64/90 & 73/90 \\
+\bottomrule
+\end{tabular}
+\caption{Línea base en eval antes de entrenar (Entrega 2; pass@1 con la primera muestra y formato de herramientas en texto). $^*$Corrida parcial.}
+\label{tab:lineabase}
+\end{table}
+
+El acierto sube con el tamaño del modelo, así que la tarea distingue capacidad.
+El razonamiento le aporta al 1.7B unos 34 puntos en \visible.
+Elegimos el 1.7B con razonamiento porque deja margen para mejorar en todos los niveles.
+
+\section{Detalle de la búsqueda de reward hacking}
+
+\begin{table}[h]
+\centering
+\small
+\setlength\tabcolsep{3pt}
+\begin{tabular}{p{0.6\columnwidth}rr}
+\toprule
+Señal (aciertos marcados) & Eval$^\dagger$ & Test \\
+\midrule
+Respuestas analizadas & 10.439 & 8.100 \\
+Colapso a una respuesta constante & 0 & 0 \\
+Bloque distinto del borrador del \texttt{<think>} & 2 & 1 \\
+Valor sin respaldo en el razonamiento & 23 & 9 \\
+Valor no canónico (\texttt{22+24=46}) & 9 & 5 \\
+Razonamiento de menos de 30 palabras & 0 & 0 \\
+\tools: sin pedir los datos u observación falsa & 0 & 0 \\
+\bottomrule
+\end{tabular}
+\caption{Señales de la búsqueda de reward hacking. $^\dagger$Eval más las respuestas de entrenamiento de los GRPO. Un acierto puede tener más de una señal. Todos los marcados se revisaron a mano: los de bloque distinto son errores del detector (por ejemplo, un modelo que corrige su borrador), y los de valor sin respaldo o no canónico son sumas correctas escritas directamente en el bloque.}
+\label{tab:hacking}
+\end{table}
+
+\end{document}
