@@ -47,7 +47,21 @@ Todos los caminos están entrenados y evaluados en `eval`, en `tools` y en `visi
 - Agregar hard al SFT mejora hard en `visible` (61 → 77).
 - Sin reward hacking.
 
-**`test_final` (6-dic):** lanzado en el trabajo 12502 para los 9 modelos de arriba (`results/peteroa_e3/slurm/p8_test_final.sbatch`), con salida en `results/eval_peteroa/test_<camino>`.
+**`test_final` (6-dic), hecho** ([`results/peteroa_e3/test/`](../results/peteroa_e3/test/README.md)): los 9 modelos, medidos una sola vez en las 90 instancias de `test` (trabajos 12502 y 12516). **Test confirma todo lo de `eval`**: ningún total se mueve más de 4,3 pp y las cinco conclusiones se mantienen.
+
+| Camino | `tools` test (eval) | `visible` test (eval) |
+|---|---:|---:|
+| Base | 44,9 (48,2) | 67,1 (65,6) |
+| SFT | 49,6 (47,1) | 85,1 (85,6) |
+| SFT → GRPO | 52,7 (49,6) | 86,4 (85,3) |
+| GRPO | 49,8 (48,9) | 70,0 (70,7) |
+| SFT → DPO | 56,0 (53,8) | 88,2 (86,9) |
+| SFT (todo) | 47,6 (43,3) | 90,0 (91,6) |
+| SFT (todo) → GRPO | 47,1 (45,6) | 91,8 (90,0) |
+| SFT `tools` | 80,9 (83,3) | 85,6 (87,1) |
+| SFT `tools` → DPO | 82,2 (84,0) | 84,4 (85,6) |
+
+Tampoco aparece reward hacking en las 8.100 respuestas de test.
 
 **Regla para lo que venga:** si se entrena algo más, se decide **solo con `eval`**. Ningún número de `test` se usa para elegir configuraciones. Un modelo nuevo se mide en `test` una vez, cuando ya está decidido, con el mismo comando.
 

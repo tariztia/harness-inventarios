@@ -2,6 +2,8 @@
 
 Todos los caminos, evaluados con el mismo comando: las 90 instancias de `eval` (huella `efb77852…`), en `tools` y en `visible`, thinking, 4.096 tokens, 5 muestras, vLLM 0.34 y una H100. La cifra principal es el **pass@1 insesgado** (aciertos sobre las 5 muestras, promediado por instancia). Las pruebas son pareadas por instancia contra el base: cambio de signo exacta para pass@1 y McNemar para pass@5.
 
+**Resultados en `test`:** [`test/README.md`](test/README.md). Los 9 modelos se midieron una sola vez, y test confirma todas las conclusiones de abajo.
+
 ## Resultados
 
 **Condición `tools`** (la métrica principal del proyecto):
@@ -74,6 +76,7 @@ pass@1 insesgado en %. Para los caminos E+M, hard es un nivel no visto.
 | 12466 | SFT `tools` y DPO `tools` ([`results/sft_dpo_tools_peteroa/`](../sft_dpo_tools_peteroa/README.md)) |
 | 12467 | SFT con los tres niveles (`datos_combinados`: las mismas 1.666 trazas E+M del SFT de noviembre más 696 de hard) y GRPO medium + hard, 45 pasos |
 | 12469 | Evaluación del base, SFT, SFT → GRPO, GRPO y DPO, con `VLLM_USE_FLASHINFER_SAMPLER=0` |
+| 12502 y 12516 | `test_final` de los 9 modelos ([`test/`](test/README.md)) |
 | 12501 | Completa la única respuesta que faltaba del SFT en `tools` (900/900). Las cifras no cambian |
 
 ## Archivos

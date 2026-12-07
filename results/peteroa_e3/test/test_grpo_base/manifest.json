@@ -1,0 +1,64 @@
+{
+  "stage": "test_final",
+  "dry_run": false,
+  "dataset": {
+    "split": "test",
+    "n_per_cell": 10,
+    "base_seed": 2026,
+    "fingerprint": "9a1f58b7845a54c6fd7e2b6ec4a04f8d9fbdb122e67657a9f4750820cb7330b9"
+  },
+  "n_samples": 5,
+  "limit": null,
+  "shard": null,
+  "backend": "vllm",
+  "conditions": [
+    "tools",
+    "visible"
+  ],
+  "only": null,
+  "seeds": {
+    "dataset": 2026,
+    "generation": 2026
+  },
+  "entorno": {
+    "python": "3.12.3",
+    "plataforma": "Linux-6.8.0-124-generic-x86_64-with-glibc2.39",
+    "torch": "2.14.0+cu130",
+    "transformers": "5.22.2",
+    "gpu": "NVIDIA H100 80GB HBM3",
+    "vllm": "0.34.0"
+  },
+  "code_hash": "e666dea83780d165",
+  "git_commit": null,
+  "created_at": "2026-12-06T20:35:16+00:00",
+  "gen_configs": {
+    "Qwen/Qwen3-1.7B+think+lora:grpo_base": {
+      "model": "Qwen/Qwen3-1.7B+think+lora:grpo_base",
+      "model_id": "Qwen/Qwen3-1.7B",
+      "enable_thinking": true,
+      "max_new_tokens": 4096,
+      "do_sample": true,
+      "temperature": 0.7,
+      "top_p": 0.95,
+      "top_k": 50,
+      "repetition_penalty": 1.0,
+      "seed": 2026,
+      "batch_size": 64,
+      "backend": "vllm",
+      "adapter_sha256": "b41ce421328db71dcfffdb7a171c31e15f0915920ceab8059f3992da045991a0",
+      "tool_format": "qwen3_nativo"
+    }
+  },
+  "modelos": {
+    "Qwen/Qwen3-1.7B+think+lora:grpo_base": {
+      "estado": "completo",
+      "error": null,
+      "esperados": 900,
+      "hechos": 900,
+      "segundos_por_rollout": 0.26,
+      "errores_internos": 0
+    }
+  },
+  "notas": [],
+  "updated_at": "2026-12-06T20:39:47+00:00"
+}
