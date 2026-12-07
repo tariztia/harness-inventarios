@@ -6,3 +6,6 @@ data/
 
 # Repite las trazas de datos_derivados_vllm; se regenera (ver README)
 results/kaggle_qwen17b/datos_derivados_dpo17b/sft.jsonl
+
+# Se regenera desde datos_combinados y datos_tools_nativo (ver su README)
+results/datos_sft_mixto/sft.jsonl

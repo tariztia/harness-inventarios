@@ -63,6 +63,8 @@ Todos los caminos están entrenados y evaluados en `eval`, en `tools` y en `visi
 
 Tampoco aparece reward hacking en las 8.100 respuestas de test.
 
+**SFT mixto (7-dic, trabajo 12561, en cola):** un solo SFT con trazas `visible` y `tools` de los tres niveles (3.438 trazas, [`results/datos_sft_mixto/`](../results/datos_sft_mixto/README.md)). Se decidió con `eval`: entrenar con `tools` es lo único que sirve en `tools`, y meter hard en el SFT es lo que mejora hard. El trabajo entrena, evalúa en `eval` y luego mide `test` una sola vez, sin cambiar nada en medio. Son ~40 min de H100, dentro del tope de 70. Si no termina antes de la entrega, el paper sale con los 9 modelos de arriba.
+
 **Regla para lo que venga:** si se entrena algo más, se decide **solo con `eval`**. Ningún número de `test` se usa para elegir configuraciones. Un modelo nuevo se mide en `test` una vez, cuando ya está decidido, con el mismo comando.
 
 ## Actualización del 5 de diciembre (noche): qué se entrena en Peteroa
