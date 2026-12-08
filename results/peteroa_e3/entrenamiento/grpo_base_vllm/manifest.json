@@ -1,0 +1,73 @@
+{
+  "tipo": "grpo",
+  "argumentos": {
+    "model": "Qwen/Qwen3-1.7B",
+    "out": "runs/grpo_base_vllm",
+    "difficulties": [
+      "easy",
+      "medium"
+    ],
+    "epochs": 1,
+    "max_steps": 380,
+    "limit": null,
+    "learning_rate": 2e-05,
+    "batch_size": 4,
+    "grad_accum": 4,
+    "seed": 2026,
+    "gradient_checkpointing": true,
+    "logging_steps": 1,
+    "save_steps": 0,
+    "lora_r": 16,
+    "lora_alpha": 32,
+    "lora_dropout": 0.05,
+    "train_file": "data/train_extra.jsonl",
+    "n_per_cell": 40,
+    "include_pilot_train": false,
+    "init_adapter": null,
+    "num_generations": 8,
+    "max_completion_length": 2048,
+    "temperature": 0.7,
+    "top_p": 0.95,
+    "top_k": 50,
+    "beta": 0.0,
+    "loss_type": "dapo",
+    "use_vllm": true,
+    "vllm_mode": "colocate",
+    "vllm_gpu_memory_utilization": 0.3,
+    "vllm_max_model_length": 8192,
+    "trace_every": 4,
+    "max_minutes": 75.0
+  },
+  "git_commit": null,
+  "versiones": {
+    "python": "3.12.3",
+    "torch": "2.14.0+cu130",
+    "transformers": "5.22.2",
+    "trl": "1.18.2",
+    "peft": "0.22.0",
+    "accelerate": "1.16.0",
+    "datasets": "5.2.0",
+    "gpu": "NVIDIA H100 80GB HBM3"
+  },
+  "creado": "2026-12-08T18:02:57",
+  "datos": {
+    "prompts": 240,
+    "archivo": "data/train_extra.jsonl",
+    "instancias": 360
+  },
+  "recompensa": {
+    "respuestas": 6080,
+    "recompensa_media": 0.7303,
+    "errores": {
+      "ok": 4440,
+      "wrong_value": 1185,
+      "no_answer_block": 380,
+      "invalid_value": 32,
+      "multiple_answer_blocks": 20,
+      "ambiguous_value": 19,
+      "unknown_field": 4
+    }
+  },
+  "pasos": 380,
+  "detenido_por_tiempo": false
+}

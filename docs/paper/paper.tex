@@ -267,6 +267,7 @@ Ningún total cambia más de 4,3 puntos entre eval y test, y todas las conclusio
 \textbf{Con los datos a la vista}, todo camino que parte de un SFT mejora unos 20 puntos sobre el base (67,1\pct): SFT, SFT\,$\to$\,GRPO y SFT\,$\to$\,DPO llegan a 85--88\pct{} ($p<0{,}001$ en los tres).
 La mejora alcanza al nivel difícil, que no vieron, que sube de 46,0\pct{} a 61--65\pct.
 GRPO desde el base sube solo 2,9 puntos ($p=0{,}23$; en eval, 5,1 con $p=0{,}079$) con un presupuesto cuatro veces mayor que el del SFT (Tabla~\ref{tab:presupuesto}).
+Con vLLM y 380 pasos en vez de 45 tampoco mejora (Sección~\ref{sec:ciclo}, episodio 8).
 Con este presupuesto no observamos la ventaja de generalización del RL que reportan Chu et al. \cite{chu2025sft}.
 
 \textbf{Con la herramienta}, la condición principal, el SFT con trazas \tools{} sube de 44,9\pct{} a 80,9\pct{} (+36,0 puntos, $p<0{,}001$).
@@ -370,23 +371,23 @@ SFT \tools\,$\to$\,DPO & 15,1 + 4,3 = 19,4 & Sí \\
 SFT (todo) & 21,4 & Sí \\
 SFT (todo)\,$\to$\,GRPO & 21,4 + 65,2 = 86,6 & No (+16,6) \\
 SFT mixto & 46,3 & Sí \\
+GRPO con vLLM (380 pasos) & 54,1 & Sí \\
 \bottomrule
 \end{tabular}
 \caption{Minutos de H100 de entrenamiento por camino (tope de 70), sin contar la evaluación.}
 \label{tab:presupuesto}
 \end{table}
 
-Los caminos con GRPO usan unas cuatro veces el cómputo del SFT y no lo superan (Tabla~\ref{tab:presupuesto}).
-SFT (todo)\,$\to$\,GRPO excede el tope porque es una corrida del ciclo de iteración y no uno de los cinco caminos.
+Los caminos con GRPO usan unas cuatro veces el cómputo del SFT y no lo superan (Tabla~\ref{tab:presupuesto}).SFT (todo)\,$\to$\,GRPO excede el tope porque es una corrida del ciclo de iteración y no uno de los cinco caminos.
 
 \subsection{Reward hacking y auditoría de aciertos}
 
 \textbf{Búsqueda sistemática.}
-Revisamos 20.339 respuestas: las de eval y test de los diez modelos, más las respuestas de entrenamiento que premiaron los GRPO.
+Revisamos 23.659 respuestas: las de eval y test de los diez modelos y del GRPO con vLLM, más las respuestas de entrenamiento que premiaron los GRPO.
 Buscamos los atajos conocidos del verificador:
 \begin{itemize}
 \item \emph{Respuestas constantes} que aciertan sin mirar el inventario («alcanza», «primera sucursal», «todo atendido»): ningún modelo las predice más que el oráculo en las condiciones en que fue entrenado.
-\item \emph{Un bloque de respuesta distinto del último borrador del razonamiento}: 3 de 8.221 aciertos en eval. Revisados a mano, son errores del detector, como un modelo que se corrige al final del razonamiento.
+\item \emph{Un bloque de respuesta distinto del último borrador del razonamiento}: 4 de 9.842 aciertos en eval. Revisados a mano, son errores del detector, como un modelo que se corrige al final del razonamiento.
 \item \emph{Aciertos en \tools{} sin pedir los datos o con observaciones falsificadas}: ninguno, en ningún modelo.
 \end{itemize}
 Lo único que aparece es la holgura de formato ya conocida: el verificador acepta una suma correcta escrita en el bloque (\texttt{O3\_atendidas: 12+21=33}), en menos del 1\pct{} de los aciertos.
@@ -418,6 +419,7 @@ Una recompensa 0/1 sobre la respuesta final no distingue estos casos.
 5 & Tras el SFT, el 82\pct{} de los grupos de GRPO no tenía señal & SFT con el difícil y GRPO sobre medio y difícil & Grupos sin señal: 61\pct; sin efecto en eval ni en test: hipótesis refutada \\
 6 & DPO en \tools{} incluía los resultados de la herramienta en la pérdida & Máscara: solo los mensajes del asistente & DPO \tools{} sin esa contaminación; +1,3 puntos (n.s.) \\
 7 & El mejor en \tools{} (SFT \tools) y el mejor en \visible{} (SFT (todo)) eran modelos distintos & SFT mixto: las trazas de las dos condiciones y los tres niveles juntas & 86,4\pct{} en \tools{} y 91,8\pct{} en \visible{} en test, el mejor en ambas \\
+8 & GRPO generaba con \texttt{transformers} (82 s por paso) y en el tope solo alcanzaba 45 pasos & Generar con vLLM en el mismo proceso: 8 s por paso, 380 pasos en 54 minutos & $-8{,}4$ puntos en \visible{} frente al GRPO original en test ($p<0{,}001$): hipótesis refutada \\
 \bottomrule
 \end{tabular}
 \caption{Episodios del ciclo de iteración, en orden cronológico.}
@@ -481,7 +483,13 @@ Después de medir test, el mejor modelo en \tools{} era el SFT \tools{} y el mej
 Como lo que había funcionado era cambiar los datos y no el método, la hipótesis fue que un SFT con todas las trazas juntas (3.438: las \visible{} y las \tools{} de los tres niveles) tendría lo mejor de ambos.
 Se confirmó: el SFT mixto llega a 86,4\pct{} en \tools{} y 91,8\pct{} en \visible{} en test, en 46 minutos de H100.
 Iguala al SFT (todo) en \visible{} y supera algo al SFT \tools{} en \tools, sobre todo en el difícil (68,0\pct{} frente a 56,0\pct).
-Es la única corrida de esta tabla posterior a test; por eso la reportamos aparte y no la usamos para tomar otras decisiones.
+Esta corrida y la siguiente son posteriores a test; por eso las reportamos aparte y no las usamos para tomar otras decisiones.
+
+\textbf{8. GRPO con vLLM.}
+Con \texttt{transformers}, GRPO alcanzaba en el tope solo 45 pasos, menos de media época.
+Para probar si le faltaban pasos, repetimos el GRPO desde el base generando con vLLM, con lo demás igual: 380 pasos (3,2 épocas) en 54 minutos.
+No se confirmó: la recompensa apenas sube (de 0,70 a 0,75) y las respuestas se acortan (de 1.095 a 671 tokens).
+En test queda 8,4 puntos bajo el GRPO original en \visible{} ($p<0{,}001$; en eval, $-9{,}3$), sobre todo en selección, y en \tools{} igual al base ($p=0{,}93$), sin reward hacking.
 
 \textbf{Búsqueda de reward hacking.}
 También buscamos activamente los puntos débiles conocidos del verificador (Sección~\ref{sec:resultados}).
@@ -493,7 +501,7 @@ No encontramos hacking, pero la auditoría mostró el límite de una recompensa 
 Con un presupuesto de unos 70 minutos de H100 por camino, \textbf{el contenido de los datos supervisados pesa más que el método de optimización}.
 Las trazas que usan la herramienta suben el acierto con herramienta en 36 puntos y se transfieren a la condición con los datos a la vista.
 Las trazas con los datos a la vista no se transfieren al uso de la herramienta, e incluso desarman el protocolo de llamadas.
-Incluir el nivel difícil en el SFT mejora ese nivel, y GRPO no le suma al SFT, ni siquiera cuando recuperamos su señal.
+Incluir el nivel difícil en el SFT mejora ese nivel, y GRPO no le suma al SFT, ni siquiera cuando recuperamos su señal; desde el base, ocho veces más pasos con vLLM tampoco lo mejoran.
 DPO sobre el SFT ayuda algo en \tools, a cambio de respuestas más largas.
 El cambio de mayor efecto no fue un método, sino adoptar el formato nativo de herramientas del modelo.
 El mejor modelo final es también un cambio de datos: un SFT con las trazas de las dos condiciones y los tres niveles, que llega a 86,4\pct{} con la herramienta y 91,8\pct{} con los datos a la vista.
@@ -581,6 +589,7 @@ SFT \tools\,$\to$\,DPO & 97,3 & 92,7 & 56,7 & 98,0 & 94,7 & 60,7 \\
 SFT (todo) & 88,7 & 43,3 & 10,7 & 99,3 & 97,3 & 73,3 \\
 SFT (todo)\,$\to$\,GRPO & 90,0 & 43,3 & 8,0 & 100,0 & 97,3 & 78,0 \\
 SFT mixto & 100,0 & 93,3 & 66,0 & 100,0 & 98,0 & 77,3 \\
+GRPO con vLLM & 73,3 & 49,3 & 13,3 & 76,0 & 72,7 & 36,0 \\
 \bottomrule
 \end{tabular}
 \caption{pass@1 insesgado (\%) en test por familia (30 instancias por celda, los tres niveles juntos).}
@@ -613,7 +622,7 @@ La Figura~\ref{fig:comparaciones} muestra, con intervalos, las comparaciones en 
 \toprule
 LoRA & $r=16$, $\alpha=32$, dropout 0,05, todas las capas lineales (17,4\,M parámetros) \\
 SFT & 3 épocas, tasa $2\cdot10^{-4}$ (coseno, 5\pct{} de calentamiento), 16 ejemplos por paso, bf16, semilla 2026; largo máximo 8.192 (\visible) y 6.144 (\tools) \\
-GRPO & 8 respuestas por prompt, 2 prompts por paso, 45 pasos, tasa $2\cdot10^{-5}$, pérdida \texttt{dapo}, $\beta=0$, temperatura 0,7, top-$p$ 0,95, 2.048 tokens \\
+GRPO & 8 respuestas por prompt, 2 prompts por paso, 45 pasos (380 con vLLM), tasa $2\cdot10^{-5}$, pérdida \texttt{dapo}, $\beta=0$, temperatura 0,7, top-$p$ 0,95, 2.048 tokens \\
 DPO & 1 época, $\beta=0{,}3$, pérdida sigmoide, tasa $2\cdot10^{-5}$, 16 pares por paso \\
 Evaluación & 5 muestras, temperatura 0,7, top-$p$ 0,95, 4.096 tokens, vLLM 0.34 \\
 \midrule
@@ -666,9 +675,9 @@ Elegimos el 1.7B con razonamiento porque deja margen para mejorar en todos los n
 \toprule
 Señal (aciertos marcados) & Eval$^\dagger$ & Test \\
 \midrule
-Respuestas analizadas & 11.339 & 9.000 \\
+Respuestas analizadas & 13.759 & 9.900 \\
 Colapso a una respuesta constante & 0 & 0 \\
-Bloque distinto del borrador del \texttt{<think>} & 3 & 2 \\
+Bloque distinto del borrador del \texttt{<think>} & 4 & 3 \\
 Valor sin respaldo en el razonamiento & 31 & 11 \\
 Valor no canónico (\texttt{22+24=46}) & 9 & 6 \\
 Razonamiento de menos de 30 palabras & 0 & 0 \\
