@@ -50,7 +50,7 @@ Un asistente que consulta un sistema de inventario tiene que pedir los datos que
 Construimos un entorno de inventarios con tres familias de tareas, tres niveles de dificultad y un verificador determinista que entrega una recompensa 0/1.
 En la condición principal, el modelo no ve el inventario y debe pedirlo con una herramienta.
 Sobre ese entorno comparamos cinco caminos de post-entrenamiento de Qwen3-1.7B con razonamiento (base, SFT, SFT\,$\to$\,GRPO, GRPO y DPO), con adaptadores LoRA y un tope de 70 minutos de H100 por camino.
-Entrenamos solo con los niveles fácil y medio y medimos el difícil como nivel no visto.
+Los cinco caminos entrenan solo con los niveles fácil y medio, y el difícil se mide como nivel no visto; tres corridas posteriores del ciclo de iteración lo incorporan.
 En la partición de test, que se midió una sola vez, el SFT con trazas que usan la herramienta sube el pass@1 de 44,9\pct{} a 80,9\pct{} (+36 puntos, $p<0{,}001$).
 Los SFT entrenados con los datos a la vista llegan a 85--92\pct{} en esa condición, pero con la herramienta suben a lo más 11 puntos.
 GRPO no mejora sobre el SFT ni siquiera después de agregar problemas difíciles para recuperar la señal.
@@ -206,6 +206,7 @@ Para DPO, la respuesta elegida es una correcta del 8B y la rechazada, una incorr
 
 Todos los caminos entrenan un adaptador LoRA (rango 16, $\alpha=32$, dropout 0,05, en todas las capas lineales: 17,4\,M de parámetros, el 1\pct) sobre el mismo modelo base, con TRL 1.18 \cite{vonwerra2020trl}, en una GPU H100.
 Entrenan \textbf{solo con los niveles fácil y medio}, de modo que el difícil mide la generalización a un nivel no visto.
+Las excepciones son tres corridas del ciclo de iteración (SFT (todo), SFT (todo)\,$\to$\,GRPO y SFT mixto), que agregan el difícil y se reportan aparte.
 Los hiperparámetros completos están en el Anexo~\ref{an:hiper}.
 
 \begin{itemize}
@@ -304,6 +305,7 @@ SFT\,$\to$\,DPO & 76,7 & 71,8 & 18,4 & 4,3 \\
 SFT \tools & 97,6 & 95,3 & 0,0 & 2,2 \\
 SFT \tools\,$\to$\,DPO & 92,0 & 90,7 & 0,0 & 2,0 \\
 SFT (todo) & 83,3 & 78,7 & 34,2 & 5,7 \\
+SFT (todo)\,$\to$\,GRPO & 84,9 & 78,4 & 36,2 & 5,4 \\
 SFT mixto & 97,3 & 95,8 & 0,4 & 2,2 \\
 \bottomrule
 \end{tabular}
@@ -312,8 +314,8 @@ SFT mixto & 97,3 & 95,8 & 0,4 & 2,2 \\
 \end{table}
 
 La Tabla~\ref{tab:herramienta} explica parte de la brecha.
-Los modelos que parten del SFT \visible{} hacen más llamadas por respuesta (4,0 a 5,7, frente a 3,4 del base) y se quedan sin rondas más seguido: entre el 18\pct{} y el 34\pct{} de sus respuestas intentan una tercera ronda, frente al 11\pct{} del base y al 0\pct{} del SFT \tools.
-Además, solo el 77--83\pct{} de sus respuestas tienen llamadas bien formadas, frente al 96\pct{} del base.
+Los modelos que parten del SFT \visible{} hacen más llamadas por respuesta (4,0 a 5,7, frente a 3,4 del base) y se quedan sin rondas más seguido: entre el 18\pct{} y el 36\pct{} de sus respuestas intentan una tercera ronda, frente al 11\pct{} del base y al 0\pct{} del SFT \tools.
+Además, solo el 77--85\pct{} de sus respuestas tienen llamadas bien formadas, frente al 96\pct{} del base.
 El SFT \visible{} enseña a razonar sobre la tabla, pero desarma el protocolo de llamadas que el modelo traía.
 GRPO desde el base no pasa por ese SFT y conserva el uso del base.
 Por familia (Anexo~\ref{an:familia}), esos modelos mejoran en disponibilidad, que pide pocos registros, y empeoran en selección, que obliga a consultar varias sucursales.
