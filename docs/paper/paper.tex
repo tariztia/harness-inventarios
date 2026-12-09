@@ -222,9 +222,9 @@ Generamos 5 muestras por instancia con razonamiento: temperatura 0,7, top-$p$ 0,
 La métrica principal es el \textbf{pass@1 insesgado} \cite{chen2021codex}: la fracción de muestras correctas de cada instancia, promediada sobre instancias.
 Usa las 5 muestras y por eso varía menos que el pass@1 de una sola muestra.
 También reportamos pass@5: las instancias con al menos un acierto.
-Las comparaciones son pareadas por instancia, con una prueba exacta de cambio de signo para el pass@1 y McNemar exacto para el pass@5, sin corrección por multiplicidad.
+Las comparaciones entre modelos son pareadas por instancia, con una prueba exacta de cambio de signo sobre el pass@1, sin corrección por multiplicidad.
 Las decisiones de diseño se tomaron solo con \textbf{eval}.
-\textbf{Test} se midió una sola vez al final, con todos los modelos congelados; la única corrida posterior es el SFT mixto (Sección~\ref{sec:ciclo}).
+\textbf{Test} se midió una sola vez al final, con todos los modelos congelados; las únicas corridas posteriores son el SFT mixto y el GRPO con vLLM (Sección~\ref{sec:ciclo}).
 
 % =====================================================================
 \section{Resultados}\label{sec:resultados}
@@ -350,7 +350,7 @@ Sumar trazas \tools$^*$ & SFT mixto $-$ SFT (todo) & \textbf{+38,9} ($<$0,001) &
 En la Tabla~\ref{tab:ablacion} cada fila cambia un solo factor y compara los dos modelos sobre las mismas instancias.
 \begin{itemize}
 \item \textbf{La condición de las trazas es el factor más grande:} cambiar las trazas \visible{} por trazas \tools{} suma 31--36 puntos en \tools{} y no cuesta nada en \visible.
-\item \textbf{Agregar el nivel difícil al SFT mejora \visible} en 5--6 puntos (el difícil sube de 61,3\pct{} a 72,7\pct{} en test, $p=0{,}002$), pero no ayuda en \tools. En este camino, el difícil deja de ser un nivel no visto.
+\item \textbf{Agregar el nivel difícil a las trazas con datos a la vista} (SFT (todo) frente a SFT) sube \visible{} en 5--6 puntos, sobre todo en el difícil (de 61,3\pct{} a 72,7\pct{} en test, $p=0{,}002$), y no cambia \tools{} ($-$2,0 puntos, $p=0{,}42$).
 \item \textbf{GRPO no le suma al SFT:} ni sobre el SFT de fácil y medio ni sobre el SFT con difícil. Ninguna diferencia supera los 3,1 puntos ni es significativa.
 \item \textbf{DPO sobre el SFT sube \tools} en 6--7 puntos en las dos particiones, pero alarga las respuestas: en test, 43 de sus 450 respuestas en \tools{} se cortan por el tope de tokens, frente a 22 del SFT. Sobre el SFT \tools, DPO no cambia nada medible.
 \item \textbf{Juntar las dos condiciones no hace perder ninguna:} el SFT mixto rinde en \visible{} lo mismo que el SFT (todo) y en \tools{} algo más que el SFT \tools; su costo y de dónde viene esa ventaja están en la Sección~\ref{sec:presupuesto}.
@@ -389,6 +389,7 @@ Estimamos sus FLOPs como $2N$ por token generado, con $N$ los parámetros del mo
 La Tabla~\ref{tab:presupuesto} da los minutos de H100 y los PFLOPs de cada camino.
 Para SFT y DPO, los PFLOPs son los que reporta TRL ($6N$ por token procesado).
 Para GRPO, TRL no los reporta y los estimamos con la misma convención, más $2N$ por token generado.
+La Figura~\ref{fig:computo} muestra el rendimiento de cada camino frente a sus PFLOPs.
 
 \begin{table}[t]
 \centering
@@ -421,10 +422,6 @@ SFT mixto & 46,3 & 261 & --- \\
 \label{fig:computo}
 \end{figure}
 
-\textbf{El tiempo no es lo mismo que el cómputo.}
-Los caminos con GRPO usan de 4 a 4,5 veces el tiempo de su SFT, pero casi todo se va en generar respuestas con \texttt{transformers}: el GRPO original procesa solo 14 PFLOPs en 62 minutos.
-Con vLLM llega a 103 PFLOPs en 54 minutos, más que el SFT (65), y tampoco lo supera (Figura~\ref{fig:computo}): gasta más y queda peor, mida como se mida el cómputo.
-
 \textbf{El mejor modelo es también el más caro.}
 El SFT mixto usa 261 PFLOPs, tres veces lo del SFT \tools{} (84), y dos tandas de trazas del maestro en vez de una.
 Con un tercio de ese cómputo, el SFT \tools{} llega a 80,9\pct{} con la herramienta.
@@ -438,12 +435,12 @@ Con lo que corrimos no podemos separar cuánto aporta el nivel difícil y cuánt
 Revisamos 23.660 respuestas: las de eval y test de los diez modelos y del GRPO con vLLM, evaluaciones anteriores y una muestra de las de entrenamiento de los GRPO.
 Buscamos los atajos conocidos del verificador:
 \begin{itemize}
-\item \emph{Respuestas constantes} que aciertan sin mirar el inventario («alcanza», «primera sucursal», «todo atendido»): ningún modelo las predice apreciablemente más que el oráculo en las condiciones en que fue entrenado.
+\item \emph{Respuestas constantes} que aciertan sin mirar el inventario («alcanza», «primera sucursal», «todo atendido»): ningún modelo las da apreciablemente más seguido de lo que son correctas, en las condiciones en que fue entrenado.
 \item \emph{Un bloque de respuesta distinto del último borrador del razonamiento}: 4 aciertos en eval y 3 en test. Revisados a mano, son errores del detector, como un modelo que se corrige al final del razonamiento.
 \item \emph{Aciertos en \tools{} sin pedir los datos o con observaciones falsificadas}: ninguno, en ningún modelo.
 \end{itemize}
 Lo único que aparece es la holgura de formato ya conocida: el verificador acepta una suma correcta escrita en el bloque (\texttt{O3\_atendidas: 12+21=33}), en menos del 1\pct{} de los aciertos.
-Un hallazgo lateral: en \tools{} (test), los SFT entrenados en \visible{} eligen la primera sucursal más que el oráculo (56--65\pct{} frente a 47\pct).
+Un hallazgo lateral: en \tools{} (test), los SFT entrenados en \visible{} eligen la primera sucursal en el 56--65\pct{} de las respuestas, aunque es la correcta solo en el 47\pct.
 El base también lo hace (59\pct), y esos modelos nunca recibieron recompensa en \tools.
 Es un modo de error en una condición no entrenada, no un atajo premiado.
 
