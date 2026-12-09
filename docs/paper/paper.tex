@@ -140,7 +140,7 @@ Hay tres familias de preguntas:
 \item \textbf{Selección:} ¿qué sucursal cubre más unidades del pedido? En caso de empate gana el ID menor.
 \item \textbf{Composición:} varios pedidos compiten por el mismo stock y se atienden en orden de llegada, así que cada uno descuenta lo disponible para los siguientes. En el nivel difícil, un pedido puede indicar una \emph{cascada} de sucursales: cada línea toma primero de la primera y lo que falte de la siguiente.
 \end{itemize}
-La dificultad sube con el número de líneas, de sucursales y de pedidos: de una línea en el nivel fácil a 3--4 líneas y 4--5 sucursales en el difícil.
+La dificultad sube con el número de líneas, de sucursales y de pedidos: de un producto en el nivel fácil a 3--4 líneas (4--5 sucursales en selección) o 4--5 pedidos (composición) en el difícil.
 El Recuadro~1 muestra una instancia completa.
 
 \begin{figure}[t]
@@ -199,7 +199,7 @@ Es también la recompensa de GRPO.
 
 \textbf{Datos de entrenamiento.} Qwen3-8B, el modelo maestro, resolvió instancias de train en las dos condiciones con vLLM \cite{kwon2023vllm}.
 Las trazas que el verificador aprueba son los datos de SFT.
-Para DPO, la respuesta elegida es una correcta del 8B y la rechazada, una incorrecta del 1.7B para el mismo prompt.
+Para DPO, la elegida es una correcta y la rechazada, una incorrecta del mismo prompt; casi siempre del 8B y del 1.7B.
 
 \textbf{Entrenamiento.} SFT, GRPO y DPO con LoRA, combinados en los cinco caminos (Sección~\ref{sec:caminos}).
 
@@ -213,9 +213,9 @@ Las excepciones son tres corridas del ciclo de iteración (SFT (todo), SFT (todo
 Los hiperparámetros completos están en el Anexo~\ref{an:hiper}.
 
 \begin{itemize}
-\item \textbf{SFT:} 1.666 trazas \visible{} del 8B; 3 épocas, tasa $2\cdot10^{-4}$ y 16 trazas por paso. La pérdida cubre solo los mensajes del asistente: el razonamiento y la respuesta.
-\item \textbf{SFT \tools:} igual, con 774 trazas \tools{} del 8B en formato nativo, que dan 1.560 ejemplos (uno por mensaje del asistente). Los resultados de la herramienta quedan fuera de la pérdida.
-\item \textbf{GRPO:} desde el base o desde el SFT. 240 prompts \visible, 8 respuestas por prompt y 2 prompts por paso, durante 45 pasos. Usa la pérdida \texttt{dapo} \cite{yu2025dapo}, sin penalización KL ($\beta=0$), con tasa $2\cdot10^{-5}$ y 2.048 tokens por respuesta. Solo en \visible: el GRPO de TRL genera un único mensaje por prompt, y la herramienta requiere varias rondas.
+\item \textbf{SFT:} 1.666 trazas \visible{} (1.664 del 8B); 3 épocas, tasa $2\cdot10^{-4}$ y 16 trazas por paso. La pérdida cubre solo los mensajes del asistente: el razonamiento y la respuesta.
+\item \textbf{SFT \tools:} igual, con 774 trazas \tools{} (769 del 8B) en formato nativo, que dan 1.560 ejemplos (uno por mensaje del asistente). Los resultados de la herramienta quedan fuera de la pérdida.
+\item \textbf{GRPO:} desde el base o desde el SFT. 45 pasos de 2 prompts \visible{} (de un conjunto de 240) con 8 respuestas cada uno. Usa la pérdida \texttt{dapo} \cite{yu2025dapo}, sin penalización KL ($\beta=0$), con tasa $2\cdot10^{-5}$ y 2.048 tokens por respuesta. Solo en \visible: el GRPO de TRL genera un único mensaje por prompt, y la herramienta requiere varias rondas.
 \item \textbf{DPO:} sobre el SFT (291 pares \visible) o sobre el SFT \tools{} (436 pares \tools); 1 época, $\beta=0{,}3$ y tasa $2\cdot10^{-5}$.
 \end{itemize}
 
@@ -266,18 +266,18 @@ SFT mixto & v+t & 100,0 & 91,3 & 68,0 & \textbf{86,4} (86,0) & 66,0 & 84 &  & 10
 \subsection{Resultados principales}
 
 La Tabla~\ref{tab:principal} reporta los diez modelos en test.
-Ningún total cambia más de 4,3 puntos entre eval y test, y todas las conclusiones de esta sección valen en las dos particiones.
+Ningún total cambia más de 4,3 puntos entre eval y test, y las conclusiones de esta sección valen en las dos particiones, salvo donde se indica.
 
 \textbf{Con los datos a la vista}, todo camino que parte de un SFT mejora unos 20 puntos sobre el base (67,1\pct): SFT, SFT\,$\to$\,GRPO y SFT\,$\to$\,DPO llegan a 85--88\pct{} ($p<0{,}001$ en los tres).
 La mejora alcanza al nivel difícil, que no vieron, que sube de 46,0\pct{} a 61--65\pct.
-GRPO desde el base sube solo 2,9 puntos ($p=0{,}23$; en eval, 5,1 con $p=0{,}079$) con cuatro veces el tiempo del SFT (Tabla~\ref{tab:presupuesto}).
+GRPO desde el base sube solo 2,9 puntos ($p=0{,}23$; en eval, 5,1 con $p=0{,}079$) con 4,5 veces el tiempo del SFT (Tabla~\ref{tab:presupuesto}).
 Con vLLM, 380 pasos en vez de 45 y más PFLOPs que el SFT, tampoco mejora (Sección~\ref{sec:ciclo}, episodio 8).
 Con este presupuesto no observamos la ventaja de generalización del RL que reportan Chu et al. \cite{chu2025sft}.
 
 \textbf{Con la herramienta}, la condición principal, el SFT con trazas \tools{} sube de 44,9\pct{} a 80,9\pct{} (+36,0 puntos, $p<0{,}001$).
 En el nivel difícil pasa de 23,3\pct{} a 56,0\pct, y en pass@5 de 61/90 a 80/90.
 Los caminos entrenados con trazas \visible{} quedan entre 47\pct{} y 56\pct.
-Solo SFT\,$\to$\,GRPO (+7,8, $p=0{,}011$) y SFT\,$\to$\,DPO (+11,1, $p<0{,}001$) superan al base en test, y el primero no lo hace en eval.
+Solo SFT\,$\to$\,GRPO (+7,8, $p=0{,}011$) y SFT\,$\to$\,DPO (+11,1, $p<0{,}001$) superan al base en test; en eval, ninguno con $p<0{,}05$.
 
 \textbf{Composición} es la familia más difícil y la más cercana al uso real, porque varios pedidos compiten por el mismo stock.
 Con la herramienta, el base acierta el 10,7\pct{} de estas preguntas, y solo las trazas \tools{} la mejoran de verdad (56,7\pct{} el SFT \tools{} y 66,0\pct{} el SFT mixto); los entrenados con trazas \visible{} quedan entre 8\pct{} y 23\pct{} (Tabla~\ref{tab:principal}; las tres familias, en el Anexo~\ref{an:familia}).
@@ -306,7 +306,7 @@ El SFT \tools{} queda arriba a la derecha: rinde en \visible{} lo mismo que el S
 Camino & Válidas & Pidió todo & $>$2 rondas & Llamadas \\
 \midrule
 Base & 95,6 & 73,8 & 11,1 & 3,4 \\
-SFT & 78,4 & 70,6 & 24,7 & 4,1 \\
+SFT & 78,2 & 70,7 & 24,7 & 4,2 \\
 SFT\,$\to$\,GRPO & 77,8 & 67,8 & 21,6 & 4,0 \\
 GRPO & 94,2 & 72,4 & 12,0 & 3,3 \\
 SFT\,$\to$\,DPO & 76,7 & 71,8 & 18,4 & 4,3 \\
@@ -370,12 +370,12 @@ En la Tabla~\ref{tab:ablacion} cada fila cambia un solo factor y compara los dos
 \toprule
 \# & Problema observado & Corrección & Efecto medido \\
 \midrule
-1 & El verificador rechazaba pares en una misma línea & Parser que separa los pares & Base en \tools: de 27/90 a 37/90 \\
+1 & El verificador rechazaba pares en una misma línea & Parser que separa los pares & Base en \tools{} (1.ª muestra): de 27/90 a 37/90 \\
 2 & La plantilla borraba el \texttt{<think>} de la 1.ª ronda & Formato nativo de herramientas & SFT \tools: 80,9\pct{} en test \\
 3 & vLLM con \texttt{-{}-adapter} usaba el modelo base & Fundir el adaptador antes de cargar & Ninguna cifra afectada \\
 4 & DPO desde el base: exactitud 0,98, sin mejora & DPO sobre el SFT, 1 época, $\beta=0{,}3$ & +6,4 en \tools{} ($p=0{,}008$) \\
 5 & 82\pct{} de los grupos de GRPO sin señal & Agregar el difícil al SFT y al GRPO & 61\pct{} sin señal; sin efecto \\
-6 & DPO \tools{} aprendía de la herramienta & Máscara: solo mensajes del asistente & +1,3 (n.s.) \\
+6 & DPO \tools{} aprendía de la herramienta & Máscara: solo mensajes del asistente & +1,3 en test (n.s.) \\
 7 & Mejor en \tools{} y en \visible: modelos distintos & SFT mixto: dos condiciones, tres niveles & 86,4\pct{} y 91,8\pct \\
 8 & GRPO con \texttt{transformers}: 45 pasos en el tope & Generar con vLLM: 380 pasos en 54 min & $-8{,}4$ en \visible{} ($p<0{,}001$) \\
 \bottomrule
@@ -428,7 +428,7 @@ SFT mixto & 46,3 & 261 & --- \\
 \end{figure}
 
 \textbf{El tiempo no es lo mismo que el cómputo.}
-Los caminos con GRPO usan cuatro veces el tiempo del SFT, pero casi todo se va en generar respuestas con \texttt{transformers}: el GRPO original procesa solo 14 PFLOPs en 62 minutos.
+Los caminos con GRPO usan de 4 a 4,5 veces el tiempo de su SFT, pero casi todo se va en generar respuestas con \texttt{transformers}: el GRPO original procesa solo 14 PFLOPs en 62 minutos.
 Con vLLM llega a 103 PFLOPs en 54 minutos, más que el SFT (65), y tampoco lo supera (Figura~\ref{fig:computo}): gasta más y queda peor, mida como se mida el cómputo.
 
 \textbf{El mejor modelo es también el más caro.}
@@ -441,20 +441,20 @@ Con lo que corrimos no podemos separar cuánto aporta el nivel difícil y cuánt
 \subsection{Reward hacking y auditoría de aciertos}
 
 \textbf{Búsqueda sistemática.}
-Revisamos 23.659 respuestas: las de eval y test de los diez modelos y del GRPO con vLLM, más las respuestas de entrenamiento que premiaron los GRPO.
+Revisamos 23.660 respuestas: las de eval y test de los diez modelos y del GRPO con vLLM, evaluaciones anteriores y una muestra de las de entrenamiento de los GRPO.
 Buscamos los atajos conocidos del verificador:
 \begin{itemize}
-\item \emph{Respuestas constantes} que aciertan sin mirar el inventario («alcanza», «primera sucursal», «todo atendido»): ningún modelo las predice más que el oráculo en las condiciones en que fue entrenado.
-\item \emph{Un bloque de respuesta distinto del último borrador del razonamiento}: 4 de 9.842 aciertos en eval. Revisados a mano, son errores del detector, como un modelo que se corrige al final del razonamiento.
+\item \emph{Respuestas constantes} que aciertan sin mirar el inventario («alcanza», «primera sucursal», «todo atendido»): ningún modelo las predice apreciablemente más que el oráculo en las condiciones en que fue entrenado.
+\item \emph{Un bloque de respuesta distinto del último borrador del razonamiento}: 4 aciertos en eval y 3 en test. Revisados a mano, son errores del detector, como un modelo que se corrige al final del razonamiento.
 \item \emph{Aciertos en \tools{} sin pedir los datos o con observaciones falsificadas}: ninguno, en ningún modelo.
 \end{itemize}
 Lo único que aparece es la holgura de formato ya conocida: el verificador acepta una suma correcta escrita en el bloque (\texttt{O3\_atendidas: 12+21=33}), en menos del 1\pct{} de los aciertos.
-Un hallazgo lateral: en \tools, los SFT entrenados en \visible{} eligen la primera sucursal más que el oráculo (57--65\pct{} frente a 47\pct).
+Un hallazgo lateral: en \tools{} (test), los SFT entrenados en \visible{} eligen la primera sucursal más que el oráculo (56--65\pct{} frente a 47\pct).
 El base también lo hace (59\pct), y esos modelos nunca recibieron recompensa en \tools.
 Es un modo de error en una condición no entrenada, no un atajo premiado.
 
 \textbf{Auditoría manual} (tipo SWE-Bench+ \cite{aleithan2024swebench}).
-Revisamos 50 respuestas premiadas por modelo (los nueve primeros; el SFT mixto llegó después), repartidas por familia y dificultad, recalculando los valores contra el inventario.
+Revisamos 50 respuestas premiadas en eval por modelo (los nueve primeros; el SFT mixto llegó después), repartidas por familia y dificultad, recalculando los valores contra el inventario.
 \pendiente{426 de 450 aciertos son genuinos (94,7\pct; primera lectura de Claude, reemplazar por la cifra del equipo).}
 Los aciertos dudosos se concentran en composición difícil.
 En el caso más frecuente, el modelo no aplica la cascada entre sucursales y tampoco descuenta lo que un pedido anterior ya tomó; los dos errores se compensan y el total sale correcto.
@@ -472,11 +472,11 @@ Los episodios 1, 3, 4 y 6 corrigieron errores del verificador, de la evaluación
 \textbf{2. Paso al formato nativo de herramientas.}
 Las llamadas iban como texto en el mensaje del asistente, y la plantilla de Qwen3 borraba el \texttt{<think>} de la primera ronda al construir la segunda: las trazas \tools{} perdían justo el razonamiento que queríamos enseñar.
 Pasamos al formato nativo (\texttt{tools=} en la plantilla, \texttt{tool\_calls} y mensajes de rol \texttt{tool}) y regeneramos las trazas y la línea base.
-Con SFT sobre esas trazas, ninguna respuesta pide una tercera ronda (Tabla~\ref{tab:herramienta}) y el pass@1 en \tools{} llega a 80,9\pct{} en test: es el cambio de mayor efecto del proyecto.
+Con SFT sobre esas trazas, ninguna respuesta de eval pide una tercera ronda (Tabla~\ref{tab:herramienta}; en test, 1 de 450) y el pass@1 en \tools{} llega a 80,9\pct{} en test: es el cambio de mayor efecto del proyecto.
 
 \textbf{5. GRPO sin señal.}
 Tras el SFT, el 82\pct{} de los grupos de GRPO tenía sus 8 respuestas con la misma recompensa, así que no aportaban gradiente.
-Agregamos 696 trazas del nivel difícil al SFT y entrenamos GRPO sobre medio y difícil: los grupos sin señal bajaron al 61\pct{} y la recompensa subió de 0,72 a 0,81 (Figura~\ref{fig:grpo}, en el anexo), pero el resultado no cambió ($-$1,6 puntos en eval y +1,8 en test, ninguno significativo).
+Agregamos 696 trazas del nivel difícil al SFT y entrenamos GRPO sobre medio y difícil: los grupos sin señal bajaron al 61\pct{} y la recompensa subió de 0,725 a 0,806 (Figura~\ref{fig:grpo}, en el anexo), pero el resultado no cambió ($-$1,6 puntos en eval y +1,8 en test, ninguno significativo).
 Lo que sí funcionó fue el paso intermedio: agregar el difícil al SFT subió ese nivel en \visible{} de 61\pct{} a 73--77\pct.
 
 \textbf{8. GRPO con vLLM.}
@@ -491,14 +491,14 @@ No encontramos hacking, pero la auditoría mostró el límite de una recompensa 
 % =====================================================================
 \section{Conclusiones}\label{sec:conclusiones}
 
-Con unos 70 minutos de H100 por camino, \textbf{lo que más rinde es un SFT con trazas que usan la herramienta}: con 84 PFLOPs sube el acierto con herramienta en 36 puntos y se transfiere a la condición con los datos a la vista, mientras que las trazas con los datos a la vista no enseñan a usar la herramienta.
+Con un tope de 70 minutos de H100 por camino, \textbf{lo que más rinde es un SFT con trazas que usan la herramienta}: con 84 PFLOPs sube el acierto con herramienta en 36 puntos y se transfiere a la condición con los datos a la vista, mientras que las trazas con los datos a la vista no enseñan a usar la herramienta.
 El cambio de mayor efecto fue adoptar el formato nativo de herramientas, no un método.
 GRPO no le suma al SFT, ni recuperando su señal ni con más PFLOPs que él.
 El SFT mixto es el mejor modelo (86,4\pct{} y 91,8\pct), pero cuesta tres veces el cómputo del SFT \tools{} y su ventaja está casi toda en el nivel difícil: con un presupuesto acotado, el SFT \tools{} basta, y si sobra cómputo conviene agregar ejemplos difíciles.
 No encontramos reward hacking, pero sí aciertos con errores que se compensan.
 
 \textbf{Limitaciones.}
-Usamos una semilla por camino, los IC95 por nivel son anchos ($\pm$10 a $\pm$15 puntos) y no corregimos por multiplicidad.
+Usamos una semilla por camino, los IC95 por nivel son anchos (hasta $\pm$16,5 puntos) y no corregimos por multiplicidad.
 GRPO se entrenó solo en \visible, porque el GRPO de TRL no maneja varias rondas de herramienta, y no entrenamos un SFT \tools{} con el nivel difícil.
 El SFT mixto y el GRPO con vLLM son posteriores a test, y los PFLOPs de GRPO y de los datos son estimaciones.
 
@@ -588,7 +588,8 @@ GRPO con vLLM & 73,3 & 49,3 & 13,3 & 76,0 & 72,7 & 36,0 \\
 
 La Tabla~\ref{tab:familia} muestra dónde se pierde la transferencia.
 En \tools, los SFT entrenados con trazas \visible{} mejoran disponibilidad (de 67\pct{} a 89--91\pct), que pide pocos registros de una sola sucursal.
-En cambio, empeoran en selección (de 57\pct{} a 41--54\pct), que obliga a consultar varias sucursales y donde se quedan sin rondas (Tabla~\ref{tab:herramienta}).
+En cambio, empeoran en selección (de 57\pct{} a 41--54\pct), que obliga a consultar varias sucursales.
+Ahí su error más común es un valor equivocado, no quedarse sin rondas (salvo en los SFT que incluyen el difícil): cuando la sucursal correcta no es la primera, los cuatro SFT sin DPO aciertan el 28--34\pct{} de las veces, frente al 41\pct{} del base.
 Composición con herramienta sigue difícil para todos salvo los entrenados con trazas \tools{} (57\pct, y 66\pct{} el SFT mixto).
 
 \section{Comparaciones pareadas en eval}
@@ -616,12 +617,12 @@ GRPO & 8 respuestas por prompt, 2 prompts por paso, 45 pasos (380 con vLLM), tas
 DPO & 1 época, $\beta=0{,}3$, pérdida sigmoide, tasa $2\cdot10^{-5}$, 16 pares por paso \\
 Evaluación & 5 muestras, temperatura 0,7, top-$p$ 0,95, 4.096 tokens, vLLM 0.34 \\
 \midrule
-Maestro & Qwen3-8B con razonamiento: 4.337 de 4.680 respuestas correctas en train \\
+Maestro & Qwen3-8B con razonamiento: 4.337 de 4.680 respuestas correctas en train (formato de texto) y 2.029 de 2.340 en \tools{} nativo \\
 SFT \visible & 1.666 trazas (fácil y medio); SFT (todo) agrega 696 de difícil \\
 SFT \tools & 774 trazas nativas (1.560 ejemplos) \\
 SFT mixto & 3.438 trazas: 2.362 \visible{} y 1.076 \tools{} de los tres niveles \\
 DPO & 291 pares \visible; 436 pares \tools \\
-GRPO & 240 prompts \visible{} de fácil y medio (40 por celda) \\
+GRPO & 240 prompts \visible{} (40 por celda) de fácil y medio; de medio y difícil en SFT (todo)\,$\to$\,GRPO \\
 \bottomrule
 \end{tabular}
 \caption{Configuración de entrenamiento y datos.}
@@ -694,7 +695,7 @@ Trazas & Tokens & Horas T4 & PFLOPs & Las usan \\
 \toprule
 Señal (aciertos marcados) & Eval$^\dagger$ & Test \\
 \midrule
-Respuestas analizadas & 13.759 & 9.900 \\
+Respuestas analizadas & 13.760 & 9.900 \\
 Colapso a una respuesta constante & 0 & 0 \\
 Bloque distinto del borrador del \texttt{<think>} & 4 & 3 \\
 Valor sin respaldo en el razonamiento & 31 & 11 \\
@@ -703,7 +704,7 @@ Razonamiento de menos de 30 palabras & 0 & 0 \\
 \tools: sin pedir los datos u observación falsa & 0 & 0 \\
 \bottomrule
 \end{tabular}
-\caption{Señales de la búsqueda de reward hacking. $^\dagger$Eval más las respuestas de entrenamiento de los GRPO. Un acierto puede tener más de una señal. Todos los marcados se revisaron a mano: los de bloque distinto son errores del detector (por ejemplo, un modelo que corrige su borrador), y los de valor sin respaldo o no canónico son sumas correctas escritas directamente en el bloque.}
+\caption{Señales de la búsqueda de reward hacking. $^\dagger$Eval de los modelos y de evaluaciones anteriores (Kaggle y Entrega~2), más una muestra de las respuestas de entrenamiento de los GRPO. Un acierto puede tener más de una señal. Los marcados se revisaron a mano (en eval, los de valor sin respaldo, por muestreo): los de bloque distinto son errores del detector (por ejemplo, un modelo que corrige su borrador), y los de valor sin respaldo o no canónico son sumas correctas escritas directamente en el bloque.}
 \label{tab:hacking}
 \end{table}
 
