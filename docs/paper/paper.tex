@@ -499,12 +499,12 @@ No encontramos reward hacking, pero sí aciertos con errores que se compensan.
 
 \textbf{Limitaciones.}
 Usamos una semilla por camino, los IC95 por nivel son anchos ($\pm$10 a $\pm$15 puntos) y no corregimos por multiplicidad.
-GRPO se entrenó solo en \visible, porque el GRPO de TRL no maneja varias rondas de herramienta, y no entrenamos un SFT \tools{} con el difícil, que separaría el aporte de ese nivel del cómputo extra del SFT mixto.
+GRPO se entrenó solo en \visible, porque el GRPO de TRL no maneja varias rondas de herramienta, y no entrenamos un SFT \tools{} con el nivel difícil.
 El SFT mixto y el GRPO con vLLM son posteriores a test, y los PFLOPs de GRPO y de los datos son estimaciones.
 
 \textbf{Trabajo futuro.}
-Entrenar GRPO con varias rondas de herramienta, donde el RL podría aportar, y con una recompensa por campo que detecte errores que se compensan.
-Partir del SFT mixto y medirlo con un nivel más difícil que los vistos.
+Entrenar un SFT \tools{} con los tres niveles, que usa una sola tanda de trazas y menos cómputo que el SFT mixto, para separar el aporte del nivel difícil.
+Entrenar GRPO con varias rondas de herramienta y una recompensa por campo que detecte errores que se compensan.
 
 \small{
 \bibliographystyle{plain}
