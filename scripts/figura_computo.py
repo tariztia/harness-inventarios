@@ -62,17 +62,19 @@ def pflops(folder: str) -> float:
     return (6 * N * procesados + 2 * N * generados) / 1e15
 
 
-# Posición de cada etiqueta en puntos de desplazamiento (dx, dy) y alineación, por condición.
+# Posición de cada etiqueta en coordenadas de datos (x en PFLOPs, y en %); una línea fina la une al punto.
 ETIQUETAS = {
-    "tools": {"SFT": (-6, -2, "right"), "SFT → GRPO": (-6, -3, "right"), "GRPO": (6, 6, "left"),
-              "GRPO con vLLM": (0, -11, "center"), "SFT → DPO": (-6, 3, "right"),
-              "SFT (todo)": (-2, 9, "left"), "SFT (todo) → GRPO": (7, 0, "left"),
-              "SFT tools": (-6, 6, "right"), "SFT tools → DPO": (6, -8, "left"), "SFT mixto": (0, 8, "center")},
-    "visible": {"SFT": (-6, -4, "right"), "SFT → GRPO": (-6, 6, "right"), "GRPO": (6, 0, "left"),
-                "GRPO con vLLM": (6, -6, "left"), "SFT → DPO": (2, 8, "right"),
-                "SFT (todo)": (6, -6, "left"), "SFT (todo) → GRPO": (-6, 6, "right"),
-                "SFT tools": (-4, -10, "center"), "SFT tools → DPO": (6, -8, "left"), "SFT mixto": (0, 8, "center")},
+    "tools": {"GRPO": (13, 55, "left"), "SFT": (24, 47.5, "left"), "SFT → GRPO": (24, 52.5, "left"),
+              "SFT → DPO": (24, 57.5, "left"), "GRPO con vLLM": (60, 41.5, "left"),
+              "SFT (todo)": (150, 54, "left"), "SFT (todo) → GRPO": (150, 50.5, "left"),
+              "SFT tools": (30, 78, "left"), "SFT tools → DPO": (40, 84, "left"), "SFT mixto": (200, 80, "left")},
+    "visible": {"GRPO": (16, 74.5, "left"), "SFT": (22, 81, "left"), "SFT → GRPO": (22, 85, "left"),
+                "SFT → DPO": (22, 89, "left"), "SFT tools": (72, 78, "left"),
+                "SFT tools → DPO": (140, 84.2, "left"), "SFT (todo)": (40, 93.5, "left"),
+                "SFT (todo) → GRPO": (60, 96.5, "left"), "SFT mixto": (210, 87.5, "left"),
+                "GRPO con vLLM": (125, 61.6, "left")},
 }
+YLIM = {"tools": (38, 92), "visible": (56, 99)}
 
 
 def main() -> int:
@@ -80,7 +82,7 @@ def main() -> int:
     for et, _, pf, t, v in puntos:
         print(f"{et:22s} {pf:6.1f} PFLOPs  tools {t:5.1f}  visible {v:5.1f}")
 
-    fig, axes = plt.subplots(1, 2, figsize=(9.5, 3.9), sharey=True, facecolor=SURFACE)
+    fig, axes = plt.subplots(2, 1, figsize=(3.45, 5.3), sharex=True, facecolor=SURFACE)
     for ax, cond, titulo in zip(axes, ("tools", "visible"),
                                 ("Con herramienta (tools)", "Con datos a la vista (visible)")):
         ax.set_facecolor(SURFACE)
@@ -88,31 +90,36 @@ def main() -> int:
             ax.spines[side].set_visible(False)
         for side in ("left", "bottom"):
             ax.spines[side].set_color(MUTED)
-        ax.tick_params(colors=MUTED, labelsize=8.5, length=3)
-        ax.grid(color=GRID, linewidth=0.8)
+            ax.spines[side].set_linewidth(0.7)
+        ax.tick_params(colors=MUTED, labelsize=6.5, length=2.5)
+        ax.grid(color=GRID, linewidth=0.6)
         ax.set_axisbelow(True)
         ax.set_xscale("log")
-        ax.axhline(BASE[cond], color=NEUTRAL, linestyle="--", linewidth=1)
-        ax.text(390, BASE[cond] - 1,  f"Base ({BASE[cond]:.1f})".replace(".", ","), color=MUTED, fontsize=7.5, ha="right", va="top")
+        ax.axhline(BASE[cond], color=NEUTRAL, linestyle="--", linewidth=0.8)
+        ax.text(390, BASE[cond] - 0.8, f"Base ({BASE[cond]:.1f})".replace(".", ","), color=MUTED,
+                fontsize=6, ha="right", va="top")
         for et, g, pf, t, v in puntos:
             y = t if cond == "tools" else v
-            ax.scatter([pf], [y], s=40, color=GRUPOS[g][0], edgecolor=SURFACE, linewidth=1.2, zorder=3)
-            dx, dy, ha = ETIQUETAS[cond][et]
-            ax.annotate(et, (pf, y), xytext=(dx, dy), textcoords="offset points", ha=ha, va="center",
-                        fontsize=7, color=INK)
+            ax.scatter([pf], [y], s=18, color=GRUPOS[g][0], edgecolor=SURFACE, linewidth=0.8, zorder=3)
+            tx, ty, ha = ETIQUETAS[cond][et]
+            ax.annotate(et, (pf, y), xytext=(tx, ty), ha=ha, va="center", fontsize=6, color=INK, zorder=4,
+                        arrowprops={"arrowstyle": "-", "color": MUTED, "linewidth": 0.45,
+                                    "shrinkA": 0, "shrinkB": 2.5})
         ax.set_xlim(10, 400)
         ax.set_xticks([10, 30, 100, 300], ["10", "30", "100", "300"])
-        ax.set_ylim(40, 97)
-        ax.set_title(titulo, color=INK, fontsize=10.5, loc="left")
-        ax.set_xlabel("PFLOPs de entrenamiento (escala log)", color=INK, fontsize=9)
-    axes[0].set_ylabel("pass@1 insesgado en test (%)", color=INK, fontsize=9)
-    handles = [Line2D([], [], color=c, marker="o", linestyle="", markersize=6, label=l) for c, l in GRUPOS.values()]
-    fig.legend(handles=handles, loc="lower center", ncol=3, frameon=False, fontsize=8.5, labelcolor=INK,
-               bbox_to_anchor=(0.5, -0.03))
-    fig.tight_layout(rect=(0, 0.06, 1, 1))
+        ax.set_ylim(*YLIM[cond])
+        ax.set_title(titulo, color=INK, fontsize=7.5, loc="left", pad=3)
+        ax.set_ylabel("pass@1 en test (%)", color=INK, fontsize=6.8)
+    axes[1].set_xlabel("PFLOPs de entrenamiento (escala log)", color=INK, fontsize=6.8)
+    etiquetas = {"visible": "Trazas visible", "tools": "Trazas tools", "ambas": "Ambas"}
+    handles = [Line2D([], [], color=c, marker="o", linestyle="", markersize=4, label=etiquetas[k])
+               for k, (c, _) in GRUPOS.items()]
+    fig.legend(handles=handles, loc="lower center", ncol=3, frameon=False, fontsize=6.5, labelcolor=INK,
+               bbox_to_anchor=(0.55, -0.005), handletextpad=0.2, columnspacing=1.2)
+    fig.tight_layout(rect=(0, 0.035, 1, 1), h_pad=0.8)
     OUT.mkdir(parents=True, exist_ok=True)
     for ext in ("pdf", "png"):
-        fig.savefig(OUT / f"fig_computo.{ext}", dpi=200, facecolor=SURFACE, bbox_inches="tight")
+        fig.savefig(OUT / f"fig_computo.{ext}", dpi=300, facecolor=SURFACE, bbox_inches="tight")
     return 0
 
 
