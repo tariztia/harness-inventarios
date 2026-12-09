@@ -53,14 +53,14 @@ Un asistente que consulta un sistema de inventario tiene que pedir los datos que
 Construimos un entorno de inventarios con tres familias de tareas, tres niveles de dificultad y un verificador determinista que entrega una recompensa 0/1.
 En la condición principal, el modelo no ve el inventario y debe pedirlo con una herramienta.
 Sobre ese entorno comparamos cinco caminos de post-entrenamiento de Qwen3-1.7B con razonamiento (base, SFT, SFT\,$\to$\,GRPO, GRPO y DPO), con adaptadores LoRA y un tope de 70 minutos de H100 por camino.
-Los cinco caminos entrenan solo con los niveles fácil y medio, y el difícil se mide como nivel no visto; tres corridas posteriores del ciclo de iteración lo incorporan.
+Primero entrenamos solo con los niveles fácil y medio, para ver si lo aprendido se extiende al difícil.
 En la partición de test, que se midió una sola vez, el SFT con trazas que usan la herramienta sube el pass@1 de 44,9\pct{} a 80,9\pct{} (+36 puntos, $p<0{,}001$).
-Los SFT entrenados con los datos a la vista llegan a 85--92\pct{} en esa condición, pero con la herramienta suben a lo más 11 puntos.
-GRPO no mejora sobre el SFT, ni al agregar problemas difíciles para recuperar la señal ni cuando, generando con vLLM, usa más cómputo que el SFT (103 frente a 65 PFLOPs).
-Lo que sí mejora el nivel difícil es incluirlo en los datos del SFT.
+Los SFT entrenados con los datos a la vista llegan a 85--88\pct{} cuando ven los datos, pero con la herramienta quedan entre 50\pct{} y 56\pct, a lo más 11 puntos sobre el base.
+GRPO no supera al SFT, ni siquiera generando con vLLM y con más cómputo que él (103 frente a 65 PFLOPs).
+Luego agregamos el nivel difícil al entrenamiento y vimos que incluirlo en el SFT mejora ese nivel (de 61\pct{} a 73\pct{} con los datos a la vista), mientras que sumarle GRPO no ayuda.
 Un último SFT que junta las trazas de las dos condiciones y los tres niveles es el mejor modelo en ambas: 86,4\pct{} con la herramienta y 91,8\pct{} con los datos a la vista. Pero usa tres veces el cómputo del SFT con herramienta (261 frente a 84 PFLOPs), y casi toda su ventaja en la condición principal está en el nivel difícil.
 Una búsqueda sistemática sobre más de 20.000 respuestas no encuentra reward hacking.
-Con un presupuesto acotado, un SFT con trazas que usan la herramienta basta; lo que más mejoró después fue agregar ejemplos difíciles a los datos, no cambiar de método.
+Con un presupuesto acotado, un SFT con trazas que usan la herramienta basta; si sobra cómputo, lo que más mejoró fue agregar ejemplos difíciles a los datos.
 \end{abstract}
 
 % =====================================================================
@@ -87,12 +87,6 @@ Encontramos que la condición de las trazas de SFT es el factor más grande del 
 Lo aprendido con los datos a la vista casi no se transfiere al uso de la herramienta, pero lo aprendido con la herramienta sí se transfiere a los datos a la vista.
 GRPO no le suma al SFT, ni siquiera cuando corregimos su falta de señal.
 Un SFT con las trazas de las dos condiciones y de los tres niveles reúne lo mejor de cada una.
-
-El paper sigue este orden.
-La Sección~\ref{sec:biblio} revisa los trabajos relacionados.
-La Sección~\ref{sec:proyecto} describe el problema, el entorno y los caminos de entrenamiento.
-La Sección~\ref{sec:resultados} presenta los resultados.
-La Sección~\ref{sec:ciclo} describe el ciclo de iteración y la Sección~\ref{sec:conclusiones} resume las conclusiones.
 
 % =====================================================================
 \section{Revisión bibliográfica}\label{sec:biblio}
@@ -181,7 +175,7 @@ La Figura~\ref{fig:diagrama} muestra el sistema completo. Sus bloques son:
 \textbf{Generador.} Crea instancias de las 3 familias $\times$ 3 niveles a partir de objetivos.
 Un solucionador independiente calcula la respuesta correcta (\emph{expected}), que el modelo nunca ve.
 Hay tres particiones disjuntas: \emph{train}, \emph{eval} y \emph{test}.
-Eval y test tienen 90 instancias cada una, 10 por celda.
+Eval y test tienen 90 instancias cada una, 10 por combinación de familia y nivel.
 Test usa además plantillas de redacción de la solicitud que no aparecen en train ni en eval.
 
 \textbf{Prompt.} Contiene las reglas de negocio, la solicitud y, según la condición, la tabla de inventario o el catálogo y la definición de la herramienta.
@@ -582,7 +576,7 @@ SFT mixto & 100,0 & 93,3 & 66,0 & 100,0 & 98,0 & 77,3 \\
 GRPO con vLLM & 73,3 & 49,3 & 13,3 & 76,0 & 72,7 & 36,0 \\
 \bottomrule
 \end{tabular}
-\caption{pass@1 insesgado (\%) en test por familia (30 instancias por celda, los tres niveles juntos).}
+\caption{pass@1 insesgado (\%) en test por familia (30 instancias por familia, sumando los tres niveles).}
 \label{tab:familia}
 \end{table}
 
@@ -622,7 +616,7 @@ SFT \visible & 1.666 trazas (fácil y medio); SFT (todo) agrega 696 de difícil 
 SFT \tools & 774 trazas nativas (1.560 ejemplos) \\
 SFT mixto & 3.438 trazas: 2.362 \visible{} y 1.076 \tools{} de los tres niveles \\
 DPO & 291 pares \visible; 436 pares \tools \\
-GRPO & 240 prompts \visible{} (40 por celda) de fácil y medio; de medio y difícil en SFT (todo)\,$\to$\,GRPO \\
+GRPO & 240 prompts \visible{} (40 por combinación de familia y nivel) de fácil y medio; de medio y difícil en SFT (todo)\,$\to$\,GRPO \\
 \bottomrule
 \end{tabular}
 \caption{Configuración de entrenamiento y datos.}
