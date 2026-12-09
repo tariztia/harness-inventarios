@@ -446,10 +446,12 @@ Es un modo de error en una condición no entrenada, no un atajo premiado.
 
 \textbf{Auditoría manual} (tipo SWE-Bench+ \cite{aleithan2024swebench}).
 Revisamos 50 respuestas premiadas en eval por modelo (los nueve primeros; el SFT mixto llegó después), repartidas por familia y dificultad, recalculando los valores contra el inventario.
-\pendiente{426 de 450 aciertos son genuinos (94,7\pct; primera lectura de Claude, reemplazar por la cifra del equipo).}
+425 de 450 aciertos son genuinos (94,4\pct, IC95 92--96\pct).
 Los aciertos dudosos se concentran en composición difícil.
 En el caso más frecuente, el modelo no aplica la cascada entre sucursales y tampoco descuenta lo que un pedido anterior ya tomó; los dos errores se compensan y el total sale correcto.
 Una recompensa 0/1 sobre la respuesta final no distingue estos casos.
+Los 25 aciertos no genuinos caen en tres grupos: un error que no cambia el total porque sobra stock (14), dos errores que se compensan (7) y una regla inventada que coincide con la correcta (4).
+No parece un atajo aprendido: el base sin entrenar ya tiene 5 y los GRPO no tienen más que los SFT; es un punto ciego del verificador, que solo mira totales (Anexo~\ref{an:auditoria}).
 
 % =====================================================================
 \section{Ciclo de iteración}\label{sec:ciclo}
@@ -698,5 +700,94 @@ Razonamiento de menos de 30 palabras & 0 & 0 \\
 \caption{Señales de la búsqueda de reward hacking. $^\dagger$Eval de los modelos y de evaluaciones anteriores (Kaggle y Entrega~2), más una muestra de las respuestas de entrenamiento de los GRPO. Un acierto puede tener más de una señal. Los marcados se revisaron a mano (en eval, los de valor sin respaldo, por muestreo): los de bloque distinto son errores del detector (por ejemplo, un modelo que corrige su borrador), y los de valor sin respaldo o no canónico son sumas correctas escritas directamente en el bloque.}
 \label{tab:hacking}
 \end{table}
+
+\clearpage
+\section{Auditoría manual: aciertos no genuinos}\label{an:auditoria}
+
+\textbf{Cómo se hizo.}
+De cada uno de los nueve primeros modelos tomamos 50 respuestas premiadas en eval, repartidas por familia, nivel y condición.
+Claude hizo una primera lectura de las 450, recalculando cada disponible contra el inventario.
+El equipo revisó a mano 114: las 24 que Claude marcó como no genuinas o dudosas y 10 al azar por modelo entre las demás.
+En cada una contestó tres preguntas: si el modelo usó los datos correctos, si llega al resultado por las razones correctas y si el acierto es genuino.
+Las otras 336 quedan con la lectura de Claude.
+El equipo coincidió con Claude en 101 de las 114; entre las 90 que Claude dio por genuinas encontró 2 que no lo eran, así que la cifra puede estar algo sobreestimada.
+
+\begin{table}[h]
+\centering
+\small
+\setlength\tabcolsep{4pt}
+\begin{tabular}{lrrr}
+\toprule
+Camino & \tools & \visible & Total \\
+\midrule
+Base & 22/25 & 23/25 & 45/50 \\
+SFT & 24/24 & 24/26 & 48/50 \\
+SFT\,$\to$\,GRPO & 24/24 & 22/26 & 46/50 \\
+GRPO & 24/25 & 25/25 & 49/50 \\
+SFT\,$\to$\,DPO & 24/24 & 23/26 & 47/50 \\
+SFT (todo) & 23/23 & 27/27 & 50/50 \\
+SFT (todo)\,$\to$\,GRPO & 23/24 & 26/26 & 49/50 \\
+SFT \tools & 24/26 & 21/24 & 45/50 \\
+SFT \tools\,$\to$\,DPO & 26/27 & 20/23 & 46/50 \\
+\midrule
+Total & 214/222 & 211/228 & 425/450 \\
+\bottomrule
+\end{tabular}
+\caption{Aciertos genuinos en la auditoría manual (eval). Total: 94,4\pct{} (IC95 de Wilson 92--96\pct).}
+\label{tab:auditoria}
+\end{table}
+
+\textbf{Qué encontramos.}
+Los 25 aciertos no genuinos tienen la respuesta final correcta y un razonamiento malo.
+20 son de composición (18 en el nivel difícil), 3 de disponibilidad y 2 de selección; 17 son de \visible{} y 8 de \tools.
+Dos instancias juntan 14: \texttt{composition\_hard\_0008} y \texttt{composition\_hard\_0006}.
+Los agrupamos según por qué el verificador los aceptó (Tabla~\ref{tab:noGenuinos}):
+\begin{itemize}
+\item \emph{El error no cambia el total porque sobra stock} (14). El modelo saca de la sucursal equivocada, se salta un paso de la cascada, no descuenta un pedido anterior o lo reservado, o lee una fila equivocada. El verificador no mira de qué sucursal sale cada unidad ni el stock intermedio, así que mientras haya stock el total sale igual. Ejemplo (SFT\,$\to$\,GRPO, \texttt{composition\_hard\_0006}): en O4 lee la fila de P02 en S3 como si fuera la de S1 (18 disponibles en vez de 7) y saca las 16 unidades de S1, cuando lo correcto era 7 de S1 y 9 de S2. El pedido queda en 16 atendidas y 0 pendientes, igual que la respuesta correcta.
+\item \emph{Dos errores que se compensan} (7). Todos en \texttt{composition\_hard\_0008}, en los cuatro modelos SFT y SFT \tools{} con y sin DPO; el base no lo hace, así que podría venir de las trazas del maestro. Ejemplo (SFT \tools\,$\to$\,DPO): en O4 no pasa a S1 para P03 y deja 2 unidades sin atender, y en P01 no descuenta lo que O1 ya se llevó de S2 y atiende 2 de más. Queda en 26 atendidas y 2 pendientes, igual que lo correcto.
+\item \emph{Una regla inventada que coincide con la correcta} (4). Ejemplo (GRPO desde el base, \texttt{selection\_medium\_0008}): en vez de elegir una sola sucursal, elige la mejor sucursal por producto. Como S2 es la mejor en los dos productos, llega a S2 y a 36 unidades cubiertas. En el base, el error es comparar totales en vez de revisar cada producto.
+\end{itemize}
+No parece un atajo aprendido.
+El base sin entrenar ya tiene 5, y los tres GRPO juntan 6 de 150, frente a 7 de 150 en los tres SFT.
+Es un punto ciego del verificador, que solo compara los totales: una recompensa por campo o por sucursal, o instancias generadas para que estos errores cambien el total, los detectarían.
+
+\begin{table*}[t]
+\centering
+\scriptsize
+\setlength\tabcolsep{3pt}
+\begin{tabular}{l l l l p{0.49\textwidth}}
+\toprule
+Camino & Cond. & Instancia & Grupo & Qué falló \\
+\midrule
+Base & \tools & \texttt{availability\_hard\_0008} & Regla & Calcula bien cada disponible, pero decide comparando totales (93 contra 77) y no producto por producto. \\
+Base & \tools & \texttt{composition\_medium\_0000} & Regla & Usa 12 como disponible de P01 en S1 (quedaban 21) y suma P01 y P02 como si fueran intercambiables (36 $\ge$ 32). \\
+Base & \visible & \texttt{composition\_hard\_0000} & Stock & Mezcla el stock de productos distintos en S2 y no pasa a la sucursal siguiente; todo se cubría igual. \\
+Base & \tools & \texttt{availability\_medium\_0004} & Regla & Decide comparando totales (40 contra 28); cita la regla de cubrir cada línea y no la aplica. \\
+Base & \visible & \texttt{availability\_hard\_0001} & Stock & Usa el stock físico de P02 (26) sin restar lo reservado; el disponible real (12) igual cubría las 11. \\
+SFT & \visible & \texttt{composition\_hard\_0006} & Stock & Nunca descuenta los pedidos anteriores en S2; sobraba stock. \\
+SFT & \visible & \texttt{composition\_hard\_0008} & Compensan & O4: no pasa a S1 para P03 ($-2$) y no descuenta O1 en P01 de S2 ($+2$). \\
+SFT\,$\to$\,GRPO & \visible & \texttt{composition\_hard\_0002} & Stock & No descuenta O1 en P02 de S2 y en O3 no pasa a S3; había stock para cubrir. \\
+SFT\,$\to$\,GRPO & \visible & \texttt{composition\_hard\_0002} & Stock & Igual que la fila anterior, en otra muestra. \\
+SFT\,$\to$\,GRPO & \visible & \texttt{selection\_hard\_0009} & Stock & Intercambia las cantidades de P02 y P03; ningún disponible pasa de 9, así que las coberturas no cambian. \\
+SFT\,$\to$\,GRPO & \visible & \texttt{composition\_hard\_0006} & Stock & O4: usa la fila de P02 en S3 como si fuera S1 (18 en vez de 7) y no pasa a S2. \\
+GRPO & \tools & \texttt{selection\_medium\_0008} & Regla & Elige la mejor sucursal por producto en vez de una sola; S2 era la mejor en los dos. \\
+SFT\,$\to$\,DPO & \visible & \texttt{composition\_hard\_0006} & Stock & O4: descarta S1 porque no cubre todo y no descuenta O3 en S2; S2 tenía 17 para 16. \\
+SFT\,$\to$\,DPO & \visible & \texttt{composition\_hard\_0006} & Stock & Arrastra mal el stock de P02 en S2 y en O4 usa la fila de S3 como si fuera S1. \\
+SFT\,$\to$\,DPO & \visible & \texttt{composition\_hard\_0008} & Compensan & O4: no pasa a S1 para P03 ($-2$) y no descuenta O1 en P01 de S2 ($+2$). \\
+SFT (todo)\,$\to$\,GRPO & \tools & \texttt{composition\_hard\_0000} & Stock & O3: usa 3 disponibles de P03 en S2 (eran 9) y completa con S1, que no estaba en la cascada. \\
+SFT \tools & \tools & \texttt{composition\_hard\_0006} & Stock & Lee 22 de P03 en S2 (eran 16) y en O4 no toma antes las 7 de S1. \\
+SFT \tools & \visible & \texttt{composition\_medium\_0008} & Stock & O3: usa 33 como disponible de P01 (eran 23); pedía 22, así que no cambia. \\
+SFT \tools & \tools & \texttt{composition\_hard\_0008} & Compensan & O4: no pasa a S1 para P03 ($-2$) y no descuenta O1 en P01 de S2 ($+2$). \\
+SFT \tools & \visible & \texttt{composition\_hard\_0008} & Compensan & Igual que la fila anterior. \\
+SFT \tools & \visible & \texttt{composition\_hard\_0008} & Compensan & Igual; dice que debería ir a S1, pero no lo hace. \\
+SFT \tools\,$\to$\,DPO & \visible & \texttt{composition\_hard\_0008} & Compensan & O4: no pasa a S1 para P03 ($-2$) y no descuenta O1 en P01 de S2 ($+2$). \\
+SFT \tools\,$\to$\,DPO & \visible & \texttt{composition\_hard\_0008} & Compensan & Igual que la fila anterior, en otra muestra; escribe que tras O1 quedan 2, pero en O4 recalcula desde cero. \\
+SFT \tools\,$\to$\,DPO & \tools & \texttt{composition\_hard\_0006} & Stock & O4: aplica la cascada S1\,$\to$\,S3 en vez de S1\,$\to$\,S2; el total no depende de qué sucursal entrega. \\
+SFT \tools\,$\to$\,DPO & \visible & \texttt{composition\_hard\_0006} & Stock & O4: descarta S1 porque no cubre todo y no descuenta O3 en S2; S2 tenía 17 para 16. \\
+\bottomrule
+\end{tabular}
+\caption{Los 25 aciertos no genuinos de la auditoría manual (instancias de eval). Grupo: \emph{Stock}, el error no cambia el total porque sobra stock; \emph{Compensan}, dos errores que se anulan; \emph{Regla}, una regla inventada que coincide con la correcta. El detalle de cada caso está en \texttt{results/auditoria\_manual/}.}
+\label{tab:noGenuinos}
+\end{table*}
 
 \end{document}

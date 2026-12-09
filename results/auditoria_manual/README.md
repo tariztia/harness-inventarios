@@ -53,11 +53,25 @@ Aciertos genuinos según la primera lectura (IC95 de Wilson):
 - **El base tiene la tasa más baja (88 %).** Sus fallos son de método: decidir `alcanza` con el total en vez de línea por línea, o mezclar productos dentro de una sucursal. Con 50 respuestas por modelo los intervalos se solapan, así que ninguna diferencia entre modelos es significativa.
 - **Las muestras de un mismo prompt no son independientes.** `eval_composition_hard_0008` aparece 3 veces en `sft_tools.csv`. Conviene reportar también por instancia.
 
-## Qué falta (equipo)
+## Revisión del equipo (cifra del paper)
 
-Instrucciones paso a paso y reparto en [`PENDIENTES.md`](../../PENDIENTES.md).
+El equipo revisó a mano las 114 filas con **`revisar` = `si`**: las 24 que Claude marcó como no o dudosas, más 10 filas con sí por hoja elegidas al azar (semilla 2026). Lo anotado está en `datos_ok`, `razon_ok`, `genuino` y `comentario`. Las filas no revisadas usan `claude_genuino`. `python scripts/resumen_auditoria.py` da la tabla.
 
-1. Revisar a mano las filas con **`revisar` = `si`**: todas las que tienen `claude_genuino` en no o dudoso (13 no y 11 dudosas), más 10 filas con sí por hoja, elegidas al azar (semilla 2026). Para ver cada fila: `python scripts/ver_respuesta.py <hoja> <linea>`.
-2. Llenar `genuino` en esas filas y correr `python scripts/resumen_auditoria.py`, que da la cifra y el acuerdo con `claude_genuino`. Para el paper, la cifra es la humana; el acuerdo con la primera lectura es un dato adicional.
+| Modelo | `tools` | `visible` | Total | IC95 total |
+|---|---:|---:|---:|---|
+| Base | 22/25 | 23/25 | 45/50 | 79–96 % |
+| SFT | 24/24 | 24/26 | 48/50 | 87–99 % |
+| SFT → GRPO | 24/24 | 22/26 | 46/50 | 81–97 % |
+| GRPO | 24/25 | 25/25 | 49/50 | 90–100 % |
+| SFT → DPO | 24/24 | 23/26 | 47/50 | 84–98 % |
+| SFT (todo) | 23/23 | 27/27 | 50/50 | 93–100 % |
+| SFT (todo) → GRPO | 23/24 | 26/26 | 49/50 | 90–100 % |
+| SFT `tools` | 24/26 | 21/24 | 45/50 | 79–96 % |
+| SFT `tools` → DPO | 26/27 | 20/23 | 46/50 | 81–97 % |
+| **Todos** | **214/222** | **211/228** | **425/450 (94,4 %)** | 92–96 % |
+
+- **25 no genuinos, ningún dudoso.** El equipo coincidió con Claude en 101 de 114. De las 90 que Claude dio por genuinas, 2 no lo eran.
+- **Tres grupos**, según por qué los aceptó el verificador: el error no cambia el total porque sobra stock (14), dos errores que se compensan (7, todos en `eval_composition_hard_0008`) y una regla inventada que coincide con la correcta (4). La lista completa está en el anexo del paper.
+- El Word con las anotaciones del equipo era `Casos Dudosos.docx`; el Word para anotar se genera con `python -X utf8 scripts/auditoria_word.py`.
 
 Las hojas sobre las evaluaciones anteriores a P6 (solo `visible`) están en `evaluaciones_previas/`.
