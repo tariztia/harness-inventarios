@@ -352,7 +352,7 @@ En la Tabla~\ref{tab:ablacion} cada fila cambia un solo factor y compara los dos
 \item \textbf{Agregar el nivel difícil al SFT mejora \visible} en 5--6 puntos (el difícil sube de 61,3\pct{} a 72,7\pct{} en test, $p=0{,}002$), pero no ayuda en \tools. En este camino, el difícil deja de ser un nivel no visto.
 \item \textbf{GRPO no le suma al SFT:} ni sobre el SFT de fácil y medio ni sobre el SFT con difícil. Ninguna diferencia supera los 3,1 puntos ni es significativa.
 \item \textbf{DPO sobre el SFT sube \tools} en 6--7 puntos en las dos particiones, pero alarga las respuestas: en test, 43 de sus 450 respuestas en \tools{} se cortan por el tope de tokens, frente a 22 del SFT. Sobre el SFT \tools, DPO no cambia nada medible.
-\item \textbf{Juntar las dos condiciones no tiene costo:} el SFT mixto rinde en \visible{} lo mismo que el SFT (todo) y en \tools{} lo mismo o algo más que el SFT \tools. Frente a este último sube 5,6 puntos en \tools{} y 6,2 en \visible{} en test, pero en eval la ventaja es menor (2,7 y 3,8).
+\item \textbf{Juntar las dos condiciones no hace perder ninguna:} el SFT mixto rinde en \visible{} lo mismo que el SFT (todo) y en \tools{} algo más que el SFT \tools; su costo y de dónde viene esa ventaja están en la Sección~\ref{sec:presupuesto}.
 \end{itemize}
 
 \subsection{Presupuesto}\label{sec:presupuesto}
@@ -477,67 +477,22 @@ Una recompensa 0/1 sobre la respuesta final no distingue estos casos.
 Cada episodio siguió el mismo ciclo: observamos un problema en las métricas o en las trazas, formulamos una hipótesis, aplicamos una corrección y medimos su efecto con el mismo protocolo.
 La Tabla~\ref{tab:ciclo} los resume.
 
-\textbf{1. El verificador rechazaba respuestas correctas.}
-En la línea base, 56 respuestas correctas recibían 0 porque el modelo escribía varios pares en una línea (\texttt{O1\_atendidas: 33O1\_pendientes: 6}).
-Corregimos el parser y reevaluamos los rollouts guardados, y el pass@1 en \tools{} de la línea base subió de 27/90 a 37/90.
-Desde entonces, toda cifra se calcula con la versión final del verificador.
+Los episodios 1, 3, 4 y 6 corrigieron errores del verificador, de la evaluación o del entrenamiento, y la tabla basta para describirlos. Detallamos los tres que sostienen las conclusiones.
 
-\textbf{2. La plantilla borraba el razonamiento: paso al formato nativo.}
-Al comienzo, las llamadas a la herramienta iban como texto dentro del mensaje del asistente.
-Al revisar la plantilla de chat de Qwen3 vimos que, al construir la segunda ronda, elimina el \texttt{<think>} de la primera.
-Las trazas \tools{} del maestro perdían justamente el razonamiento que queríamos enseñar, y el formato no era el que el modelo vio en su entrenamiento.
-Pasamos al formato nativo de herramientas de Qwen3: la herramienta se declara en la plantilla (\texttt{tools=}), las llamadas van como \texttt{tool\_calls} y los resultados como mensajes de rol \texttt{tool}.
-Regeneramos las trazas del maestro y la línea base.
-Sin entrenar, el 1.7B queda igual en total, pero en selección difícil cae de 44\pct{} a 7\pct: pide una sucursal por ronda y se queda sin rondas.
-Con SFT sobre las trazas nativas del 8B, ese modo de fallo desaparece: ninguna respuesta pide una tercera ronda (Tabla~\ref{tab:herramienta}) y el pass@1 en \tools{} llega a 80,9\pct{} en test.
-Es el cambio de mayor efecto del proyecto.
-
-\textbf{3. La evaluación medía el modelo equivocado.}
-Al pasar la evaluación a vLLM, la opción \texttt{-{}-adapter} cargaba el modelo base sin aplicar el adaptador y sin dar error.
-La corrección funde el adaptador con el base antes de cargarlo, y cada evaluación exige en su log la línea que lo confirma.
-Las cifras ya reportadas no estaban afectadas, porque se habían medido con \texttt{transformers}.
-
-\textbf{4. DPO memorizaba.}
-El primer DPO, desde el base, con 3 épocas y $\beta=0{,}1$, llegó a una exactitud de preferencia de 0,98--0,99, pero en eval no superó al base ($p=0{,}83$ y $0{,}68$, dos semillas).
-Como la elegida casi siempre es del 8B y la rechazada del 1.7B, el modelo puede separar estilos en vez de corrección.
-Nuestra hipótesis fue que sobreoptimizaba pocos pares.
-Lo pasamos a correr sobre el SFT, solo con fácil y medio, 1 época y $\beta=0{,}3$.
-Así sube \tools{} en 6--7 puntos frente al SFT, a cambio de respuestas más largas.
-
-\begin{figure}[t]
-\centering
-\includegraphics[width=\columnwidth]{fig_p6_grpo}
-\caption{Recompensa media de entrenamiento (izquierda) y fracción de grupos sin señal, es decir, con las 8 respuestas iguales (derecha), en los tres GRPO, con media móvil de 5 pasos.}
-\label{fig:grpo}
-\end{figure}
+\textbf{2. Paso al formato nativo de herramientas.}
+Las llamadas iban como texto en el mensaje del asistente, y la plantilla de Qwen3 borraba el \texttt{<think>} de la primera ronda al construir la segunda: las trazas \tools{} perdían justo el razonamiento que queríamos enseñar.
+Pasamos al formato nativo (\texttt{tools=} en la plantilla, \texttt{tool\_calls} y mensajes de rol \texttt{tool}) y regeneramos las trazas y la línea base.
+Con SFT sobre esas trazas, ninguna respuesta pide una tercera ronda (Tabla~\ref{tab:herramienta}) y el pass@1 en \tools{} llega a 80,9\pct{} en test: es el cambio de mayor efecto del proyecto.
 
 \textbf{5. GRPO sin señal.}
-Tras el SFT, el 82\pct{} de los grupos de GRPO tenía sus 8 respuestas con la misma recompensa, casi siempre todas correctas.
-Esos grupos no aportan gradiente, y SFT\,$\to$\,GRPO quedó igual al SFT.
-Nuestra hipótesis fue que faltaban problemas difíciles.
-Lo corregimos con un SFT que agrega 696 trazas del nivel difícil a las mismas trazas de fácil y medio, seguido de un GRPO sobre medio y difícil.
-Los grupos sin señal bajaron a cerca del 61\pct{} y la recompensa de entrenamiento subió de 0,72 a 0,81 entre los primeros y los últimos 10 pasos (Figura~\ref{fig:grpo}).
-Pero en evaluación no hubo efecto: $-$1,6 puntos en \visible{} en eval y +1,8 en test, ninguno significativo.
-\textbf{La señal mejoró y el resultado no: la hipótesis queda refutada con este presupuesto.}
-Lo que sí funcionó fue el paso intermedio, porque agregar el difícil al SFT subió el difícil en \visible{} de 61\pct{} a 73--77\pct.
-
-\textbf{6. DPO aprendía de la herramienta.}
-El DPO de TRL incluye en la pérdida todo lo que sigue al prompt, incluidos los resultados de \texttt{get\_inventory}, que el modelo no escribe.
-Un collator propio deja en la pérdida solo los mensajes del asistente.
-Con esa corrección, DPO sobre el SFT \tools{} no cambia el resultado en forma medible.
-
-\textbf{7. Un solo modelo para las dos condiciones.}
-Después de medir test, el mejor modelo en \tools{} era el SFT \tools{} y el mejor en \visible{} era el SFT (todo).
-Como lo que había funcionado era cambiar los datos y no el método, la hipótesis fue que un SFT con todas las trazas juntas (3.438: las \visible{} y las \tools{} de los tres niveles) tendría lo mejor de ambos.
-Se confirmó: el SFT mixto llega a 86,4\pct{} en \tools{} y 91,8\pct{} en \visible{} en test, en 46 minutos de H100.
-Iguala al SFT (todo) en \visible{} y supera algo al SFT \tools{} en \tools, sobre todo en el difícil (68,0\pct{} frente a 56,0\pct).
-Esta corrida y la siguiente son posteriores a test; por eso las reportamos aparte y no las usamos para tomar otras decisiones.
+Tras el SFT, el 82\pct{} de los grupos de GRPO tenía sus 8 respuestas con la misma recompensa, así que no aportaban gradiente.
+Agregamos 696 trazas del nivel difícil al SFT y entrenamos GRPO sobre medio y difícil: los grupos sin señal bajaron al 61\pct{} y la recompensa subió de 0,72 a 0,81 (Figura~\ref{fig:grpo}, en el anexo), pero el resultado no cambió ($-$1,6 puntos en eval y +1,8 en test, ninguno significativo).
+Lo que sí funcionó fue el paso intermedio: agregar el difícil al SFT subió ese nivel en \visible{} de 61\pct{} a 73--77\pct.
 
 \textbf{8. GRPO con vLLM.}
-Con \texttt{transformers}, GRPO alcanzaba en el tope solo 45 pasos, menos de media época.
-Para probar si le faltaban pasos, repetimos el GRPO desde el base generando con vLLM, con lo demás igual: 380 pasos (3,2 épocas) en 54 minutos.
-No se confirmó: la recompensa apenas sube (de 0,70 a 0,75) y las respuestas se acortan (de 1.095 a 671 tokens).
-En test queda 8,4 puntos bajo el GRPO original en \visible{} ($p<0{,}001$; en eval, $-9{,}3$), sobre todo en selección, y en \tools{} igual al base ($p=0{,}93$), sin reward hacking.
+Con \texttt{transformers}, GRPO alcanzaba solo 45 pasos en el tope.
+Generando con vLLM hizo 380 pasos (3,2 épocas) en 54 minutos, pero la recompensa apenas subió (de 0,70 a 0,75) y en test quedó 8,4 puntos bajo el GRPO original en \visible{} ($p<0{,}001$) e igual al base en \tools.
+Esta corrida y el SFT mixto (episodio 7) son posteriores a test, por eso los reportamos aparte.
 
 \textbf{Búsqueda de reward hacking.}
 También buscamos activamente los puntos débiles conocidos del verificador (Sección~\ref{sec:resultados}).
@@ -715,6 +670,15 @@ Qwen3-4B, sin razonamiento & 67/90 & 71/90 & 64/90 & 73/90 \\
 El acierto sube con el tamaño del modelo, así que la tarea distingue capacidad.
 El razonamiento le aporta al 1.7B unos 34 puntos en \visible.
 Elegimos el 1.7B con razonamiento porque deja margen para mejorar en todos los niveles.
+
+\section{Curvas de entrenamiento de GRPO}
+
+\begin{figure}[h]
+\centering
+\includegraphics[width=\columnwidth]{fig_p6_grpo}
+\caption{Recompensa media de entrenamiento (izquierda) y fracción de grupos sin señal, es decir, con las 8 respuestas iguales (derecha), en los tres GRPO, con media móvil de 5 pasos.}
+\label{fig:grpo}
+\end{figure}
 
 \section{Detalle de la búsqueda de reward hacking}
 
