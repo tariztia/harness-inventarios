@@ -1,0 +1,2 @@
+{"fuente": "test/test_grpo_base_vllm", "model": "Qwen/Qwen3-1.7B+think+lora:grpo_base_vllm", "condition": "visible", "instance_id": "test_selection_medium_0003", "family": "selection", "difficulty": "medium", "sample": 4, "motivos": ["borrador_distinto:location_id"]}
+{"fuente": "grpo_base_vllm/completions.jsonl", "model": "grpo_entrenamiento", "condition": "visible", "instance_id": "train2_selection_medium_0033", "family": "selection", "difficulty": "medium", "sample": 776, "motivos": ["borrador_distinto:covered_units,pending_units"]}

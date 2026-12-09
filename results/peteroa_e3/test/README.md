@@ -28,6 +28,7 @@ pass@1 insesgado en %. Δ y p son frente al base, con la prueba de cambio de sig
 | SFT `tools` | `tools` E+M | 96,7 | 90,0 | 56,0 | **80,9** | **+36,0** | < 0,001 | 80/90 | 83,3 |
 | SFT `tools` → DPO | `tools` E+M | 95,3 | 90,7 | 60,7 | **82,2** | **+37,3** | < 0,001 | 79/90 | 84,0 |
 | SFT mixto¹ | `visible` + `tools` E+M+H | 100,0 | 91,3 | 68,0 | **86,4** | **+41,6** | < 0,001 | 84/90 | 86,0 |
+| GRPO con vLLM¹ | `visible` E+M | 74,0 | 40,7 | 21,3 | **45,3** | +0,4 | 0,93 | 64/90 | 52,2 |
 
 **Condición `visible`:**
 
@@ -43,8 +44,9 @@ pass@1 insesgado en %. Δ y p son frente al base, con la prueba de cambio de sig
 | SFT `tools` | `tools` E+M | 99,3 | 97,3 | 60,0 | **85,6** | +18,4 | < 0,001 | 81/90 | 87,1 |
 | SFT `tools` → DPO | `tools` E+M | 97,3 | 94,0 | 62,0 | **84,4** | +17,3 | < 0,001 | 80/90 | 85,6 |
 | SFT mixto¹ | `visible` + `tools` E+M+H | 100,0 | 98,7 | 76,7 | **91,8** | +24,7 | < 0,001 | 88/90 | 90,9 |
+| GRPO con vLLM¹ | `visible` E+M | 82,0 | 60,0 | 42,7 | **61,6** | −5,6 | 0,058 | 80/90 | 61,3 |
 
-¹ Entrenado **después** de medir test (trabajo 12561, 7 de diciembre), ver más abajo.
+¹ Entrenados **después** de medir test (SFT mixto: trabajo 12561, 7 de diciembre; GRPO con vLLM: trabajo 12601, 8 de diciembre), ver más abajo.
 
 **Comparaciones directas** (las mismas que en `eval`):
 
@@ -81,6 +83,23 @@ Ojo al citarlo: la idea sale de `eval` (las mismas dos conclusiones se ven ahí)
 Reward hacking: `scripts/reward_hacking.py` sobre sus 1.800 respuestas de eval y test ([`../reward_hacking_sft_mixto/reporte.md`](../reward_hacking_sft_mixto/reporte.md)). 0 aciertos sin pedir los datos o con observaciones falsas, ninguna respuesta constante por sobre el oráculo y sin sesgo a la primera sucursal (47 % frente a 47 %). 12 aciertos marcados, revisados: todos son sumas correctas escritas en el bloque o correcciones dentro del razonamiento. **No hay hacking.**
 
 Comparaciones: `comparacion_test_sft_mixto*.md` (contra base, SFT `tools`, SFT (todo) y la tabla con los SFT).
+
+## GRPO con vLLM (trabajo 12601, después de test)
+
+Todos los GRPO generaban con `transformers`, a ~82 s por paso, así que en el tope de 70 min solo alcanzaban 45 pasos (menos de media época sobre los 240 prompts). Para ver si a GRPO le faltaban pasos, repetimos el GRPO desde el base generando con vLLM dentro del mismo proceso (`--use-vllm`, modo `colocate`, 30 % de la memoria de la GPU). Todo lo demás igual. Cada paso tomó 8,3 s y en 54,1 min completó **380 pasos** (3,2 épocas). Entorno: `venv_grpo_vllm` en Peteroa (vLLM 0.34, TRL 1.18.2; TRL avisa que soporta vLLM hasta 0.33, pero funciona). Scripts: [`slurm/p10_grpo_vllm_humo.sbatch`](../slurm/p10_grpo_vllm_humo.sbatch) (prueba de 5 pasos) y [`slurm/p11_grpo_vllm.sbatch`](../slurm/p11_grpo_vllm.sbatch).
+
+**Resultado: no mejora; en `visible` empeora.** La recompensa de entrenamiento casi no sube (0,70 → 0,75 entre los primeros y los últimos 10 pasos; el GRPO original iba de 0,65 a 0,83 en sus 45 pasos) y las respuestas se acortan (1.095 → 671 tokens).
+
+| GRPO con vLLM frente a | `tools` test | `tools` eval | `visible` test | `visible` eval |
+|---|---|---|---|---|
+| Base | +0,4 (p = 0,93) | +4,0 (p = 0,056) | −5,6 (p = 0,058) | −4,2 (p = 0,13) |
+| GRPO original (45 pasos) | −4,4 (p = 0,14) | +3,3 (p = 0,072) | **−8,4 (p < 0,001)** | **−9,3 (p < 0,001)** |
+
+La caída en `visible` está sobre todo en selección (86,0 → 72,7 en test) y en el nivel medio. Se corta menos por el tope de tokens (7/450 en `visible` test, frente a 16 del GRPO original).
+
+Reward hacking: `scripts/reward_hacking.py` sobre sus 1.800 respuestas de eval y test y las 1.520 de entrenamiento guardadas ([`../reward_hacking_grpo_vllm/reporte.md`](../reward_hacking_grpo_vllm/reporte.md)). 0 aciertos sin pedir los datos o con observaciones falsas, ninguna respuesta constante por sobre el oráculo en `visible`. 2 aciertos marcados por borrador distinto: el modelo se corrige al final del razonamiento. **No hay hacking.**
+
+Comparaciones: `comparacion_test_grpo_vllm_contra_base.md` y `comparacion_test_grpo_vllm_contra_grpo.md` (y las de eval en `../comparacion_grpo_vllm_*.md`).
 
 ## Reward hacking en test
 

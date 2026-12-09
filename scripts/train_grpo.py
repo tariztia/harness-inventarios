@@ -61,6 +61,13 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
                         help="perdida de TRL (grpo, dapo, dr_grpo, bnpo...). Se fija explicito: el valor por omision "
                              "de TRL cambio entre versiones. 'dapo' es lo que uso el piloto de Kaggle")
     parser.add_argument("--use-vllm", action="store_true", help="generar con vLLM (debe estar instalado)")
+    parser.add_argument("--vllm-mode", default="colocate", choices=["colocate", "server"],
+                        help="colocate: vLLM comparte la GPU con el entrenamiento (una sola GPU); server: "
+                             "un `trl vllm-serve` aparte. Se fija explicito por si cambia el valor por omision de TRL")
+    parser.add_argument("--vllm-gpu-memory-utilization", type=float, default=0.3,
+                        help="fraccion de la GPU para vLLM en modo colocate")
+    parser.add_argument("--vllm-max-model-length", type=int, default=8192,
+                        help="contexto de vLLM (prompt + respuesta); acota la memoria de la cache")
     parser.add_argument("--trace-every", type=int, default=4, help="guarda 1 de cada N respuestas en completions.jsonl")
     parser.add_argument("--max-minutes", type=float,
                         help="detiene el entrenamiento tras N minutos de entrenar (sin contar la carga del modelo) y guarda lo hecho")
@@ -103,6 +110,15 @@ def main(argv: list[str] | None = None) -> int:
     tokenizer = common.load_tokenizer(args.model, padding_side="left")
     model = common.load_model(args.model, init_adapter=args.init_adapter)
 
+    vllm_args = {}
+    if args.use_vllm:
+        vllm_args = {
+            "vllm_mode": args.vllm_mode,
+            "vllm_gpu_memory_utilization": args.vllm_gpu_memory_utilization,
+            "vllm_max_model_length": args.vllm_max_model_length,
+        }
+        print(f"Generacion con vLLM: {vllm_args}", flush=True)
+
     config = GRPOConfig(
         output_dir=str(args.out / "trainer"),
         num_train_epochs=args.epochs,
@@ -124,6 +140,7 @@ def main(argv: list[str] | None = None) -> int:
         gradient_checkpointing=args.gradient_checkpointing,
         seed=args.seed,
         report_to="none",
+        **vllm_args,
         **common.precision_flags(),
     )
 

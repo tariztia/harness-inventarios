@@ -20,6 +20,7 @@ Todos los caminos, evaluados con el mismo comando: las 90 instancias de `eval` (
 | SFT `tools` | `tools` E+M | 100,0 | 88,0 | 62,0 | **83,3** | **+35,1** | < 0,001 | 82/90 |
 | SFT `tools` → DPO | `tools` E+M | 100,0 | 92,0 | 60,0 | **84,0** | **+35,8** | < 0,001 | 82/90 |
 | SFT mixto¹ | `visible` + `tools` E+M+H | 99,3 | 90,7 | 68,0 | **86,0** | **+37,8** | < 0,001 | 85/90 |
+| GRPO con vLLM² | `visible` E+M | 83,3 | 51,3 | 22,0 | **52,2** | +4,0 | 0,056 | 65/90 |
 
 **Condición `visible`:**
 
@@ -35,8 +36,11 @@ Todos los caminos, evaluados con el mismo comando: las 90 instancias de `eval` (
 | SFT `tools` | `tools` E+M | 100,0 | 94,7 | 66,7 | **87,1** | +21,6 | < 0,001 | 82/90 |
 | SFT `tools` → DPO | `tools` E+M | 100,0 | 93,3 | 63,3 | **85,6** | +20,0 | < 0,001 | 82/90 |
 | SFT mixto¹ | `visible` + `tools` E+M+H | 100,0 | 98,0 | 74,7 | **90,9** | +25,3 | < 0,001 | 86/90 |
+| GRPO con vLLM² | `visible` E+M | 87,3 | 58,0 | 38,7 | **61,3** | −4,2 | 0,13 | 80/90 |
 
 ¹ Trabajo 12561, entrenado después de medir test. Detalle en [`test/README.md`](test/README.md#sft-mixto-trabajo-12561-después-de-test).
+
+² Trabajo 12601, el mismo GRPO desde el base pero generando con vLLM: 380 pasos en vez de 45. Entrenado después de medir test. Detalle en [`test/README.md`](test/README.md#grpo-con-vllm-trabajo-12601-después-de-test).
 
 pass@1 insesgado en %. Para los caminos E+M, hard es un nivel no visto.
 
@@ -71,6 +75,7 @@ pass@1 insesgado en %. Para los caminos E+M, hard es un nivel no visto.
 | SFT `tools` | 15,1 | Sí |
 | SFT `tools` → DPO | 15,1 + 4,3 = 19,4 | Sí |
 | SFT mixto | 46,3 | Sí |
+| GRPO con vLLM (380 pasos) | 54,1 | Sí |
 
 ## Trabajos
 
@@ -84,6 +89,8 @@ pass@1 insesgado en %. Para los caminos E+M, hard es un nivel no visto.
 | 12502 y 12516 | `test_final` de los 9 modelos ([`test/`](test/README.md)) |
 | 12501 | Completa la única respuesta que faltaba del SFT en `tools` (900/900). Las cifras no cambian |
 | 12561 | SFT mixto (`visible` + `tools`, tres niveles): entrenamiento, eval y test (`eval_sft_mixto/`, `test/test_sft_mixto/`, `entrenamiento/sft_mixto/`, `reward_hacking_sft_mixto/`) |
+| 12600 | Prueba corta de GRPO con vLLM (5 pasos): 9,8 s por paso, frente a ~82 con `transformers` |
+| 12601 | GRPO desde el base con vLLM, 380 pasos: entrenamiento, eval y test (`eval_grpo_base_vllm/`, `test/test_grpo_base_vllm/`, `entrenamiento/grpo_base_vllm/`, `reward_hacking_grpo_vllm/`) |
 
 ## Archivos
 
