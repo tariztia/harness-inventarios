@@ -23,7 +23,7 @@ Cada figura está en PNG (200 dpi) y en PDF. Las tablas están en [tablas.md](ta
 
 ## Qué muestran las tablas
 
-1. **Tablas 1a y 1b:** resultados por condición, con dificultad, IC95, diferencia con el base, pass@5 y fallos por tope de tokens. El SFT → DPO tiene 47 fallos cortados en `tools` y el SFT, 16.
+1. **Tablas 1a y 1b:** resultados por condición, con dificultad, IC95, diferencia con el base, pass@5 y fallos por tope de tokens. El SFT → DPO tiene 47 fallos cortados en `tools` y el SFT, 17.
 2. **Tabla 2:** las comparaciones de `fig_p6_comparaciones`, en números.
 3. **Tabla 3:** presupuesto en minutos de H100 de entrenamiento. SFT (todo) → GRPO M+H se pasa del tope de 70 min por 16,6 min. Es una corrida del ciclo de iteración, no uno de los cinco caminos.
 4. **Tabla 4:** uso de la herramienta en `tools`. Ayuda a explicar por qué los SFT con trazas `visible`, y los modelos que parten de ellos, no mejoran en `tools`.

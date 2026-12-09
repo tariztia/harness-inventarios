@@ -6,7 +6,7 @@ Responde al comentario del ayudante sobre la Entrega 2: buscar reward hacking de
 
 ## Actualización del 6 de diciembre: todas las corridas de la Entrega 3
 
-El reporte ahora cubre **10.439 respuestas**:
+El reporte ahora cubre **10.440 respuestas**:
 
 - las fuentes del 5-dic;
 - las evaluaciones unificadas de Peteroa (base, SFT, SFT → GRPO, GRPO, SFT → DPO, SFT (todo), SFT (todo) → GRPO, SFT `tools` y SFT `tools` → DPO), en `tools` y en `visible`;

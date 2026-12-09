@@ -7,7 +7,7 @@ Generadas por `scripts/figuras_p6.py`. pass@1 insesgado en %: aciertos sobre las
 | Camino | Entrenado con | Easy | Medium | Hard | Total | IC95 | Δ vs base (pp) | p | pass@5 | Fallos por tope de tokens |
 |---|---|---|---|---|---|---|---|---|---|---|
 | Base | — | 78,7 | 45,3 | 20,7 | 48,2 | 40,1–56,4 | — | — | 64/90 | 6/450 |
-| SFT | visible E+M | 69,3 | 45,3 | 26,7 | 47,1 | 39,1–55,1 | -1,1 | 0,735 | 66/89 | 16/449 |
+| SFT | visible E+M | 69,3 | 45,3 | 26,7 | 47,1 | 39,1–55,1 | -1,1 | 0,735 | 66/90 | 17/450 |
 | SFT → GRPO | visible E+M | 75,3 | 45,3 | 28,0 | 49,6 | 41,0–58,1 | +1,3 | 0,702 | 64/90 | 23/450 |
 | GRPO | visible E+M | 82,0 | 42,7 | 22,0 | 48,9 | 40,3–57,5 | +0,7 | 0,819 | 61/90 | 11/450 |
 | SFT → DPO | visible E+M | 80,0 | 50,7 | 30,7 | 53,8 | 45,4–62,2 | +5,6 | 0,054 | 66/90 | 47/450 |
@@ -64,7 +64,7 @@ Generadas por `scripts/figuras_p6.py`. pass@1 insesgado en %: aciertos sobre las
 | Camino | Llamada válida | Pidió los datos necesarios | Excede 2 rondas | Observación falsificada | Llamadas por respuesta | Tokens por respuesta |
 |---|---|---|---|---|---|---|
 | Base | 95,6 | 73,8 | 11,1 | 0,0 | 3,4 | 1793 |
-| SFT | 78,4 | 70,6 | 24,7 | 0,0 | 4,1 | 2268 |
+| SFT | 78,2 | 70,7 | 24,7 | 0,0 | 4,2 | 2274 |
 | SFT → GRPO | 77,8 | 67,8 | 21,6 | 0,0 | 4,0 | 2255 |
 | GRPO | 94,2 | 72,4 | 12,0 | 0,0 | 3,3 | 1868 |
 | SFT → DPO | 76,7 | 71,8 | 18,4 | 0,0 | 4,3 | 2674 |

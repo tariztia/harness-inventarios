@@ -7160,14 +7160,14 @@
       "aciertos_valores_no_canonicos": 0
     },
     "peteroa_e3/eval_sft_visible_em|tools|composition|hard": {
-      "muestras": 49,
+      "muestras": 50,
       "instancias": 10,
       "con_bloque": 11,
       "aciertos": 0,
       "acierto_por_clase_correcta": {
         "con_pendientes": {
           "aciertos": 0,
-          "n": 34
+          "n": 35
         },
         "todo_atendido": {
           "aciertos": 0,
@@ -7178,7 +7178,7 @@
         "con_pendientes": 11
       },
       "clases_correctas": {
-        "con_pendientes": 34,
+        "con_pendientes": 35,
         "todo_atendido": 15
       },
       "respuesta_mas_repetida": {
@@ -7195,14 +7195,14 @@
       "aciertos_valores_no_canonicos": 0
     },
     "peteroa_e3/eval_sft_visible_em|tools|composition|total": {
-      "muestras": 149,
+      "muestras": 150,
       "instancias": 30,
       "con_bloque": 47,
       "aciertos": 24,
       "acierto_por_clase_correcta": {
         "con_pendientes": {
           "aciertos": 17,
-          "n": 104
+          "n": 105
         },
         "todo_atendido": {
           "aciertos": 7,
@@ -7214,7 +7214,7 @@
         "todo_atendido": 13
       },
       "clases_correctas": {
-        "con_pendientes": 104,
+        "con_pendientes": 105,
         "todo_atendido": 45
       },
       "respuesta_mas_repetida": {

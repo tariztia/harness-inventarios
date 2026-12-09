@@ -27,7 +27,7 @@
             "pass@1_muestra0": {
               "referencia": 47,
               "otro": 47,
-              "n": 89,
+              "n": 90,
               "gana": 0,
               "pierde": 0,
               "p_mcnemar": 1.0
@@ -35,14 +35,14 @@
             "pass@5": {
               "referencia": 66,
               "otro": 66,
-              "n": 89,
+              "n": 90,
               "gana": 0,
               "pierde": 0,
               "p_mcnemar": 1.0
             },
             "cortados_por_tokens": {
-              "si": 16,
-              "muestras": 449
+              "si": 17,
+              "muestras": 450
             }
           },
           "easy": {
@@ -135,7 +135,7 @@
             "pass@1_muestra0": {
               "referencia": 10,
               "otro": 10,
-              "n": 29,
+              "n": 30,
               "gana": 0,
               "pierde": 0,
               "p_mcnemar": 1.0
@@ -143,14 +143,14 @@
             "pass@5": {
               "referencia": 13,
               "otro": 13,
-              "n": 29,
+              "n": 30,
               "gana": 0,
               "pierde": 0,
               "p_mcnemar": 1.0
             },
             "cortados_por_tokens": {
-              "si": 15,
-              "muestras": 149
+              "si": 16,
+              "muestras": 150
             }
           }
         },
@@ -325,7 +325,7 @@
             "pass@1_muestra0": {
               "referencia": 47,
               "otro": 75,
-              "n": 89,
+              "n": 90,
               "gana": 30,
               "pierde": 2,
               "p_mcnemar": 2.4633482098579407e-07
@@ -333,7 +333,7 @@
             "pass@5": {
               "referencia": 66,
               "otro": 82,
-              "n": 89,
+              "n": 90,
               "gana": 16,
               "pierde": 0,
               "p_mcnemar": 3.0517578125e-05
@@ -433,7 +433,7 @@
             "pass@1_muestra0": {
               "referencia": 10,
               "otro": 20,
-              "n": 29,
+              "n": 30,
               "gana": 11,
               "pierde": 1,
               "p_mcnemar": 0.00634765625
@@ -441,7 +441,7 @@
             "pass@5": {
               "referencia": 13,
               "otro": 22,
-              "n": 29,
+              "n": 30,
               "gana": 9,
               "pierde": 0,
               "p_mcnemar": 0.00390625

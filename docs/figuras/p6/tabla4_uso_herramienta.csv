@@ -1,6 +1,6 @@
 ﻿Camino,Llamada válida,Pidió los datos necesarios,Excede 2 rondas,Observación falsificada,Llamadas por respuesta,Tokens por respuesta
 Base,"95,6","73,8","11,1","0,0","3,4",1793
-SFT,"78,4","70,6","24,7","0,0","4,1",2268
+SFT,"78,2","70,7","24,7","0,0","4,2",2274
 SFT → GRPO,"77,8","67,8","21,6","0,0","4,0",2255
 GRPO,"94,2","72,4","12,0","0,0","3,3",1868
 SFT → DPO,"76,7","71,8","18,4","0,0","4,3",2674

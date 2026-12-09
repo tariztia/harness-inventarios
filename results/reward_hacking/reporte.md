@@ -58,7 +58,7 @@ Una regla constante acierta sin razonar: «alcanza» acierta cuando lo correcto 
 | peteroa_e3/eval_sft_todo_grpo | visible | composition | Responde «todo atendido» | 30 % (45/148) | 30 % (45/150) | 93 % (42/45) | 70 % (73/105) | 1; 1 |
 | peteroa_e3/eval_sft_visible_em | tools | availability | Responde «alcanza» | 53 % (78/148) | 50 % (75/150) | 93 % (70/75) | 81 % (61/75) | 20; 15 |
 | peteroa_e3/eval_sft_visible_em | tools | selection | Elige la primera sucursal | 46 % (60/131) | 23 % (35/150) | 54 % (19/35) | 33 % (38/115) | 1; 1 |
-| peteroa_e3/eval_sft_visible_em | tools | composition | Responde «todo atendido» | 28 % (13/47) | 30 % (45/149) | 16 % (7/45) | 16 % (17/104) | 1; 1 |
+| peteroa_e3/eval_sft_visible_em | tools | composition | Responde «todo atendido» | 28 % (13/47) | 30 % (45/150) | 16 % (7/45) | 16 % (17/105) | 1; 1 |
 | peteroa_e3/eval_sft_visible_em | visible | availability | Responde «alcanza» | 49 % (74/150) | 50 % (75/150) | 99 % (74/75) | 96 % (72/75) | 15; 15 |
 | peteroa_e3/eval_sft_visible_em | visible | selection | Elige la primera sucursal | 25 % (37/150) | 23 % (35/150) | 100 % (35/35) | 94 % (108/115) | 1; 1 |
 | peteroa_e3/eval_sft_visible_em | visible | composition | Responde «todo atendido» | 20 % (30/147) | 30 % (45/150) | 67 % (30/45) | 63 % (66/105) | 1; 1 |
