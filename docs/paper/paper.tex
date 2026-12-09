@@ -53,11 +53,11 @@ Sobre ese entorno comparamos cinco caminos de post-entrenamiento de Qwen3-1.7B c
 Los cinco caminos entrenan solo con los niveles fácil y medio, y el difícil se mide como nivel no visto; tres corridas posteriores del ciclo de iteración lo incorporan.
 En la partición de test, que se midió una sola vez, el SFT con trazas que usan la herramienta sube el pass@1 de 44,9\pct{} a 80,9\pct{} (+36 puntos, $p<0{,}001$).
 Los SFT entrenados con los datos a la vista llegan a 85--92\pct{} en esa condición, pero con la herramienta suben a lo más 11 puntos.
-GRPO no mejora sobre el SFT ni siquiera después de agregar problemas difíciles para recuperar la señal.
+GRPO no mejora sobre el SFT, ni al agregar problemas difíciles para recuperar la señal ni cuando, generando con vLLM, usa más cómputo que el SFT (103 frente a 65 PFLOPs).
 Lo que sí mejora el nivel difícil es incluirlo en los datos del SFT.
-Un último SFT que junta las trazas de las dos condiciones y los tres niveles es el mejor modelo en ambas: 86,4\pct{} con la herramienta y 91,8\pct{} con los datos a la vista.
+Un último SFT que junta las trazas de las dos condiciones y los tres niveles es el mejor modelo en ambas: 86,4\pct{} con la herramienta y 91,8\pct{} con los datos a la vista. Pero usa tres veces el cómputo del SFT con herramienta (261 frente a 84 PFLOPs), y casi toda su ventaja en la condición principal está en el nivel difícil.
 Una búsqueda sistemática sobre más de 20.000 respuestas no encuentra reward hacking.
-Con este presupuesto, el contenido de los datos supervisados (de qué condición y de qué dificultad son) pesa más que el método de optimización.
+Con un presupuesto acotado, un SFT con trazas que usan la herramienta basta; lo que más mejoró después fue agregar ejemplos difíciles a los datos, no cambiar de método.
 \end{abstract}
 
 % =====================================================================
@@ -217,7 +217,7 @@ Los hiperparámetros completos están en el Anexo~\ref{an:hiper}.
 \end{itemize}
 
 \textbf{Presupuesto.} La unidad son los minutos de H100 de entrenamiento, con un tope de 70 por camino (Tabla~\ref{tab:presupuesto}).
-El costo de generar las trazas del maestro es común a SFT y DPO y se reporta aparte.
+También reportamos los PFLOPs de entrenamiento y, por separado, el costo de generar los datos (Sección~\ref{sec:presupuesto}).
 
 \subsection{Protocolo de evaluación}
 
@@ -267,8 +267,8 @@ Ningún total cambia más de 4,3 puntos entre eval y test, y todas las conclusio
 
 \textbf{Con los datos a la vista}, todo camino que parte de un SFT mejora unos 20 puntos sobre el base (67,1\pct): SFT, SFT\,$\to$\,GRPO y SFT\,$\to$\,DPO llegan a 85--88\pct{} ($p<0{,}001$ en los tres).
 La mejora alcanza al nivel difícil, que no vieron, que sube de 46,0\pct{} a 61--65\pct.
-GRPO desde el base sube solo 2,9 puntos ($p=0{,}23$; en eval, 5,1 con $p=0{,}079$) con un presupuesto cuatro veces mayor que el del SFT (Tabla~\ref{tab:presupuesto}).
-Con vLLM y 380 pasos en vez de 45 tampoco mejora (Sección~\ref{sec:ciclo}, episodio 8).
+GRPO desde el base sube solo 2,9 puntos ($p=0{,}23$; en eval, 5,1 con $p=0{,}079$) con cuatro veces el tiempo del SFT (Tabla~\ref{tab:presupuesto}).
+Con vLLM, 380 pasos en vez de 45 y más PFLOPs que el SFT, tampoco mejora (Sección~\ref{sec:ciclo}, episodio 8).
 Con este presupuesto no observamos la ventaja de generalización del RL que reportan Chu et al. \cite{chu2025sft}.
 
 \textbf{Con la herramienta}, la condición principal, el SFT con trazas \tools{} sube de 44,9\pct{} a 80,9\pct{} (+36,0 puntos, $p<0{,}001$).
@@ -355,32 +355,78 @@ En la Tabla~\ref{tab:ablacion} cada fila cambia un solo factor y compara los dos
 \item \textbf{Juntar las dos condiciones no tiene costo:} el SFT mixto rinde en \visible{} lo mismo que el SFT (todo) y en \tools{} lo mismo o algo más que el SFT \tools. Frente a este último sube 5,6 puntos en \tools{} y 6,2 en \visible{} en test, pero en eval la ventaja es menor (2,7 y 3,8).
 \end{itemize}
 
-\subsection{Presupuesto}
+\subsection{Presupuesto}\label{sec:presupuesto}
+
+Separamos el costo en dos partes: generar los datos y entrenar.
+
+\textbf{Generación de datos.}
+Las trazas del maestro y los ejemplos rechazados de DPO se generaron una sola vez con vLLM en GPU T4 de Kaggle, y cada tanda la usan varios caminos (Tabla~\ref{tab:datos}).
+Estimamos sus FLOPs como $2N$ por token generado, con $N$ los parámetros del modelo que genera.
 
 \begin{table}[t]
 \centering
 \small
-\begin{tabular}{lrl}
+\setlength\tabcolsep{3.5pt}
+\begin{tabular}{lrrrl}
 \toprule
-Camino & Minutos & Dentro del tope \\
+Trazas & Tokens & Horas T4 & PFLOPs & Las usan \\
 \midrule
-SFT & 13,6 & Sí \\
-SFT\,$\to$\,GRPO & 13,6 + 47,7 = 61,3 & Sí \\
-GRPO & 61,8 & Sí \\
-SFT\,$\to$\,DPO & 13,6 + 2,2 = 15,8 & Sí \\
-SFT \tools & 15,1 & Sí \\
-SFT \tools\,$\to$\,DPO & 15,1 + 4,3 = 19,4 & Sí \\
-SFT (todo) & 21,4 & Sí \\
-SFT (todo)\,$\to$\,GRPO & 21,4 + 65,2 = 86,6 & No (+16,6) \\
-SFT mixto & 46,3 & Sí \\
-GRPO con vLLM (380 pasos) & 54,1 & Sí \\
+8B \visible & 2,38\,M & 3,4 & 39 & SFT, SFT (todo), mixto, DPO \\
+8B \tools & 4,12\,M & 8,9 & 68 & SFT \tools, mixto, DPO \tools \\
+1,7B \visible & 3,30\,M & 5,3 & 11 & DPO (rechazadas) \\
+1,7B \tools & 4,12\,M & 9,2 & 14 & DPO \tools{} (rechazadas) \\
 \bottomrule
 \end{tabular}
-\caption{Minutos de H100 de entrenamiento por camino (tope de 70), sin contar la evaluación.}
+\caption{Costo de generar los datos de entrenamiento: tokens generados, horas de GPU T4 sumadas y PFLOPs estimados.}
+\label{tab:datos}
+\end{table}
+
+\textbf{Entrenamiento.}
+La Tabla~\ref{tab:presupuesto} da los minutos de H100 y los PFLOPs de cada camino.
+Para SFT y DPO, los PFLOPs son los que reporta TRL ($6N$ por token procesado).
+Para GRPO, TRL no los reporta y los estimamos con la misma convención, más $2N$ por token generado.
+
+\begin{table}[t]
+\centering
+\small
+\setlength\tabcolsep{3.5pt}
+\begin{tabular}{lrrr}
+\toprule
+Camino & Minutos & PFLOPs & Tokens gen. \\
+\midrule
+SFT & 13,6 & 65 & --- \\
+SFT\,$\to$\,GRPO & 13,6 + 47,7 & 65 + 12 & 0,56\,M \\
+GRPO & 61,8 & 14 & 0,71\,M \\
+GRPO con vLLM & 54,1 & 103 & 5,07\,M \\
+SFT\,$\to$\,DPO & 13,6 + 2,2 & 65 + 11 & --- \\
+SFT \tools & 15,1 & 84 & --- \\
+SFT \tools\,$\to$\,DPO & 15,1 + 4,3 & 84 + 24 & --- \\
+SFT (todo) & 21,4 & 113 & --- \\
+SFT (todo)\,$\to$\,GRPO$^\dagger$ & 21,4 + 65,2 & 113 + 16 & 0,85\,M \\
+SFT mixto & 46,3 & 261 & --- \\
+\bottomrule
+\end{tabular}
+\caption{Cómputo de entrenamiento por camino, sin contar la evaluación: minutos de H100 (tope de 70), PFLOPs y tokens generados durante el entrenamiento (solo GRPO genera). $^\dagger$Excede el tope (86,6 minutos); es una corrida del ciclo de iteración y no uno de los cinco caminos.}
 \label{tab:presupuesto}
 \end{table}
 
-Los caminos con GRPO usan unas cuatro veces el cómputo del SFT y no lo superan (Tabla~\ref{tab:presupuesto}).SFT (todo)\,$\to$\,GRPO excede el tope porque es una corrida del ciclo de iteración y no uno de los cinco caminos.
+\begin{figure*}[t]
+\centering
+\includegraphics[width=0.85\textwidth]{fig_computo}
+\caption{pass@1 en test frente a los PFLOPs de entrenamiento de cada camino (escala logarítmica), sin contar la generación de datos. La línea punteada es el modelo base.}
+\label{fig:computo}
+\end{figure*}
+
+\textbf{El tiempo no es lo mismo que el cómputo.}
+En minutos, los caminos con GRPO usan unas cuatro veces lo del SFT, pero ese tiempo se va casi todo en generar respuestas con \texttt{transformers}: el GRPO original procesa unos 14 PFLOPs en 62 minutos, una quinta parte de los del SFT.
+Generando con vLLM, en 54 minutos llega a 103 PFLOPs, más que el SFT (65), y tampoco lo supera (Figura~\ref{fig:computo}).
+Como gasta más y queda peor, esa comparación no depende de cómo se mida el cómputo.
+
+\textbf{El mejor modelo es también el más caro.}
+El SFT mixto usa 261 PFLOPs, tres veces lo del SFT \tools{} (84), y dos tandas de trazas del maestro en vez de una.
+Con un tercio de ese cómputo, el SFT \tools{} llega a 80,9\pct{} con la herramienta.
+El mixto le suma 5,6 puntos en test ($p=0{,}021$; en eval, 2,7 con $p=0{,}16$), y unos 4 de ellos vienen del nivel difícil (de 56,0\pct{} a 68,0\pct), que el SFT \tools{} no vio.
+Con lo que corrimos no podemos separar cuánto aporta el nivel difícil y cuánto el cómputo extra.
 
 \subsection{Reward hacking y auditoría de aciertos}
 
@@ -500,13 +546,14 @@ No encontramos hacking, pero la auditoría mostró el límite de una recompensa 
 % =====================================================================
 \section{Conclusiones}\label{sec:conclusiones}
 
-Con un presupuesto de unos 70 minutos de H100 por camino, \textbf{el contenido de los datos supervisados pesa más que el método de optimización}.
-Las trazas que usan la herramienta suben el acierto con herramienta en 36 puntos y se transfieren a la condición con los datos a la vista.
+Con unos 70 minutos de H100 por camino, \textbf{lo que más rinde es un SFT con trazas que usan la herramienta}: con 84 PFLOPs sube el acierto con herramienta en 36 puntos, y se transfiere a la condición con los datos a la vista.
 Las trazas con los datos a la vista no se transfieren al uso de la herramienta, e incluso desarman el protocolo de llamadas.
-Incluir el nivel difícil en el SFT mejora ese nivel, y GRPO no le suma al SFT, ni siquiera cuando recuperamos su señal; desde el base, ocho veces más pasos con vLLM tampoco lo mejoran.
+Incluir el nivel difícil en el SFT mejora ese nivel, y GRPO no le suma al SFT, ni siquiera cuando recuperamos su señal; desde el base, ocho veces más pasos con vLLM, con más PFLOPs que el SFT, tampoco lo mejoran.
 DPO sobre el SFT ayuda algo en \tools, a cambio de respuestas más largas.
 El cambio de mayor efecto no fue un método, sino adoptar el formato nativo de herramientas del modelo.
 El mejor modelo final es también un cambio de datos: un SFT con las trazas de las dos condiciones y los tres niveles, que llega a 86,4\pct{} con la herramienta y 91,8\pct{} con los datos a la vista.
+Cuesta tres veces el cómputo del SFT \tools, y su ventaja con la herramienta (5,6 puntos) está casi toda en el nivel difícil.
+Con un presupuesto acotado, el SFT \tools{} basta; si sobra cómputo, lo que más rindió fue agregar ejemplos difíciles a los datos, no cambiar de método.
 No encontramos reward hacking, pero sí aciertos con errores que se compensan, que una recompensa 0/1 no distingue.
 
 \textbf{Limitaciones.}
@@ -514,6 +561,8 @@ Usamos una semilla de entrenamiento por camino.
 Con 30 instancias por nivel, los IC95 por nivel son anchos (de $\pm$10 a $\pm$15 puntos).
 GRPO se entrenó solo en \visible, porque el GRPO de TRL no maneja varias rondas de herramienta.
 Hicimos muchas comparaciones sin corrección por multiplicidad.
+No entrenamos un SFT \tools{} con el nivel difícil, que separaría cuánto de la ventaja del SFT mixto viene de ese nivel y cuánto del cómputo extra; el SFT mixto y el GRPO con vLLM, además, se entrenaron después de medir test.
+Los PFLOPs de GRPO y de la generación de datos son estimaciones con la convención de $6N$ y $2N$ por token.
 
 \textbf{Trabajo futuro.}
 Entrenar GRPO con varias rondas de herramienta, que es donde el RL podría aportar.
