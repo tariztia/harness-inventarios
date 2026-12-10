@@ -447,11 +447,10 @@ Es un modo de error en una condición no entrenada, no un atajo premiado.
 \textbf{Auditoría manual} (tipo SWE-Bench+ \cite{aleithan2024swebench}).
 Revisamos 50 respuestas premiadas en eval por modelo (los nueve primeros; el SFT mixto llegó después), repartidas por familia y dificultad, recalculando los valores contra el inventario.
 425 de 450 aciertos son genuinos (94,4\pct, IC95 92--96\pct).
-Los aciertos dudosos se concentran en composición difícil.
-En el caso más frecuente, el modelo no aplica la cascada entre sucursales y tampoco descuenta lo que un pedido anterior ya tomó; los dos errores se compensan y el total sale correcto.
-Una recompensa 0/1 sobre la respuesta final no distingue estos casos.
-Los 25 aciertos no genuinos caen en tres grupos: un error que no cambia el total porque sobra stock (14), dos errores que se compensan (7) y una regla inventada que coincide con la correcta (4).
-No parece un atajo aprendido: el base sin entrenar ya tiene 5 y los GRPO no tienen más que los SFT; es un punto ciego del verificador, que solo mira totales (Anexo~\ref{an:auditoria}).
+Los 25 que no lo son tienen la respuesta final correcta y un razonamiento con errores, y 18 de ellos son de composición difícil.
+Caen en tres grupos: un error que no cambia el total porque sobra stock (14), dos errores que se compensan (7) y una regla inventada que coincide con la correcta (4).
+No parece un atajo aprendido, porque el base sin entrenar ya tiene 5 y los GRPO no tienen más que los SFT.
+Es un punto ciego del verificador, que solo mira totales (Anexo~\ref{an:auditoria}).
 
 % =====================================================================
 \section{Ciclo de iteración}\label{sec:ciclo}
@@ -479,7 +478,7 @@ Esta corrida y el SFT mixto (episodio 7) son posteriores a test, por eso los rep
 
 \textbf{Búsqueda de reward hacking.}
 También buscamos activamente los puntos débiles conocidos del verificador (Sección~\ref{sec:resultados}).
-No encontramos hacking, pero la auditoría mostró el límite de una recompensa 0/1: errores que se compensan pueden sumar el total correcto.
+No encontramos hacking, pero la auditoría mostró el límite de una recompensa 0/1, que acepta razonamientos con errores cuando estos no cambian el total.
 
 % =====================================================================
 \section{Conclusiones}\label{sec:conclusiones}
